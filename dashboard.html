@@ -379,6 +379,60 @@
       box-shadow: 0 0 6px rgba(248, 113, 113, 0.3);
     }
 
+    /* Ports card */
+    .ports-list { display: flex; flex-direction: column; gap: 4px; }
+    .ports-row {
+      display: grid;
+      grid-template-columns: 8px 54px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 4px;
+      font-size: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .ports-row:last-child { border-bottom: none; }
+    .ports-row .port-num {
+      font-family: ui-monospace, 'Menlo', monospace;
+      font-size: 11px;
+      color: var(--text-dim);
+      text-align: right;
+    }
+    .ports-row .port-name {
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ports-row .port-meta {
+      font-size: 10px;
+      color: var(--text-dim);
+      font-family: ui-monospace, 'Menlo', monospace;
+      white-space: nowrap;
+    }
+    .ports-row.inactive .port-name { color: var(--text-dim); }
+    .ports-row .port-scope {
+      display: inline-block;
+      font-size: 9px;
+      padding: 1px 5px;
+      border-radius: 3px;
+      margin-left: 4px;
+      font-family: 'Outfit', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .ports-row .port-scope.public   { background: rgba(248,113,113,0.15); color: var(--red); }
+    .ports-row .port-scope.localhost{ background: rgba(52,211,153,0.15);  color: var(--green); }
+    .ports-row .port-scope.network  { background: rgba(251,191,36,0.15);  color: var(--amber, #fbbf24); }
+    .ports-divider {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-dim);
+      margin: 12px 0 4px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
     .status-info { min-width: 0; }
 
     .status-name {
@@ -2726,6 +2780,20 @@
         <div class="priority-history" id="priority-history" style="display:none"></div>
       </div>
     </div>
+
+    <!-- Ports -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Ports</span>
+        <span class="card-count" id="ports-count">--</span>
+      </div>
+      <div id="ports-known-list" class="ports-list">
+        <div class="loading-shimmer short"></div>
+        <div class="loading-shimmer short"></div>
+      </div>
+      <div class="ports-divider" id="ports-divider" style="display:none">Other listeners</div>
+      <div id="ports-other-list" class="ports-list"></div>
+    </div>
   </div>
 
 </div>
@@ -4904,13 +4972,76 @@
     container.innerHTML = html;
   }
 
+  // ── Ports ──
+
+  async function fetchPorts() {
+    try {
+      var res = await fetch(API + '/api/ports');
+      var data = await res.json();
+      renderPorts(data);
+    } catch (err) {
+      console.error('Ports fetch failed:', err);
+    }
+  }
+
+  function renderPortRow(entry, isKnown) {
+    var active = !!entry.active;
+    var name = entry.name || entry.process || '(unknown)';
+    var meta = '';
+    if (active) {
+      var bits = [];
+      if (entry.process) bits.push(entry.process);
+      if (entry.pid) bits.push('pid ' + entry.pid);
+      meta = bits.join(' · ');
+    } else {
+      meta = 'not running';
+    }
+    var scopeHtml = entry.scope
+      ? '<span class="port-scope ' + escapeHtml(entry.scope) + '">' + escapeHtml(entry.scope) + '</span>'
+      : '';
+    var dotClass = active ? 'active' : 'inactive';
+    return '' +
+      '<div class="ports-row ' + (active ? '' : 'inactive') + '">' +
+        '<span class="status-dot ' + dotClass + '"></span>' +
+        '<span class="port-num">:' + entry.port + '</span>' +
+        '<span class="port-name">' + escapeHtml(name) + scopeHtml + '</span>' +
+        '<span class="port-meta">' + escapeHtml(meta) + '</span>' +
+      '</div>';
+  }
+
+  function renderPorts(data) {
+    var knownEl = document.getElementById('ports-known-list');
+    var otherEl = document.getElementById('ports-other-list');
+    var dividerEl = document.getElementById('ports-divider');
+    var countEl = document.getElementById('ports-count');
+
+    var known = data.known || [];
+    var other = data.other || [];
+
+    countEl.textContent = (data.activeKnown || 0) + '/' + (data.total || 0);
+
+    if (!known.length) {
+      knownEl.innerHTML = '<div class="empty-state" style="font-size:12px;padding:8px 0">No known services configured</div>';
+    } else {
+      knownEl.innerHTML = known.map(function(e) { return renderPortRow(e, true); }).join('');
+    }
+
+    if (!other.length) {
+      dividerEl.style.display = 'none';
+      otherEl.innerHTML = '';
+    } else {
+      dividerEl.style.display = 'block';
+      otherEl.innerHTML = other.map(function(e) { return renderPortRow(e, false); }).join('');
+    }
+  }
+
   // ── Refresh ──
 
   async function refresh() {
     var btn = document.getElementById('refresh-btn');
     btn.classList.add('spinning');
     try {
-      await Promise.all([fetchStatus(), fetchTodos(), fetchProjectsAndActivity(), fetchTeam(), fetchWeather(), fetchPriorities(), fetchOverview(), fetchSpotify()]);
+      await Promise.all([fetchStatus(), fetchTodos(), fetchProjectsAndActivity(), fetchTeam(), fetchWeather(), fetchPriorities(), fetchOverview(), fetchSpotify(), fetchPorts()]);
       if (document.getElementById('day-view') && document.getElementById('day-view').style.display !== 'none') {
         fetchDayPlanner();
       }
@@ -4929,6 +5060,7 @@
   fetchProjectGoals();
   fetchOverview();
   fetchSpotify();
+  fetchPorts();
   // initSynth moved to after DOM load
 
   // Auto-refresh intervals
@@ -4938,6 +5070,7 @@
   setInterval(fetchPriorities, 15000);
   setInterval(fetchOverview, 30000);
   setInterval(fetchSpotify, 5000);
+  setInterval(fetchPorts, 10000);
 </script>
 
 <!-- Spotify Widget -->

@@ -366,6 +366,105 @@ async function checkPort(port) {
   }
 }
 
+// ── Port inventory ──────────────────────────────────────
+
+const KNOWN_PORTS = {
+  22:    { name: 'SSH',                   description: 'Secure shell' },
+  53:    { name: 'DNS resolver',          description: 'systemd-resolved' },
+  80:    { name: 'HTTP',                  description: 'Web server' },
+  443:   { name: 'HTTPS',                 description: 'Secure web server' },
+  631:   { name: 'CUPS',                  description: 'Printing service' },
+  1716:  { name: 'KDE Connect',           description: 'Device sync' },
+  3000:  { name: 'ALLOK8R Frontend',      description: 'Next.js dev server' },
+  3001:  { name: 'The Life Experiment',   description: 'Nuxt dev server' },
+  3777:  { name: 'Yuji Dashboard',        description: 'This dashboard (Node)' },
+  4200:  { name: 'Angular dev server',    description: 'Angular CLI default' },
+  5173:  { name: 'Vite dev server',       description: 'Vite default port' },
+  5432:  { name: 'PostgreSQL',            description: 'Supabase / Postgres DB' },
+  6379:  { name: 'Redis',                 description: 'In-memory datastore' },
+  8080:  { name: 'Freqtrade API',         description: 'Trading bot HTTP API' },
+  8081:  { name: 'Alt HTTP',              description: 'Alternate web port' },
+  8888:  { name: 'Jupyter',               description: 'Notebook server' },
+  9090:  { name: 'Prometheus',            description: 'Metrics server' },
+  11434: { name: 'Ollama',                description: 'Local LLM server' },
+  27017: { name: 'MongoDB',               description: 'Document DB' },
+};
+
+function describeScope(addr) {
+  if (!addr) return 'unknown';
+  if (addr === '*' || addr.startsWith('0.0.0.0') || addr.startsWith('[::]') || addr === '::') return 'public';
+  if (addr.startsWith('127.') || addr.startsWith('[::1]')) return 'localhost';
+  return 'network';
+}
+
+async function listListeningPorts() {
+  try {
+    const { stdout } = await execAsync('ss -tlnp 2>/dev/null', { timeout: 5000 });
+    const byPort = new Map();
+    for (const line of stdout.split('\n')) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('State')) continue;
+      const parts = trimmed.split(/\s+/);
+      if (parts.length < 5) continue;
+      const local = parts[3];
+      const procRaw = parts.slice(5).join(' ');
+      const colonIdx = local.lastIndexOf(':');
+      if (colonIdx === -1) continue;
+      const address = local.slice(0, colonIdx);
+      const port = Number(local.slice(colonIdx + 1));
+      if (!Number.isFinite(port)) continue;
+
+      let process = null, pid = null;
+      const m = procRaw.match(/\(\("([^"]+)",pid=(\d+)/);
+      if (m) { process = m[1]; pid = Number(m[2]); }
+
+      const row = { port, address, process, pid, scope: describeScope(address) };
+      const existing = byPort.get(port);
+      // Prefer the row with process info; otherwise keep first seen
+      if (!existing || (!existing.process && row.process)) {
+        byPort.set(port, row);
+      }
+    }
+    return Array.from(byPort.values()).sort((a, b) => a.port - b.port);
+  } catch {
+    return [];
+  }
+}
+
+async function getPortsStatus() {
+  const listening = await listListeningPorts();
+  const activeByPort = new Map(listening.map((p) => [p.port, p]));
+
+  // Known services: always show, whether up or down
+  const known = Object.entries(KNOWN_PORTS).map(([portStr, meta]) => {
+    const port = Number(portStr);
+    const live = activeByPort.get(port);
+    return {
+      port,
+      name: meta.name,
+      description: meta.description,
+      active: !!live,
+      process: live?.process || null,
+      pid: live?.pid || null,
+      address: live?.address || null,
+      scope: live?.scope || null,
+    };
+  }).sort((a, b) => a.port - b.port);
+
+  // Other listeners: everything live that isn't in KNOWN_PORTS
+  const other = listening
+    .filter((p) => !KNOWN_PORTS[p.port])
+    .map((p) => ({ ...p, active: true }));
+
+  return {
+    timestamp: new Date().toISOString(),
+    total: listening.length,
+    activeKnown: known.filter((k) => k.active).length,
+    known,
+    other,
+  };
+}
+
 async function checkClaudeCli() {
   try {
     const { stdout } = await execAsync(
@@ -1001,6 +1100,11 @@ const server = createServer(async (req, res) => {
   if (path === '/api/status' && req.method === 'GET') {
     const status = await getFullStatus();
     return sendJson(res, status);
+  }
+
+  if (path === '/api/ports' && req.method === 'GET') {
+    const ports = await getPortsStatus();
+    return sendJson(res, ports);
   }
 
   if (path === '/api/todos' && req.method === 'GET') {
