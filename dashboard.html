@@ -450,31 +450,20 @@
       letter-spacing: 0.8px;
       text-transform: uppercase;
     }
-    .ports-map-node-rect {
-      fill: rgba(255, 255, 255, 0.025);
-      stroke: var(--border);
-      stroke-width: 1;
-      rx: 6;
-    }
-    .ports-map-node-rect.active { stroke: var(--green); }
-    .ports-map-node-rect.inactive { opacity: 0.7; }
     .ports-map-node-dot.active   { fill: var(--green); }
     .ports-map-node-dot.inactive { fill: var(--red); opacity: 0.55; }
-    .ports-map-node-name {
-      font-size: 10px;
+    .ports-map-node-label {
+      font-size: 11px;
       font-family: 'Outfit', sans-serif;
       font-weight: 500;
       fill: var(--text);
       pointer-events: none;
-      text-anchor: middle;
     }
-    .ports-map-node-name.inactive { fill: var(--text-dim); }
-    .ports-map-node-port {
-      font-size: 9px;
-      font-family: ui-monospace, monospace;
+    .ports-map-node-label.inactive { fill: var(--text-dim); }
+    .ports-map-node-label .port-num {
       fill: var(--text-dim);
-      pointer-events: none;
-      text-anchor: middle;
+      font-family: ui-monospace, monospace;
+      font-size: 10px;
     }
     .ports-other-summary {
       display: flex;
@@ -5100,21 +5089,20 @@
     svg += '<text class="ports-map-hub-text sub" x="' + cx + '" y="' + (cy + 24) + '">' +
            (data.activeKnown || 0) + '/' + (data.knownTotal || 0) + '</text>';
 
-    // Satellite nodes
+    // Satellite nodes — status dot at line endpoint + "Name: port" extending outward
     for (var j = 0; j < nodes.length; j++) {
       var s = nodes[j].service;
       var nx = nodes[j].x, ny = nodes[j].y;
       var cls = s.active ? 'active' : 'inactive';
-      var rectX = nx - nodeW / 2;
-      var rectY = ny - nodeH / 2;
-      svg += '<rect class="ports-map-node-rect ' + cls + '"' +
-             ' x="' + rectX + '" y="' + rectY + '"' +
-             ' width="' + nodeW + '" height="' + nodeH + '"/>';
+      var labelName = s.short || s.name;
+      var rightSide = nx >= cx;
+      var textX = rightSide ? (nx + 10) : (nx - 10);
+      var anchor = rightSide ? 'start' : 'end';
       svg += '<circle class="ports-map-node-dot ' + cls + '"' +
-             ' cx="' + (rectX + 9) + '" cy="' + (rectY + 9) + '" r="3"/>';
-      svg += '<text class="ports-map-node-name ' + cls + '" x="' + nx + '" y="' + (ny - 2) + '">' +
-             escapeHtml(s.short || s.name) + '</text>';
-      svg += '<text class="ports-map-node-port" x="' + nx + '" y="' + (ny + 12) + '">:' + s.port + '</text>';
+             ' cx="' + nx + '" cy="' + ny + '" r="4"/>';
+      svg += '<text class="ports-map-node-label ' + cls + '"' +
+             ' x="' + textX + '" y="' + (ny + 4) + '" text-anchor="' + anchor + '">' +
+             escapeHtml(labelName) + ': <tspan class="port-num">' + s.port + '</tspan></text>';
     }
 
     svg += '</svg>';
