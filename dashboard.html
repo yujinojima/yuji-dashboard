@@ -5018,7 +5018,7 @@
     var known = data.known || [];
     var other = data.other || [];
 
-    countEl.textContent = (data.activeKnown || 0) + '/' + (data.total || 0);
+    countEl.textContent = (data.activeKnown || 0) + '/' + (data.knownTotal || 0);
 
     if (!known.length) {
       knownEl.innerHTML = '<div class="empty-state" style="font-size:12px;padding:8px 0">No known services configured</div>';

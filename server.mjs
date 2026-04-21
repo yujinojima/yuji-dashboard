@@ -368,27 +368,37 @@ async function checkPort(port) {
 
 // ── Port inventory ──────────────────────────────────────
 
+// Only workspace services that matter for Yuji Project work.
+// To start tracking a new service, add a line here.
 const KNOWN_PORTS = {
-  22:    { name: 'SSH',                   description: 'Secure shell' },
-  53:    { name: 'DNS resolver',          description: 'systemd-resolved' },
-  80:    { name: 'HTTP',                  description: 'Web server' },
-  443:   { name: 'HTTPS',                 description: 'Secure web server' },
-  631:   { name: 'CUPS',                  description: 'Printing service' },
-  1716:  { name: 'KDE Connect',           description: 'Device sync' },
-  3000:  { name: 'ALLOK8R Frontend',      description: 'Next.js dev server' },
-  3001:  { name: 'The Life Experiment',   description: 'Nuxt dev server' },
-  3777:  { name: 'Yuji Dashboard',        description: 'This dashboard (Node)' },
-  4200:  { name: 'Angular dev server',    description: 'Angular CLI default' },
-  5173:  { name: 'Vite dev server',       description: 'Vite default port' },
-  5432:  { name: 'PostgreSQL',            description: 'Supabase / Postgres DB' },
-  6379:  { name: 'Redis',                 description: 'In-memory datastore' },
-  8080:  { name: 'Freqtrade API',         description: 'Trading bot HTTP API' },
-  8081:  { name: 'Alt HTTP',              description: 'Alternate web port' },
-  8888:  { name: 'Jupyter',               description: 'Notebook server' },
-  9090:  { name: 'Prometheus',            description: 'Metrics server' },
-  11434: { name: 'Ollama',                description: 'Local LLM server' },
-  27017: { name: 'MongoDB',               description: 'Document DB' },
+  3000: { name: 'ALLOK8R Frontend',    description: 'Next.js dev server' },
+  3001: { name: 'The Life Experiment', description: 'Nuxt dev server' },
+  3777: { name: 'Yuji Dashboard',      description: 'This dashboard (Node)' },
+  5432: { name: 'Supabase / Postgres', description: 'PostgreSQL database' },
+  8080: { name: 'Freqtrade API',       description: 'Trading bot HTTP API' },
 };
+
+// "Other listeners" noise filter — OS / IDE / desktop-app ports you don't care about.
+// Any listener matching a port number OR a process name here is hidden.
+const HIDDEN_OTHER_PORTS = new Set([
+  22,     // SSH
+  53,     // systemd-resolved (DNS)
+  80,     // generic HTTP
+  443,    // generic HTTPS
+  631,    // CUPS printing
+  1716,   // KDE Connect
+  27003,  // unowned system service
+  44151,  // unowned system service
+]);
+const HIDDEN_OTHER_PROCESSES = new Set([
+  'systemd-resolve',
+  'systemd-resolved',
+  'cupsd',
+  'kdeconnectd',
+  'code',            // VS Code language servers on ephemeral ports
+  'chrome',
+  'firefox',
+]);
 
 function describeScope(addr) {
   if (!addr) return 'unknown';
@@ -451,15 +461,20 @@ async function getPortsStatus() {
     };
   }).sort((a, b) => a.port - b.port);
 
-  // Other listeners: everything live that isn't in KNOWN_PORTS
+  // Other listeners: everything live that isn't a known service and isn't
+  // explicitly hidden as OS/IDE noise.
   const other = listening
     .filter((p) => !KNOWN_PORTS[p.port])
+    .filter((p) => !HIDDEN_OTHER_PORTS.has(p.port))
+    .filter((p) => !(p.process && HIDDEN_OTHER_PROCESSES.has(p.process)))
     .map((p) => ({ ...p, active: true }));
 
   return {
     timestamp: new Date().toISOString(),
-    total: listening.length,
+    totalListening: listening.length, // raw count incl. hidden system ports
+    total: known.length + other.length, // visible rows in the card
     activeKnown: known.filter((k) => k.active).length,
+    knownTotal: known.length,
     known,
     other,
   };
