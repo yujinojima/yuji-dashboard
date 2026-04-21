@@ -379,58 +379,111 @@
       box-shadow: 0 0 6px rgba(248, 113, 113, 0.3);
     }
 
-    /* Ports card */
-    .ports-list { display: flex; flex-direction: column; gap: 4px; }
-    .ports-row {
-      display: grid;
-      grid-template-columns: 8px 54px 1fr auto;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 4px;
-      font-size: 12px;
+    /* Network map (above project list) */
+    .ports-map-wrapper {
+      margin: 0 0 14px;
+      padding: 8px 0 12px;
       border-bottom: 1px solid var(--border);
     }
-    .ports-row:last-child { border-bottom: none; }
-    .ports-row .port-num {
-      font-family: ui-monospace, 'Menlo', monospace;
-      font-size: 11px;
-      color: var(--text-dim);
-      text-align: right;
+    .ports-map-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
     }
-    .ports-row .port-name {
-      font-weight: 500;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .ports-row .port-meta {
+    .ports-map-title {
       font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
       color: var(--text-dim);
-      font-family: ui-monospace, 'Menlo', monospace;
-      white-space: nowrap;
-    }
-    .ports-row.inactive .port-name { color: var(--text-dim); }
-    .ports-row .port-scope {
-      display: inline-block;
-      font-size: 9px;
-      padding: 1px 5px;
-      border-radius: 3px;
-      margin-left: 4px;
       font-family: 'Outfit', sans-serif;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
     }
-    .ports-row .port-scope.public   { background: rgba(248,113,113,0.15); color: var(--red); }
-    .ports-row .port-scope.localhost{ background: rgba(52,211,153,0.15);  color: var(--green); }
-    .ports-row .port-scope.network  { background: rgba(251,191,36,0.15);  color: var(--amber, #fbbf24); }
-    .ports-divider {
+    .ports-map-count {
       font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
       color: var(--text-dim);
-      margin: 12px 0 4px;
+      font-family: ui-monospace, monospace;
+    }
+    .ports-map-container {
+      width: 100%;
+      position: relative;
+    }
+    .ports-map-svg { width: 100%; height: auto; display: block; }
+    .ports-map-line { stroke-width: 1.5; fill: none; }
+    .ports-map-line.active   { stroke: var(--green); opacity: 0.7; }
+    .ports-map-line.inactive { stroke: var(--text-dim); opacity: 0.25; stroke-dasharray: 4 3; }
+    .ports-map-hub-circle {
+      fill: rgba(52, 211, 153, 0.08);
+      stroke: var(--green);
+      stroke-width: 2;
+    }
+    .ports-map-hub-circle.inactive {
+      fill: rgba(255, 255, 255, 0.03);
+      stroke: var(--text-dim);
+      opacity: 0.6;
+    }
+    .ports-map-hub-text {
+      fill: var(--text);
+      font-size: 11px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      pointer-events: none;
+      text-anchor: middle;
+    }
+    .ports-map-hub-text.sub {
+      font-size: 8.5px;
+      font-weight: 400;
+      fill: var(--text-dim);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+    .ports-map-node-rect {
+      fill: rgba(255, 255, 255, 0.025);
+      stroke: var(--border);
+      stroke-width: 1;
+      rx: 6;
+    }
+    .ports-map-node-rect.active { stroke: var(--green); }
+    .ports-map-node-rect.inactive { opacity: 0.7; }
+    .ports-map-node-dot.active   { fill: var(--green); }
+    .ports-map-node-dot.inactive { fill: var(--red); opacity: 0.55; }
+    .ports-map-node-name {
+      font-size: 10px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 500;
+      fill: var(--text);
+      pointer-events: none;
+      text-anchor: middle;
+    }
+    .ports-map-node-name.inactive { fill: var(--text-dim); }
+    .ports-map-node-port {
+      font-size: 9px;
+      font-family: ui-monospace, monospace;
+      fill: var(--text-dim);
+      pointer-events: none;
+      text-anchor: middle;
+    }
+    .ports-other-summary {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 10px;
+      color: var(--text-dim);
+      margin-top: 10px;
       padding-top: 8px;
-      border-top: 1px solid var(--border);
+      border-top: 1px dashed var(--border);
+    }
+    .ports-other-summary-label {
+      font-family: 'Outfit', sans-serif;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-size: 9px;
+      margin-right: 4px;
+    }
+    .ports-other-chip {
+      padding: 2px 6px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      font-family: ui-monospace, monospace;
     }
 
     .status-info { min-width: 0; }
@@ -2763,6 +2816,17 @@
       </div>
       <!-- Projects view -->
       <div id="panel-projects">
+        <!-- Network map -->
+        <div class="ports-map-wrapper">
+          <div class="ports-map-header">
+            <span class="ports-map-title">Network</span>
+            <span class="ports-map-count" id="ports-count">--</span>
+          </div>
+          <div id="ports-map" class="ports-map-container">
+            <div class="loading-shimmer" style="height:200px"></div>
+          </div>
+          <div id="ports-other-summary" class="ports-other-summary" style="display:none"></div>
+        </div>
         <div id="project-list">
           <div class="loading-shimmer tall"></div>
           <div class="loading-shimmer tall"></div>
@@ -2779,20 +2843,6 @@
         <button class="priority-history-toggle" id="priority-history-toggle" onclick="togglePriorityHistory()" style="display:none">View history</button>
         <div class="priority-history" id="priority-history" style="display:none"></div>
       </div>
-    </div>
-
-    <!-- Ports -->
-    <div class="card">
-      <div class="card-header">
-        <span class="card-title">Ports</span>
-        <span class="card-count" id="ports-count">--</span>
-      </div>
-      <div id="ports-known-list" class="ports-list">
-        <div class="loading-shimmer short"></div>
-        <div class="loading-shimmer short"></div>
-      </div>
-      <div class="ports-divider" id="ports-divider" style="display:none">Other listeners</div>
-      <div id="ports-other-list" class="ports-list"></div>
     </div>
   </div>
 
@@ -4984,54 +5034,89 @@
     }
   }
 
-  function renderPortRow(entry, isKnown) {
-    var active = !!entry.active;
-    var name = entry.name || entry.process || '(unknown)';
-    var meta = '';
-    if (active) {
-      var bits = [];
-      if (entry.process) bits.push(entry.process);
-      if (entry.pid) bits.push('pid ' + entry.pid);
-      meta = bits.join(' · ');
-    } else {
-      meta = 'not running';
-    }
-    var scopeHtml = entry.scope
-      ? '<span class="port-scope ' + escapeHtml(entry.scope) + '">' + escapeHtml(entry.scope) + '</span>'
-      : '';
-    var dotClass = active ? 'active' : 'inactive';
-    return '' +
-      '<div class="ports-row ' + (active ? '' : 'inactive') + '">' +
-        '<span class="status-dot ' + dotClass + '"></span>' +
-        '<span class="port-num">:' + entry.port + '</span>' +
-        '<span class="port-name">' + escapeHtml(name) + scopeHtml + '</span>' +
-        '<span class="port-meta">' + escapeHtml(meta) + '</span>' +
-      '</div>';
-  }
-
   function renderPorts(data) {
-    var knownEl = document.getElementById('ports-known-list');
-    var otherEl = document.getElementById('ports-other-list');
-    var dividerEl = document.getElementById('ports-divider');
+    var mapEl = document.getElementById('ports-map');
+    var otherEl = document.getElementById('ports-other-summary');
     var countEl = document.getElementById('ports-count');
 
     var known = data.known || [];
     var other = data.other || [];
+    var anyActive = known.some(function(k) { return k.active; });
 
-    countEl.textContent = (data.activeKnown || 0) + '/' + (data.knownTotal || 0);
+    countEl.textContent = (data.activeKnown || 0) + '/' + (data.knownTotal || 0) + ' up';
 
     if (!known.length) {
-      knownEl.innerHTML = '<div class="empty-state" style="font-size:12px;padding:8px 0">No known services configured</div>';
-    } else {
-      knownEl.innerHTML = known.map(function(e) { return renderPortRow(e, true); }).join('');
+      mapEl.innerHTML = '<div class="empty-state" style="font-size:12px;padding:16px 0;text-align:center">No known services configured</div>';
+      otherEl.style.display = 'none';
+      return;
     }
 
+    // Geometry
+    var W = 400, H = 260;
+    var cx = W / 2, cy = H / 2;
+    var radius = 100;
+    var nodeW = 110, nodeH = 42;
+    var hubR = 38;
+
+    var n = known.length;
+    var nodes = known.map(function(service, i) {
+      var angle = -Math.PI / 2 + (2 * Math.PI * i / n);
+      return {
+        service: service,
+        x: cx + radius * Math.cos(angle),
+        y: cy + radius * Math.sin(angle),
+      };
+    });
+
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="ports-map-svg" preserveAspectRatio="xMidYMid meet">';
+
+    // Lines hub → nodes (drawn first so nodes sit on top)
+    for (var i = 0; i < nodes.length; i++) {
+      var activeLine = nodes[i].service.active;
+      svg += '<line class="ports-map-line ' + (activeLine ? 'active' : 'inactive') + '"' +
+             ' x1="' + cx + '" y1="' + cy + '"' +
+             ' x2="' + nodes[i].x + '" y2="' + nodes[i].y + '"/>';
+    }
+
+    // Central hub
+    svg += '<circle class="ports-map-hub-circle ' + (anyActive ? '' : 'inactive') + '"' +
+           ' cx="' + cx + '" cy="' + cy + '" r="' + hubR + '"/>';
+    svg += '<text class="ports-map-hub-text" x="' + cx + '" y="' + (cy - 2) + '">Yuji</text>';
+    svg += '<text class="ports-map-hub-text" x="' + cx + '" y="' + (cy + 11) + '">Server</text>';
+    svg += '<text class="ports-map-hub-text sub" x="' + cx + '" y="' + (cy + 24) + '">' +
+           (data.activeKnown || 0) + '/' + (data.knownTotal || 0) + '</text>';
+
+    // Satellite nodes
+    for (var j = 0; j < nodes.length; j++) {
+      var s = nodes[j].service;
+      var nx = nodes[j].x, ny = nodes[j].y;
+      var cls = s.active ? 'active' : 'inactive';
+      var rectX = nx - nodeW / 2;
+      var rectY = ny - nodeH / 2;
+      svg += '<rect class="ports-map-node-rect ' + cls + '"' +
+             ' x="' + rectX + '" y="' + rectY + '"' +
+             ' width="' + nodeW + '" height="' + nodeH + '"/>';
+      svg += '<circle class="ports-map-node-dot ' + cls + '"' +
+             ' cx="' + (rectX + 9) + '" cy="' + (rectY + 9) + '" r="3"/>';
+      svg += '<text class="ports-map-node-name ' + cls + '" x="' + nx + '" y="' + (ny - 2) + '">' +
+             escapeHtml(s.short || s.name) + '</text>';
+      svg += '<text class="ports-map-node-port" x="' + nx + '" y="' + (ny + 12) + '">:' + s.port + '</text>';
+    }
+
+    svg += '</svg>';
+    mapEl.innerHTML = svg;
+
+    // Other listeners as compact chips below the map
     if (!other.length) {
-      dividerEl.style.display = 'none';
+      otherEl.style.display = 'none';
       otherEl.innerHTML = '';
     } else {
-      dividerEl.style.display = 'block';
-      otherEl.innerHTML = other.map(function(e) { return renderPortRow(e, false); }).join('');
+      otherEl.style.display = 'flex';
+      var chips = other.map(function(o) {
+        var label = (o.process || '(system)') + ' :' + o.port;
+        return '<span class="ports-other-chip">' + escapeHtml(label) + '</span>';
+      }).join('');
+      otherEl.innerHTML = '<span class="ports-other-summary-label">Other</span>' + chips;
     }
   }
 

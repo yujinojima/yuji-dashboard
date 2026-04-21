@@ -371,11 +371,11 @@ async function checkPort(port) {
 // Only workspace services that matter for Yuji Project work.
 // To start tracking a new service, add a line here.
 const KNOWN_PORTS = {
-  3000: { name: 'ALLOK8R Frontend',    description: 'Next.js dev server' },
-  3001: { name: 'The Life Experiment', description: 'Nuxt dev server' },
-  3777: { name: 'Yuji Dashboard',      description: 'This dashboard (Node)' },
-  5432: { name: 'Supabase / Postgres', description: 'PostgreSQL database' },
-  8080: { name: 'Freqtrade API',       description: 'Trading bot HTTP API' },
+  3000: { name: 'ALLOK8R Frontend',    short: 'ALLOK8R',   description: 'Next.js dev server' },
+  3001: { name: 'The Life Experiment', short: 'Life Exp',  description: 'Nuxt dev server' },
+  3777: { name: 'Yuji Dashboard',      short: 'Dashboard', description: 'This dashboard (Node)' },
+  5432: { name: 'Supabase / Postgres', short: 'Postgres',  description: 'PostgreSQL database' },
+  8080: { name: 'Freqtrade API',       short: 'Freqtrade', description: 'Trading bot HTTP API' },
 };
 
 // "Other listeners" noise filter — OS / IDE / desktop-app ports you don't care about.
@@ -452,6 +452,7 @@ async function getPortsStatus() {
     return {
       port,
       name: meta.name,
+      short: meta.short || meta.name,
       description: meta.description,
       active: !!live,
       process: live?.process || null,
