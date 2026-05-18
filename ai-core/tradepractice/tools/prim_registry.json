@@ -5193,8 +5193,9 @@
     "axis": null,
     "file_path": "freqtrade/prims/hypothesis/brief-rsi-reclaim-2026-05-19.md",
     "project": "freqtrade",
-    "tier": "hypothesis",
-    "status": "hypothesis",
+    "tier": "anti-prim",
+    "status": "anti-prim",
+    "anti_prim_reason": "Walk-forward FAIL: Sharpe -3.81, CAGR -7.72%, 1/10 valid OOS windows (insufficient 1h history pre-2026-03-10). Did not beat YujiSwarm champion. Recorded as anti-prim per Stage 5 gate decision 2026-05-19.",
     "timeframes": [
       "1h"
     ],
