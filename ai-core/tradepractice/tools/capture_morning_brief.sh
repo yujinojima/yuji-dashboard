@@ -63,6 +63,7 @@ try {
   const liveSymbol = state.symbol || 'UNKNOWN';
   const baseRules = JSON.parse(readFileSync(rulesPath, 'utf8'));
   baseRules.watchlist = [liveSymbol];
+  if (state.resolution) baseRules.default_timeframe = String(state.resolution);
   const safeTempRoot = join(homedir(), '.tradingview-mcp', 'tmp');
   mkdirSync(safeTempRoot, { recursive: true });
   tempDir = mkdtempSync(join(safeTempRoot, 'tv-morning-rules-'));
