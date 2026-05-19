@@ -352,7 +352,11 @@ def main() -> int:
     markdown = build_markdown(canonical_dir, duplicate_dir, canonical_files, duplicate_files, canonical_reports, duplicate_reports)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(markdown + "\n", encoding="utf-8")
-    print(f"Wrote {output.relative_to(REPO_ROOT)}")
+    try:
+        display_path = output.relative_to(REPO_ROOT)
+    except ValueError:
+        display_path = output
+    print(f"Wrote {display_path}")
     return 0
 
 
