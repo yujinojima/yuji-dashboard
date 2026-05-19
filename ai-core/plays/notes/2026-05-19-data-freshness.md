@@ -201,3 +201,32 @@
 - Kraken configured `1h` USD pairs need deeper pre-2026-03-10 history for meaningful walk-forward testing plus stale-tail refresh after 2026-04-09.
 - The canonical and duplicate/suspect directories are currently equivalent by file counts, size, and SHA-256 overlap; prefer canonical path for future tooling.
 
+
+## Stage 6 walk-forward smoke — current-data sufficiency path
+
+Stage 5 documented that existing Binance `4h` data is sufficient for a post-backfill/current-data smoke and that no live/network backfill should run yet. I therefore ran a one-off Freqtrade backtesting walk-forward smoke with existing local Binance data only; no live trading containers were restarted or reconfigured.
+
+- Strategy: `YujiPivotBreakoutStrategy`
+- Config: `/freqtrade/user_data/config-binance-usdt.json`
+- Data: local Binance `BTC/USDT`, `ETH/USDT`, `SOL/USDT` `4h`
+- Smoke windows: 8 rolling 180-day windows from `20220101` through `20251211`
+- Runner form: `docker compose -f freqtrade/docker-compose.yml run --rm --entrypoint freqtrade freqtrade-champion backtesting ... --cache none --export none`
+- Previous failed baseline: `brief-rsi-reclaim-2026-05-19` had `1/10` valid windows, Sharpe `-3.81`, CAGR `-7.72%`.
+- Stage 6 result: `8/8` valid windows. This is not worse than the failed baseline and confirms the existing 4-year Binance dataset is sufficient for smoke validation.
+
+| Window start | Window end | Total profit % | CAGR % | Sharpe | Trades | Absolute drawdown | Status |
+|---|---|---:|---:|---:|---:|---:|---|
+| 20220101 | 20220630 | 0.71 | 1.92 | 2.00 | 8 | 0 USDT (0.00%) | OK |
+| 20220630 | 20221227 | -0.41 | -0.83 | -0.23 | 11 | 7.826 USDT (0.78%) | OK |
+| 20221227 | 20230625 | 0.62 | 1.26 | 0.36 | 28 | 9.735 USDT (0.96%) | OK |
+| 20230625 | 20231222 | 0.71 | 1.45 | 0.44 | 31 | 5.691 USDT (0.57%) | OK |
+| 20231222 | 20240619 | 1.25 | 2.54 | 0.76 | 28 | 7.416 USDT (0.73%) | OK |
+| 20240619 | 20241216 | 0.58 | 1.19 | 0.34 | 25 | 6.868 USDT (0.69%) | OK |
+| 20241216 | 20250614 | 0.24 | 0.50 | 0.12 | 17 | 6.987 USDT (0.70%) | OK |
+| 20250614 | 20251211 | 0.48 | 0.97 | 0.31 | 20 | 5.57 USDT (0.55%) | OK |
+
+### Stage 6 interpretation
+
+- Pros: the smoke used the reconciled local Binance dataset first, avoided new downloads, and produced valid outputs across every window.
+- Current direction: keep Binance `4h` history as the usable multi-year validation substrate while treating Kraken `1h` as still data-limited until a later approved backfill.
+- Recommended next move: planner/reviewer can close the historical-data-backfill play or separately approve targeted stale-tail refreshes; do not promote any strategy from this smoke alone because it is a validation-path check, not a full promotion gate.
