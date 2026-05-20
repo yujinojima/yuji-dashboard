@@ -27,6 +27,23 @@ STATE_DIMENSIONS = [
 
 STATE_BLOCK_DECISION = "block_research_candidate"
 
+GATE_ARTIFACT_COLUMNS = [
+    "pivot_gate_mode",
+    "pivot_gate_join_ok",
+    "pivot_gate_state_decision",
+    "pivot_gate_state_block",
+    "pivot_gate_proxy_filtered",
+    "pivot_gate_proxy_confirmed",
+    "pivot_gate_proxy_confirmation_count",
+    "pivot_gate_proxy_filter_count",
+    "pivot_gate_reason_codes",
+]
+
+GATE_DERIVED_COLUMNS = [
+    "pivot_gate_would_block_state_only",
+    "pivot_gate_would_block_state_plus_proxy_danger",
+]
+
 
 class YujiPivotBreakoutBacktestGateStrategy(YujiPivotBreakoutStrategy):
     """Research-only PivotBreakout backtest gate.
@@ -112,6 +129,24 @@ class YujiPivotBreakoutBacktestGateStrategy(YujiPivotBreakoutStrategy):
         pair = metadata.get("pair", "")
         context = _load_gate_context()
 
+        # Freqtrade can pass dataframes through indicator population more than once.
+        # Drop any prior/default gate columns before joining so artifact columns are
+        # always the unsuffixed source of truth read by populate_entry_trend.
+        stale_gate_columns = [
+            column
+            for column in [*GATE_ARTIFACT_COLUMNS, *GATE_DERIVED_COLUMNS]
+            if column in dataframe.columns
+        ]
+        if stale_gate_columns:
+            dataframe = dataframe.drop(columns=stale_gate_columns)
+        suffixed_gate_columns = [
+            column
+            for column in dataframe.columns
+            if column.startswith("pivot_gate_") and column.endswith(("_state_gate", "_proxy_gate"))
+        ]
+        if suffixed_gate_columns:
+            dataframe = dataframe.drop(columns=suffixed_gate_columns)
+
         key = _normalise_datetime_series(dataframe["date"])
         dataframe["pivot_gate_join_key"] = key.dt.strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -124,7 +159,7 @@ class YujiPivotBreakoutBacktestGateStrategy(YujiPivotBreakoutStrategy):
                 how="left",
                 left_on="pivot_gate_join_key",
                 right_index=True,
-                suffixes=("", "_state_gate"),
+                validate="many_to_one",
             )
         if proxy is not None and not proxy.empty:
             dataframe = dataframe.merge(
@@ -132,7 +167,18 @@ class YujiPivotBreakoutBacktestGateStrategy(YujiPivotBreakoutStrategy):
                 how="left",
                 left_on="pivot_gate_join_key",
                 right_index=True,
-                suffixes=("", "_proxy_gate"),
+                validate="many_to_one",
+            )
+
+        unexpected_suffixes = [
+            column
+            for column in dataframe.columns
+            if column.startswith("pivot_gate_") and column.endswith(("_x", "_y", "_state_gate", "_proxy_gate"))
+        ]
+        if unexpected_suffixes:
+            raise RuntimeError(
+                "Pivot gate artifact merge produced suffixed columns; refusing to use defaults "
+                f"that could mask joined artifact values: {unexpected_suffixes}"
             )
 
         return self._ensure_gate_columns(dataframe)

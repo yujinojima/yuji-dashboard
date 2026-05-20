@@ -1,0 +1,3 @@
+variant,rejected_trades,avoided_losers,rejected_winners,avoided_loss_usdt,rejected_profit_usdt,net_attribution_usdt,net_attribution_pct_sum
+state_block_only,25,7,18,14.44799138,24.76176417,-10.31377279,-20.69301794409125
+state_block_plus_proxy_danger,26,8,18,17.290234560000002,24.76176417,-7.471529609999999,-15.00467319907731
