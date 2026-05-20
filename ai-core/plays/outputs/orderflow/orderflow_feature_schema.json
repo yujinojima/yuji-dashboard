@@ -1,0 +1,111 @@
+{
+  "schema_name": "orderflow_feature_schema",
+  "schema_version": "v0.1-research",
+  "generated_for_play": "ai-core/plays/2026-05-20-orderflow-prim-research.md",
+  "stage": "stage3_data_feasibility_and_schema",
+  "research_only": true,
+  "approval_boundary": {
+    "places_trades": false,
+    "paper_or_live_approved": false,
+    "uses_exchange_api_keys": false,
+    "requires_secrets": false,
+    "performs_network_backfill": false,
+    "paid_data_required": false,
+    "notes": "This schema defines candle-aligned research features only. It does not authorize external data collection, exchange/API use, paid subscriptions, or trading."
+  },
+  "intended_grain": "one row per exchange/pair/timeframe/candle_open_ts/orderflow primitive/feature_name/source_type/source_dataset",
+  "storage_recommendation": {
+    "preferred_formats": ["csv", "parquet"],
+    "preferred_partitioning": ["exchange", "venue_type", "timeframe", "pair", "feature_family"],
+    "canonical_research_path_pattern": "ai-core/plays/outputs/orderflow/features/{feature_family}/{exchange}/{venue_type}/{timeframe}/{pair_slug}.csv",
+    "join_keys": ["exchange", "pair", "timeframe", "candle_open_ts"],
+    "market_state_join_source": "ai-core/plays/outputs/market-state/market-state-binance-{timeframe}.csv"
+  },
+  "required_columns": [
+    {"name": "schema_version", "type": "string", "required": true, "example": "v0.1-research"},
+    {"name": "generated_at", "type": "datetime_iso8601", "required": true, "example": "2026-05-20T05:43:00Z"},
+    {"name": "exchange", "type": "string", "required": true, "example": "binance"},
+    {"name": "venue_type", "type": "enum", "required": true, "allowed_values": ["spot", "perp", "futures", "multi_venue", "manual", "derived_local"], "example": "derived_local"},
+    {"name": "pair", "type": "string", "required": true, "example": "BTC/USDT"},
+    {"name": "symbol_raw", "type": "string", "required": false, "example": "BTCUSDT"},
+    {"name": "timeframe", "type": "string", "required": true, "example": "4h"},
+    {"name": "candle_open_ts", "type": "datetime_iso8601", "required": true, "example": "2026-04-08T16:00:00Z"},
+    {"name": "candle_close_ts", "type": "datetime_iso8601", "required": false, "example": "2026-04-08T20:00:00Z"},
+    {"name": "feature_family", "type": "enum", "required": true, "allowed_values": ["cvd", "taker_imbalance", "open_interest", "oi_price_regime", "funding", "positioning", "liquidation", "orderbook_depth", "large_trade_volume_impulse", "absorption", "delta_divergence", "basis", "cross_exchange_flow", "volume_profile", "local_proxy"], "example": "volume_profile"},
+    {"name": "feature_name", "type": "string", "required": true, "example": "profile_acceptance"},
+    {"name": "feature_role", "type": "enum_list", "required": true, "allowed_values": ["confirmation", "filter", "standalone_candidate", "exit_aid", "scoring_modifier", "entry_aid"], "example": ["confirmation", "scoring_modifier"]},
+    {"name": "feature_value", "type": "number", "required": false, "example": 1.0},
+    {"name": "feature_unit", "type": "string", "required": false, "example": "zscore"},
+    {"name": "feature_zscore", "type": "number", "required": false, "example": 2.15},
+    {"name": "feature_percentile", "type": "number_between_0_and_1", "required": false, "example": 0.91},
+    {"name": "feature_direction", "type": "enum", "required": true, "allowed_values": ["bullish", "bearish", "neutral", "crowded_long", "crowded_short", "risk_on", "risk_off", "unknown"], "example": "bullish"},
+    {"name": "feature_label", "type": "enum", "required": true, "allowed_values": ["confirming", "diverging", "exhausted", "absorbed", "crowded", "reset", "expanding", "contracting", "acceptance", "rejection", "support", "resistance", "impulse", "neutral", "unknown"], "example": "acceptance"},
+    {"name": "lookback_candles", "type": "integer", "required": false, "example": 120},
+    {"name": "lookback_description", "type": "string", "required": false, "example": "120-candle rolling volume profile"},
+    {"name": "source_type", "type": "enum", "required": true, "allowed_values": ["local", "free_manual", "free_api_approved", "exchange_public_api_approved", "paid_optional", "derived_local_proxy"], "example": "derived_local_proxy"},
+    {"name": "source_dataset", "type": "string", "required": true, "example": "freqtrade/user_data/data/binance"},
+    {"name": "source_grain", "type": "enum", "required": true, "allowed_values": ["ohlcv", "trade", "agg_trade", "taker_volume", "open_interest", "funding", "liquidation_print", "orderbook_snapshot", "basis", "manual_snapshot", "derived"], "example": "ohlcv"},
+    {"name": "source_confidence", "type": "enum", "required": true, "allowed_values": ["high", "medium", "low", "proxy_only", "manual_only", "unknown"], "example": "proxy_only"},
+    {"name": "data_access_status", "type": "enum", "required": true, "allowed_values": ["build_now_local", "manual_research_only", "requires_approval_free_api", "requires_paid_source", "blocked_no_source", "schema_placeholder"], "example": "build_now_local"},
+    {"name": "market_state_key", "type": "string", "required": false, "example": "trend_up|normal_vol|outperform|range_high_breakout|upside_breakout"},
+    {"name": "trend_vs_range", "type": "enum", "required": false, "allowed_values": ["trend_up", "trend_down", "range", "unknown"]},
+    {"name": "volatility_compression_expansion", "type": "enum", "required": false, "allowed_values": ["compression", "normal_vol", "high_vol", "expansion", "unknown"]},
+    {"name": "relative_strength_vs_btc_eth", "type": "enum", "required": false, "allowed_values": ["strong_outperform", "outperform", "inline", "underperform", "strong_underperform", "unknown"]},
+    {"name": "reclaim_breakdown", "type": "enum", "required": false, "allowed_values": ["range_low_reclaim", "range_low_breakdown", "range_high_breakout", "ema50_reclaim", "ema50_breakdown", "none", "unknown"]},
+    {"name": "liquidity_sweep_fakeout_proxy", "type": "enum", "required": false, "allowed_values": ["downside_sweep_reclaim", "downside_sweep_breakdown", "upside_sweep_reject", "upside_breakout", "none", "unknown"]},
+    {"name": "strategy_family_fit", "type": "enum_list", "required": false, "allowed_values": ["PivotBreakout", "Swarm", "both", "unknown"], "example": ["PivotBreakout"]},
+    {"name": "interaction_type", "type": "enum", "required": false, "allowed_values": ["best_case", "danger", "neutral", "unknown"], "example": "best_case"},
+    {"name": "reason_codes", "type": "string_list", "required": false, "example": ["trend_up_normal_vol_rising_cvd", "breakout_profile_acceptance"]},
+    {"name": "notes", "type": "string", "required": false, "example": "Local OHLCV proxy; not true delta."}
+  ],
+  "minimal_v0_feature_families": [
+    {
+      "feature_family": "volume_profile",
+      "build_status": "build_now_local",
+      "source_type": "derived_local_proxy",
+      "source_grain": "ohlcv",
+      "candidate_feature_names": ["profile_acceptance", "profile_rejection", "profile_support_retest", "distance_to_poc_pct", "value_area_position"],
+      "required_inputs": ["local OHLCV", "lookback/session definition"],
+      "notes": "Approximate volume-at-price from local candles; tick precision optional later."
+    },
+    {
+      "feature_family": "large_trade_volume_impulse",
+      "build_status": "build_now_local_proxy",
+      "source_type": "derived_local_proxy",
+      "source_grain": "ohlcv",
+      "candidate_feature_names": ["volume_impulse_zscore", "close_location_value", "sell_climax_reclaim_proxy", "late_volume_climax_proxy"],
+      "required_inputs": ["local OHLCV", "rolling volume baseline", "wick/close-location metrics"],
+      "notes": "Local proxy cannot identify individual large trades or aggressor side."
+    },
+    {
+      "feature_family": "absorption",
+      "build_status": "build_now_local_proxy",
+      "source_type": "derived_local_proxy",
+      "source_grain": "ohlcv",
+      "candidate_feature_names": ["absorption_support_proxy", "absorption_resistance_proxy", "failed_progress_high_volume", "wick_reclaim_absorption_proxy"],
+      "required_inputs": ["local OHLCV", "rolling highs/lows", "EMA/support levels", "volume z-score"],
+      "notes": "True absorption requires delta/L2; local proxy must be labeled honestly."
+    },
+    {
+      "feature_family": "liquidation",
+      "build_status": "build_now_local_proxy_for_sweeps_only",
+      "source_type": "derived_local_proxy",
+      "source_grain": "ohlcv",
+      "candidate_feature_names": ["downside_sweep_reclaim_proxy", "downside_sweep_breakdown_proxy", "upside_sweep_reject_proxy", "upside_breakout_proxy"],
+      "required_inputs": ["local OHLCV", "existing liquidity_sweep_fakeout_proxy labels"],
+      "notes": "Local sweep labels are not true liquidation data. Actual liquidation prints/clusters require approved external data."
+    }
+  ],
+  "external_schema_ready_families": [
+    {"feature_family": "cvd", "access_status": "requires_approval_free_api_or_paid", "source_grain": "trade_or_taker_volume"},
+    {"feature_family": "taker_imbalance", "access_status": "requires_approval_free_api_or_paid", "source_grain": "taker_volume_or_trade"},
+    {"feature_family": "open_interest", "access_status": "requires_approval_free_api_or_paid", "source_grain": "open_interest"},
+    {"feature_family": "oi_price_regime", "access_status": "requires_approval_free_api_or_paid", "source_grain": "open_interest_plus_ohlcv"},
+    {"feature_family": "funding", "access_status": "requires_approval_free_api_or_manual_or_paid", "source_grain": "funding"},
+    {"feature_family": "positioning", "access_status": "requires_approval_free_api_or_manual_or_paid", "source_grain": "long_short_ratio"},
+    {"feature_family": "liquidation", "access_status": "requires_approval_free_api_or_paid_for_true_liquidations", "source_grain": "liquidation_print_or_heatmap"},
+    {"feature_family": "orderbook_depth", "access_status": "requires_prospective_public_snapshots_or_paid_history", "source_grain": "orderbook_snapshot"},
+    {"feature_family": "basis", "access_status": "requires_approval_free_api_or_paid", "source_grain": "spot_perp_mark_index"},
+    {"feature_family": "cross_exchange_flow", "access_status": "requires_multi_venue_approved_sources_or_paid", "source_grain": "multi_venue_trade_or_ohlcv"}
+  ]
+}
