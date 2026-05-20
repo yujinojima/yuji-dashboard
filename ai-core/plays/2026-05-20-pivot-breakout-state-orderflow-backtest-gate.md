@@ -131,4 +131,4 @@ This play succeeds only if:
 - Stage 2 — ✅ accepted by Claude/OpenClaw on 2026-05-20
 - Stage 3 — ✅ accepted by Claude/OpenClaw on 2026-05-20
 - Stage 4 — ✅ fixed/rerun by OpenClaw on 2026-05-20: env propagation and merge precedence patched; valid gated results documented
-- Stage 5 — pending
+- Stage 5 — ✅ accepted by Claude/OpenClaw on 2026-05-20
