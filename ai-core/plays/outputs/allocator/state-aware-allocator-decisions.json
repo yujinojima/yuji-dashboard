@@ -1,0 +1,1059 @@
+{
+  "schema_version": "state_aware_allocator_decisions.v1",
+  "generated_at_utc": "2026-05-20T03:31:08+00:00",
+  "play_id": "2026-05-20-state-aware-allocator-prototype",
+  "stage": "stage2_research_only_allocator_decision_tool",
+  "research_only": true,
+  "safety_boundary": {
+    "places_trades": false,
+    "changes_containers": false,
+    "network_required": false,
+    "paper_or_live_trading_approved": false,
+    "notes": "Offline decision report only. No exchange, Freqtrade runtime, container, or network action is performed."
+  },
+  "input_paths": {
+    "mapping_json": "ai-core/plays/outputs/allocator/strategy_prim_map.json",
+    "performance_csv": "ai-core/plays/outputs/market-state-performance/prim-state-performance.csv",
+    "score_csv": "data/primitive_scores.csv",
+    "label_sources": {
+      "4h": "ai-core/plays/outputs/market-state/market-state-binance-4h.csv",
+      "1h": "ai-core/plays/outputs/market-state/market-state-binance-1h.csv"
+    }
+  },
+  "decision_legend": {
+    "eligible_boost_research_candidate": "Current state matches multiple candidate booster buckets; research-only positive fit.",
+    "allow_research_candidate": "Current state matches at least one booster bucket; research-only allow candidate.",
+    "down_weight_research_candidate": "Current state matches a candidate weak/filter bucket; reduce confidence/weight in research.",
+    "block_research_candidate": "Current state matches multiple historically weak/negative filter buckets; block as a research gate candidate.",
+    "research_only_hold": "State labels are incomplete/unknown; hold for research only.",
+    "research_only_neutral": "No explicit boost/filter match; observe only."
+  },
+  "decisions": [
+    {
+      "strategy_class": "YujiPivotBreakoutStrategy",
+      "prim_proxy": "structural-pivot-breakout",
+      "timeframe": "4h",
+      "pair": "BTC/USDT",
+      "label_timestamp": "2026-04-08 16:00:00+00:00",
+      "current_state": {
+        "trend_vs_range": "range",
+        "volatility_compression_expansion": "expansion",
+        "relative_strength_vs_btc_eth": "underperform",
+        "reclaim_breakdown": "none",
+        "liquidity_sweep_fakeout_proxy": "none"
+      },
+      "score_status": {
+        "overall_score_bucket": "UNSCORED",
+        "overall_mode": "TEST",
+        "final_score": null,
+        "final_score_available": false,
+        "rows": [
+          {
+            "primitive": "structural-pivot-breakout",
+            "row_status": "MISSING",
+            "score_bucket": "UNSCORED",
+            "mode": "TEST",
+            "final_score": null,
+            "final_score_available": false,
+            "matched_strategy_in_score_row": false
+          }
+        ],
+        "notes": "Missing or blank score rows are treated as UNSCORED/TEST; no final_score is invented."
+      },
+      "state_match": {
+        "boost_matches": [],
+        "filter_or_weight_down_matches": [
+          {
+            "dimension": "volatility_compression_expansion",
+            "label": "expansion",
+            "rule_labels": [
+              "compression",
+              "expansion"
+            ],
+            "mapping_evidence": {
+              "compression_trades": 40,
+              "compression_profit_pct": -3.9468,
+              "expansion_trades": 26,
+              "expansion_profit_pct": -17.4263
+            },
+            "rationale": "Compression may chop or precede trigger; expansion appears late/overextended.",
+            "performance_evidence": {
+              "source_artifact": "ai-core/plays/outputs/market-state-performance/pivot-breakout-4h-state-performance.csv",
+              "source_stage_artifact": "stage2_pivot_breakout_4h",
+              "pair": "BTC/USDT",
+              "timerange": "ALL_WINDOWS",
+              "trades": 7,
+              "profit_pct": 0.7607973948831657,
+              "profit_factor": 1.0545664217524828,
+              "win_rate_pct": 57.14285714285714,
+              "low_n_flag": true,
+              "confidence": "low_n",
+              "score_bucket": "not_scored",
+              "approximation_notes": "monthly_geo_return_pct/max_dd_pct/sharpe/profit_factor are bucket-level trade-sequence approximations; not portfolio equity metrics",
+              "exit_diagnostics_status": "partial",
+              "diagnostics_notes": "mfe/mae approximated from exported min_rate/max_rate; premature_exit_pct and missed_continuation_pct not_available_from_grouped_freqtrade_backtest_export",
+              "promotion_decision": "none_research_only",
+              "allocator_action": "research_evidence_only"
+            }
+          },
+          {
+            "dimension": "relative_strength_vs_btc_eth",
+            "label": "underperform",
+            "rule_labels": [
+              "underperform"
+            ],
+            "mapping_evidence": {
+              "aggregate_trades": 16,
+              "aggregate_profit_pct": -9.1706
+            },
+            "rationale": "Weak relative strength damaged breakout quality.",
+            "performance_evidence": {
+              "source_artifact": "ai-core/plays/outputs/market-state-performance/pivot-breakout-4h-state-performance.csv",
+              "source_stage_artifact": "stage2_pivot_breakout_4h",
+              "pair": "BTC/USDT",
+              "timerange": "ALL_WINDOWS",
+              "trades": 7,
+              "profit_pct": 1.675412056663006,
+              "profit_factor": 1.1740269451006815,
+              "win_rate_pct": 57.14285714285714,
+              "low_n_flag": true,
+              "confidence": "low_n",
+              "score_bucket": "not_scored",
+              "approximation_notes": "monthly_geo_return_pct/max_dd_pct/sharpe/profit_factor are bucket-level trade-sequence approximations; not portfolio equity metrics",
+              "exit_diagnostics_status": "partial",
+              "diagnostics_notes": "mfe/mae approximated from exported min_rate/max_rate; premature_exit_pct and missed_continuation_pct not_available_from_grouped_freqtrade_backtest_export",
+              "promotion_decision": "none_research_only",
+              "allocator_action": "research_evidence_only"
+            }
+          },
+          {
+            "dimension": "liquidity_sweep_fakeout_proxy",
+            "label": "none",
+            "rule_labels": [
+              "none"
+            ],
+            "mapping_evidence": {
+              "aggregate_trades": 70,
+              "aggregate_profit_pct": -20.503
+            },
+            "rationale": "Weak aggregate bucket; not a hard filter until interpretation is reviewed.",
+            "performance_evidence": {
+              "source_artifact": "ai-core/plays/outputs/market-state-performance/pivot-breakout-4h-state-performance.csv",
+              "source_stage_artifact": "stage2_pivot_breakout_4h",
+              "pair": "BTC/USDT",
+              "timerange": "ALL_WINDOWS",
+              "trades": 28,
+              "profit_pct": 8.876658369762636,
+              "profit_factor": 1.3181186873216904,
+              "win_rate_pct": 71.42857142857143,
+              "low_n_flag": false,
+              "confidence": "research_bucket",
+              "score_bucket": "not_scored",
+              "approximation_notes": "monthly_geo_return_pct/max_dd_pct/sharpe/profit_factor are bucket-level trade-sequence approximations; not portfolio equity metrics",
+              "exit_diagnostics_status": "partial",
+              "diagnostics_notes": "mfe/mae approximated from exported min_rate/max_rate; premature_exit_pct and missed_continuation_pct not_available_from_grouped_freqtrade_backtest_export",
+              "promotion_decision": "none_research_only",
+              "allocator_action": "research_evidence_only"
+            }
+          }
+        ],
+        "boost_match_count": 0,
+        "filter_match_count": 3
+      },
+      "allocator_decision": "down_weight_research_candidate",
+      "execution_decision": "research_only_no_trade",
+      "would_allow_research_gate": false,
+      "confidence": "low",
+      "decision_reason": "At least one current label matches a candidate filter/weight-down state.",
+      "no_promotion_boundary": {
+        "promotion_decision": "none_research_only",
+        "paper_or_live_trading_approved": false,
+        "places_trades": false,
+        "changes_containers": false,
+        "network_required": false
+      },
+      "low_n_caveats": [
+        "low-n caveat: volatility_compression_expansion=expansion",
+        "low-n caveat: relative_strength_vs_btc_eth=underperform"
+      ],
+      "caveats": [
+        "research_only_no_promotion_boundary",
+        "no_live_or_paper_trading_approval",
+        "UNSCORED/TEST score layer; final_score unavailable or not usable",
+        "low-n caveat: volatility_compression_expansion=expansion",
+        "exit diagnostics incomplete for volatility_compression_expansion=expansion",
+        "low-n caveat: relative_strength_vs_btc_eth=underperform",
+        "exit diagnostics incomplete for relative_strength_vs_btc_eth=underperform",
+        "exit diagnostics incomplete for liquidity_sweep_fakeout_proxy=none",
+        "Research-only mapping; no promotion or execution approval.",
+        "Score row is missing, so allocator must not use or invent final_score.",
+        "State buckets are candidates, not hard rules; low-n rows and per-window diagnostics should be confidence-penalized.",
+        "Exit-path diagnostics remain incomplete and MFE/MAE fields are approximate in grouped artifacts."
+      ],
+      "source_paths": {
+        "label_csv": "ai-core/plays/outputs/market-state/market-state-binance-4h.csv",
+        "performance_csv": "ai-core/plays/outputs/market-state-performance/prim-state-performance.csv",
+        "score_csv": "data/primitive_scores.csv",
+        "mapping_json": "ai-core/plays/outputs/allocator/strategy_prim_map.json"
+      }
+    },
+    {
+      "strategy_class": "YujiPivotBreakoutStrategy",
+      "prim_proxy": "structural-pivot-breakout",
+      "timeframe": "4h",
+      "pair": "ETH/USDT",
+      "label_timestamp": "2026-04-08 16:00:00+00:00",
+      "current_state": {
+        "trend_vs_range": "trend_up",
+        "volatility_compression_expansion": "expansion",
+        "relative_strength_vs_btc_eth": "outperform",
+        "reclaim_breakdown": "none",
+        "liquidity_sweep_fakeout_proxy": "none"
+      },
+      "score_status": {
+        "overall_score_bucket": "UNSCORED",
+        "overall_mode": "TEST",
+        "final_score": null,
+        "final_score_available": false,
+        "rows": [
+          {
+            "primitive": "structural-pivot-breakout",
+            "row_status": "MISSING",
+            "score_bucket": "UNSCORED",
+            "mode": "TEST",
+            "final_score": null,
+            "final_score_available": false,
+            "matched_strategy_in_score_row": false
+          }
+        ],
+        "notes": "Missing or blank score rows are treated as UNSCORED/TEST; no final_score is invented."
+      },
+      "state_match": {
+        "boost_matches": [
+          {
+            "dimension": "trend_vs_range",
+            "label": "trend_up",
+            "rule_labels": [
+              "trend_up"
+            ],
+            "mapping_evidence": {
+              "aggregate_trades": 137,
+              "aggregate_profit_pct": 73.9192
+            },
+            "rationale": "Breakout continuation showed strongest fit in directional trend structure.",
+            "performance_evidence": {
+              "source_artifact": "ai-core/plays/outputs/market-state-performance/pivot-breakout-4h-state-performance.csv",
+              "source_stage_artifact": "stage2_pivot_breakout_4h",
+              "pair": "ETH/USDT",
+              "timerange": "ALL_WINDOWS",
+              "trades": 49,
+              "profit_pct": 4.345321358790189,
+              "profit_factor": 1.0579823918032614,
+              "win_rate_pct": 67.3469387755102,
+              "low_n_flag": false,
+              "confidence": "research_bucket",
+              "score_bucket": "not_scored",
+              "approximation_notes": "monthly_geo_return_pct/max_dd_pct/sharpe/profit_factor are bucket-level trade-sequence approximations; not portfolio equity metrics",
+              "exit_diagnostics_status": "partial",
+              "diagnostics_notes": "mfe/mae approximated from exported min_rate/max_rate; premature_exit_pct and missed_continuation_pct not_available_from_grouped_freqtrade_backtest_export",
+              "promotion_decision": "none_research_only",
+              "allocator_action": "research_evidence_only"
+            }
+          },
+          {
+            "dimension": "relative_strength_vs_btc_eth",
+            "label": "outperform",
+            "rule_labels": [
+              "inline",
+              "outperform",
+              "strong_underperform"
+            ],
+            "mapping_evidence": {
+              "inline_trades": 39,
+              "inline_profit_pct": 34.4772,
+              "outperform_trades": 39,
+              "outperform_profit_pct": 29.8392,
+              "strong_underperform_trades": 21,
+              "strong_underperform_profit_pct": 20.8067
+            },
+            "rationale": "Works when not plainly underperforming; strong_underperform is observed-positive but should be treated cautiously.",
+            "performance_evidence": {
+              "source_artifact": "ai-core/plays/outputs/market-state-performance/pivot-breakout-4h-state-performance.csv",
+              "source_stage_artifact": "stage2_pivot_breakout_4h",
+              "pair": "ETH/USDT",
+              "timerange": "ALL_WINDOWS",
+              "trades": 14,
+              "profit_pct": 8.2027433825664,
+              "profit_factor": 1.3676511200036758,
+              "win_rate_pct": 64.28571428571429,
+              "low_n_flag": false,
+              "confidence": "research_bucket",
+              "score_bucket": "not_scored",
+              "approximation_notes": "monthly_geo_return_pct/max_dd_pct/sharpe/profit_factor are bucket-level trade-sequence approximations; not portfolio equity metrics",
+              "exit_diagnostics_status": "partial",
+              "diagnostics_notes": "mfe/mae approximated from exported min_rate/max_rate; premature_exit_pct and missed_continuation_pct not_available_from_grouped_freqtrade_backtest_export",
+              "promotion_decision": "none_research_only",
+              "allocator_action": "research_evidence_only"
+            }
+          }
+        ],
+        "filter_or_weight_down_matches": [
+          {
+            "dimension": "volatility_compression_expansion",
+            "label": "expansion",
+            "rule_labels": [
+              "compression",
+              "expansion"
+            ],
+            "mapping_evidence": {
+              "compression_trades": 40,
+              "compression_profit_pct": -3.9468,
+              "expansion_trades": 26,
+              "expansion_profit_pct": -17.4263
+            },
+            "rationale": "Compression may chop or precede trigger; expansion appears late/overextended.",
+            "performance_evidence": {
+              "source_artifact": "ai-core/plays/outputs/market-state-performance/pivot-breakout-4h-state-performance.csv",
+              "source_stage_artifact": "stage2_pivot_breakout_4h",
+              "pair": "ETH/USDT",
+              "timerange": "ALL_WINDOWS",
+              "trades": 5,
+              "profit_pct": -12.095331366815216,
+              "profit_factor": 0.2912533314777693,
+              "win_rate_pct": 40.0,
+              "low_n_flag": true,
+              "confidence": "low_n",
+              "score_bucket": "not_scored",
+              "approximation_notes": "monthly_geo_return_pct/max_dd_pct/sharpe/profit_factor are bucket-level trade-sequence approximations; not portfolio equity metrics",
+              "exit_diagnostics_status": "partial",
+              "diagnostics_notes": "mfe/mae approximated from exported min_rate/max_rate; premature_exit_pct and missed_continuation_pct not_available_from_grouped_freqtrade_backtest_export",
+              "promotion_decision": "none_research_only",
+              "allocator_action": "research_evidence_only"
+            }
+          },
+          {
+            "dimension": "liquidity_sweep_fakeout_proxy",
+            "label": "none",
+            "rule_labels": [
+              "none"
+            ],
+            "mapping_evidence": {
+              "aggregate_trades": 70,
+              "aggregate_profit_pct": -20.503
+            },
+            "rationale": "Weak aggregate bucket; not a hard filter until interpretation is reviewed.",
+            "performance_evidence": {
+              "source_artifact": "ai-core/plays/outputs/market-state-performance/pivot-breakout-4h-state-performance.csv",
+              "source_stage_artifact": "stage2_pivot_breakout_4h",
+              "pair": "ETH/USDT",
+              "timerange": "ALL_WINDOWS",
+              "trades": 23,
+              "profit_pct": -18.30369809123144,
+              "profit_factor": 0.6363103562716095,
+              "win_rate_pct": 56.52173913043478,
+              "low_n_flag": false,
+              "confidence": "research_bucket",
+              "score_bucket": "not_scored",
+              "approximation_notes": "monthly_geo_return_pct/max_dd_pct/sharpe/profit_factor are bucket-level trade-sequence approximations; not portfolio equity metrics",
+              "exit_diagnostics_status": "partial",
+              "diagnostics_notes": "mfe/mae approximated from exported min_rate/max_rate; premature_exit_pct and missed_continuation_pct not_available_from_grouped_freqtrade_backtest_export",
+              "promotion_decision": "none_research_only",
+              "allocator_action": "research_evidence_only"
+            }
+          }
+        ],
+        "boost_match_count": 2,
+        "filter_match_count": 2
+      },
+      "allocator_decision": "block_research_candidate",
+      "execution_decision": "research_only_no_trade",
+      "would_allow_research_gate": false,
+      "confidence": "low",
+      "decision_reason": "Multiple current labels match historically weak/negative filter buckets.",
+      "no_promotion_boundary": {
+        "promotion_decision": "none_research_only",
+        "paper_or_live_trading_approved": false,
+        "places_trades": false,
+        "changes_containers": false,
+        "network_required": false
+      },
+      "low_n_caveats": [
+        "low-n caveat: volatility_compression_expansion=expansion"
+      ],
+      "caveats": [
+        "research_only_no_promotion_boundary",
+        "no_live_or_paper_trading_approval",
+        "UNSCORED/TEST score layer; final_score unavailable or not usable",
+        "exit diagnostics incomplete for trend_vs_range=trend_up",
+        "exit diagnostics incomplete for relative_strength_vs_btc_eth=outperform",
+        "low-n caveat: volatility_compression_expansion=expansion",
+        "exit diagnostics incomplete for volatility_compression_expansion=expansion",
+        "exit diagnostics incomplete for liquidity_sweep_fakeout_proxy=none",
+        "Research-only mapping; no promotion or execution approval.",
+        "Score row is missing, so allocator must not use or invent final_score.",
+        "State buckets are candidates, not hard rules; low-n rows and per-window diagnostics should be confidence-penalized.",
+        "Exit-path diagnostics remain incomplete and MFE/MAE fields are approximate in grouped artifacts."
+      ],
+      "source_paths": {
+        "label_csv": "ai-core/plays/outputs/market-state/market-state-binance-4h.csv",
+        "performance_csv": "ai-core/plays/outputs/market-state-performance/prim-state-performance.csv",
+        "score_csv": "data/primitive_scores.csv",
+        "mapping_json": "ai-core/plays/outputs/allocator/strategy_prim_map.json"
+      }
+    },
+    {
+      "strategy_class": "YujiPivotBreakoutStrategy",
+      "prim_proxy": "structural-pivot-breakout",
+      "timeframe": "4h",
+      "pair": "SOL/USDT",
+      "label_timestamp": "2026-04-21 04:00:00+00:00",
+      "current_state": {
+        "trend_vs_range": "range",
+        "volatility_compression_expansion": "normal_vol",
+        "relative_strength_vs_btc_eth": "unknown",
+        "reclaim_breakdown": "ema50_reclaim",
+        "liquidity_sweep_fakeout_proxy": "none"
+      },
+      "score_status": {
+        "overall_score_bucket": "UNSCORED",
+        "overall_mode": "TEST",
+        "final_score": null,
+        "final_score_available": false,
+        "rows": [
+          {
+            "primitive": "structural-pivot-breakout",
+            "row_status": "MISSING",
+            "score_bucket": "UNSCORED",
+            "mode": "TEST",
+            "final_score": null,
+            "final_score_available": false,
+            "matched_strategy_in_score_row": false
+          }
+        ],
+        "notes": "Missing or blank score rows are treated as UNSCORED/TEST; no final_score is invented."
+      },
+      "state_match": {
+        "boost_matches": [
+          {
+            "dimension": "volatility_compression_expansion",
+            "label": "normal_vol",
+            "rule_labels": [
+              "normal_vol"
+            ],
+            "mapping_evidence": {
+              "aggregate_trades": 92,
+              "aggregate_profit_pct": 94.3385
+            },
+            "rationale": "Best observed volatility bucket; avoids late/overextended expansion.",
+            "performance_evidence": {
+              "source_artifact": "ai-core/plays/outputs/market-state-performance/pivot-breakout-4h-state-performance.csv",
+              "source_stage_artifact": "stage2_pivot_breakout_4h",
+              "pair": "SOL/USDT",
+              "timerange": "ALL_WINDOWS",
+              "trades": 25,
+              "profit_pct": 39.87851480959538,
+              "profit_factor": 2.430349990492095,
+              "win_rate_pct": 76.0,
+              "low_n_flag": false,
+              "confidence": "research_bucket",
+              "score_bucket": "not_scored",
+              "approximation_notes": "monthly_geo_return_pct/max_dd_pct/sharpe/profit_factor are bucket-level trade-sequence approximations; not portfolio equity metrics",
+              "exit_diagnostics_status": "partial",
+              "diagnostics_notes": "mfe/mae approximated from exported min_rate/max_rate; premature_exit_pct and missed_continuation_pct not_available_from_grouped_freqtrade_backtest_export",
+              "promotion_decision": "none_research_only",
+              "allocator_action": "research_evidence_only"
+            }
+          }
+        ],
+        "filter_or_weight_down_matches": [
+          {
+            "dimension": "liquidity_sweep_fakeout_proxy",
+            "label": "none",
+            "rule_labels": [
+              "none"
+            ],
+            "mapping_evidence": {
+              "aggregate_trades": 70,
+              "aggregate_profit_pct": -20.503
+            },
+            "rationale": "Weak aggregate bucket; not a hard filter until interpretation is reviewed.",
+            "performance_evidence": {
+              "source_artifact": "ai-core/plays/outputs/market-state-performance/pivot-breakout-4h-state-performance.csv",
+              "source_stage_artifact": "stage2_pivot_breakout_4h",
+              "pair": "SOL/USDT",
+              "timerange": "ALL_WINDOWS",
+              "trades": 19,
+              "profit_pct": -11.075945388230284,
+              "profit_factor": 0.7721533048498282,
+              "win_rate_pct": 52.63157894736842,
+              "low_n_flag": false,
+              "confidence": "research_bucket",
+              "score_bucket": "not_scored",
+              "approximation_notes": "monthly_geo_return_pct/max_dd_pct/sharpe/profit_factor are bucket-level trade-sequence approximations; not portfolio equity metrics",
+              "exit_diagnostics_status": "partial",
+              "diagnostics_notes": "mfe/mae approximated from exported min_rate/max_rate; premature_exit_pct and missed_continuation_pct not_available_from_grouped_freqtrade_backtest_export",
+              "promotion_decision": "none_research_only",
+              "allocator_action": "research_evidence_only"
+            }
+          }
+        ],
+        "boost_match_count": 1,
+        "filter_match_count": 1
+      },
+      "allocator_decision": "research_only_hold",
+      "execution_decision": "research_only_no_trade",
+      "would_allow_research_gate": false,
+      "confidence": "low",
+      "decision_reason": "Current state includes unknown labels; hold as research-only until labels are complete.",
+      "no_promotion_boundary": {
+        "promotion_decision": "none_research_only",
+        "paper_or_live_trading_approved": false,
+        "places_trades": false,
+        "changes_containers": false,
+        "network_required": false
+      },
+      "low_n_caveats": [],
+      "caveats": [
+        "research_only_no_promotion_boundary",
+        "no_live_or_paper_trading_approval",
+        "UNSCORED/TEST score layer; final_score unavailable or not usable",
+        "current state contains unknown labels",
+        "exit diagnostics incomplete for volatility_compression_expansion=normal_vol",
+        "exit diagnostics incomplete for liquidity_sweep_fakeout_proxy=none",
+        "Research-only mapping; no promotion or execution approval.",
+        "Score row is missing, so allocator must not use or invent final_score.",
+        "State buckets are candidates, not hard rules; low-n rows and per-window diagnostics should be confidence-penalized.",
+        "Exit-path diagnostics remain incomplete and MFE/MAE fields are approximate in grouped artifacts."
+      ],
+      "source_paths": {
+        "label_csv": "ai-core/plays/outputs/market-state/market-state-binance-4h.csv",
+        "performance_csv": "ai-core/plays/outputs/market-state-performance/prim-state-performance.csv",
+        "score_csv": "data/primitive_scores.csv",
+        "mapping_json": "ai-core/plays/outputs/allocator/strategy_prim_map.json"
+      }
+    },
+    {
+      "strategy_class": "YujiSwarmStrategy",
+      "prim_proxy": "ema-pullback-dynamic-support + mtf-momentum-alignment",
+      "timeframe": "1h",
+      "pair": "BTC/USDT",
+      "label_timestamp": "2026-04-09 10:00:00+00:00",
+      "current_state": {
+        "trend_vs_range": "range",
+        "volatility_compression_expansion": "normal_vol",
+        "relative_strength_vs_btc_eth": "inline",
+        "reclaim_breakdown": "none",
+        "liquidity_sweep_fakeout_proxy": "none"
+      },
+      "score_status": {
+        "overall_score_bucket": "UNSCORED",
+        "overall_mode": "TEST",
+        "final_score": null,
+        "final_score_available": false,
+        "rows": [
+          {
+            "primitive": "ema-pullback-dynamic-support",
+            "row_status": "FOUND",
+            "score_bucket": "UNSCORED",
+            "mode": "TEST",
+            "final_score": null,
+            "final_score_available": false,
+            "confidence": 0.0,
+            "matched_strategies": "",
+            "matched_strategy_in_score_row": false,
+            "rejected": false,
+            "force_exit_refine": false,
+            "last_cycle_ts": "2026-04-26T11:28:15Z"
+          },
+          {
+            "primitive": "mtf-momentum-alignment",
+            "row_status": "FOUND",
+            "score_bucket": "UNSCORED",
+            "mode": "TEST",
+            "final_score": null,
+            "final_score_available": false,
+            "confidence": 0.0,
+            "matched_strategies": "",
+            "matched_strategy_in_score_row": false,
+            "rejected": false,
+            "force_exit_refine": false,
+            "last_cycle_ts": "2026-04-26T06:30:00Z"
+          }
+        ],
+        "notes": "Missing or blank score rows are treated as UNSCORED/TEST; no final_score is invented."
+      },
+      "state_match": {
+        "boost_matches": [
+          {
+            "dimension": "volatility_compression_expansion",
+            "label": "normal_vol",
+            "rule_labels": [
+              "normal_vol"
+            ],
+            "mapping_evidence": {
+              "aggregate_trades": 21,
+              "aggregate_profit_pct": 17.1696
+            },
+            "rationale": "Continuation environment without already-expanded volatility.",
+            "performance_evidence": {
+              "source_artifact": "ai-core/plays/outputs/market-state-performance/one-hour-state-performance.csv",
+              "source_stage_artifact": "stage3_one_hour_swarm",
+              "pair": "BTC/USDT",
+              "timerange": "20250101-20260409",
+              "trades": 9,
+              "profit_pct": 2.3008728583373266,
+              "profit_factor": 1.4651409519425165,
+              "win_rate_pct": 77.77777777777779,
+              "low_n_flag": true,
+              "confidence": "low_n",
+              "score_bucket": "not_scored",
+              "approximation_notes": "monthly_geo_return_pct/max_dd_pct/sharpe/profit_factor are bucket-level trade-sequence approximations; not portfolio equity metrics",
+              "exit_diagnostics_status": "partial",
+              "diagnostics_notes": "mfe/mae approximated from exported min_rate/max_rate; premature_exit_pct and missed_continuation_pct not_available_from_grouped_freqtrade_backtest_export",
+              "promotion_decision": "none_research_only",
+              "allocator_action": "research_evidence_only"
+            }
+          }
+        ],
+        "filter_or_weight_down_matches": [
+          {
+            "dimension": "trend_vs_range",
+            "label": "range",
+            "rule_labels": [
+              "range"
+            ],
+            "mapping_evidence": null,
+            "rationale": "Readiness checkpoint identifies range as chop risk for trend-following logic.",
+            "performance_evidence": {
+              "source_artifact": "ai-core/plays/outputs/market-state-performance/one-hour-state-performance.csv",
+              "source_stage_artifact": "stage3_one_hour_swarm",
+              "pair": "BTC/USDT",
+              "timerange": "20250101-20260409",
+              "trades": 3,
+              "profit_pct": -5.38760387519504,
+              "profit_factor": 0.156553071844272,
+              "win_rate_pct": 33.33333333333333,
+              "low_n_flag": true,
+              "confidence": "low_n",
+              "score_bucket": "not_scored",
+              "approximation_notes": "monthly_geo_return_pct/max_dd_pct/sharpe/profit_factor are bucket-level trade-sequence approximations; not portfolio equity metrics",
+              "exit_diagnostics_status": "partial",
+              "diagnostics_notes": "mfe/mae approximated from exported min_rate/max_rate; premature_exit_pct and missed_continuation_pct not_available_from_grouped_freqtrade_backtest_export",
+              "promotion_decision": "none_research_only",
+              "allocator_action": "research_evidence_only"
+            }
+          },
+          {
+            "dimension": "liquidity_sweep_fakeout_proxy",
+            "label": "none",
+            "rule_labels": [
+              "none"
+            ],
+            "mapping_evidence": {
+              "aggregate_trades": 28,
+              "aggregate_profit_pct": -6.8769
+            },
+            "rationale": "Weak bucket in grouped artifacts; use as confidence penalty, not a standalone hard kill yet.",
+            "performance_evidence": {
+              "source_artifact": "ai-core/plays/outputs/market-state-performance/one-hour-state-performance.csv",
+              "source_stage_artifact": "stage3_one_hour_swarm",
+              "pair": "BTC/USDT",
+              "timerange": "20250101-20260409",
+              "trades": 11,
+              "profit_pct": -5.261060400240232,
+              "profit_factor": 0.5358246156454403,
+              "win_rate_pct": 63.63636363636363,
+              "low_n_flag": false,
+              "confidence": "research_bucket",
+              "score_bucket": "not_scored",
+              "approximation_notes": "monthly_geo_return_pct/max_dd_pct/sharpe/profit_factor are bucket-level trade-sequence approximations; not portfolio equity metrics",
+              "exit_diagnostics_status": "partial",
+              "diagnostics_notes": "mfe/mae approximated from exported min_rate/max_rate; premature_exit_pct and missed_continuation_pct not_available_from_grouped_freqtrade_backtest_export",
+              "promotion_decision": "none_research_only",
+              "allocator_action": "research_evidence_only"
+            }
+          }
+        ],
+        "boost_match_count": 1,
+        "filter_match_count": 2
+      },
+      "allocator_decision": "block_research_candidate",
+      "execution_decision": "research_only_no_trade",
+      "would_allow_research_gate": false,
+      "confidence": "low",
+      "decision_reason": "Multiple current labels match historically weak/negative filter buckets.",
+      "no_promotion_boundary": {
+        "promotion_decision": "none_research_only",
+        "paper_or_live_trading_approved": false,
+        "places_trades": false,
+        "changes_containers": false,
+        "network_required": false
+      },
+      "low_n_caveats": [
+        "low-n caveat: volatility_compression_expansion=normal_vol",
+        "low-n caveat: trend_vs_range=range"
+      ],
+      "caveats": [
+        "research_only_no_promotion_boundary",
+        "no_live_or_paper_trading_approval",
+        "UNSCORED/TEST score layer; final_score unavailable or not usable",
+        "single-window evidence; needs more validation",
+        "low-n caveat: volatility_compression_expansion=normal_vol",
+        "exit diagnostics incomplete for volatility_compression_expansion=normal_vol",
+        "low-n caveat: trend_vs_range=range",
+        "exit diagnostics incomplete for trend_vs_range=range",
+        "exit diagnostics incomplete for liquidity_sweep_fakeout_proxy=none",
+        "Research-only mapping; no promotion or execution approval.",
+        "Composite proxy rows exist but are UNSCORED/TEST with no final_score; do not synthesize a composite score.",
+        "Single-window 1h evidence is promising but lower confidence than the multi-window pivot breakout evidence.",
+        "SOL 1h history starts later than BTC/ETH, and exit diagnostics remain unavailable/approximate."
+      ],
+      "source_paths": {
+        "label_csv": "ai-core/plays/outputs/market-state/market-state-binance-1h.csv",
+        "performance_csv": "ai-core/plays/outputs/market-state-performance/prim-state-performance.csv",
+        "score_csv": "data/primitive_scores.csv",
+        "mapping_json": "ai-core/plays/outputs/allocator/strategy_prim_map.json"
+      }
+    },
+    {
+      "strategy_class": "YujiSwarmStrategy",
+      "prim_proxy": "ema-pullback-dynamic-support + mtf-momentum-alignment",
+      "timeframe": "1h",
+      "pair": "ETH/USDT",
+      "label_timestamp": "2026-04-09 10:00:00+00:00",
+      "current_state": {
+        "trend_vs_range": "trend_up",
+        "volatility_compression_expansion": "normal_vol",
+        "relative_strength_vs_btc_eth": "inline",
+        "reclaim_breakdown": "none",
+        "liquidity_sweep_fakeout_proxy": "none"
+      },
+      "score_status": {
+        "overall_score_bucket": "UNSCORED",
+        "overall_mode": "TEST",
+        "final_score": null,
+        "final_score_available": false,
+        "rows": [
+          {
+            "primitive": "ema-pullback-dynamic-support",
+            "row_status": "FOUND",
+            "score_bucket": "UNSCORED",
+            "mode": "TEST",
+            "final_score": null,
+            "final_score_available": false,
+            "confidence": 0.0,
+            "matched_strategies": "",
+            "matched_strategy_in_score_row": false,
+            "rejected": false,
+            "force_exit_refine": false,
+            "last_cycle_ts": "2026-04-26T11:28:15Z"
+          },
+          {
+            "primitive": "mtf-momentum-alignment",
+            "row_status": "FOUND",
+            "score_bucket": "UNSCORED",
+            "mode": "TEST",
+            "final_score": null,
+            "final_score_available": false,
+            "confidence": 0.0,
+            "matched_strategies": "",
+            "matched_strategy_in_score_row": false,
+            "rejected": false,
+            "force_exit_refine": false,
+            "last_cycle_ts": "2026-04-26T06:30:00Z"
+          }
+        ],
+        "notes": "Missing or blank score rows are treated as UNSCORED/TEST; no final_score is invented."
+      },
+      "state_match": {
+        "boost_matches": [
+          {
+            "dimension": "trend_vs_range",
+            "label": "trend_up",
+            "rule_labels": [
+              "trend_up"
+            ],
+            "mapping_evidence": {
+              "aggregate_trades": 28,
+              "aggregate_profit_pct": 18.777
+            },
+            "rationale": "EMA stack and momentum alignment fit trend-following continuation.",
+            "performance_evidence": {
+              "source_artifact": "ai-core/plays/outputs/market-state-performance/one-hour-state-performance.csv",
+              "source_stage_artifact": "stage3_one_hour_swarm",
+              "pair": "ETH/USDT",
+              "timerange": "20250101-20260409",
+              "trades": 11,
+              "profit_pct": 6.665697762006728,
+              "profit_factor": 2.0435534714082526,
+              "win_rate_pct": 81.81818181818183,
+              "low_n_flag": false,
+              "confidence": "research_bucket",
+              "score_bucket": "not_scored",
+              "approximation_notes": "monthly_geo_return_pct/max_dd_pct/sharpe/profit_factor are bucket-level trade-sequence approximations; not portfolio equity metrics",
+              "exit_diagnostics_status": "partial",
+              "diagnostics_notes": "mfe/mae approximated from exported min_rate/max_rate; premature_exit_pct and missed_continuation_pct not_available_from_grouped_freqtrade_backtest_export",
+              "promotion_decision": "none_research_only",
+              "allocator_action": "research_evidence_only"
+            }
+          },
+          {
+            "dimension": "volatility_compression_expansion",
+            "label": "normal_vol",
+            "rule_labels": [
+              "normal_vol"
+            ],
+            "mapping_evidence": {
+              "aggregate_trades": 21,
+              "aggregate_profit_pct": 17.1696
+            },
+            "rationale": "Continuation environment without already-expanded volatility.",
+            "performance_evidence": {
+              "source_artifact": "ai-core/plays/outputs/market-state-performance/one-hour-state-performance.csv",
+              "source_stage_artifact": "stage3_one_hour_swarm",
+              "pair": "ETH/USDT",
+              "timerange": "20250101-20260409",
+              "trades": 7,
+              "profit_pct": 10.05354646415302,
+              "profit_factor": Infinity,
+              "win_rate_pct": 100.0,
+              "low_n_flag": true,
+              "confidence": "low_n",
+              "score_bucket": "not_scored",
+              "approximation_notes": "monthly_geo_return_pct/max_dd_pct/sharpe/profit_factor are bucket-level trade-sequence approximations; not portfolio equity metrics",
+              "exit_diagnostics_status": "partial",
+              "diagnostics_notes": "mfe/mae approximated from exported min_rate/max_rate; premature_exit_pct and missed_continuation_pct not_available_from_grouped_freqtrade_backtest_export",
+              "promotion_decision": "none_research_only",
+              "allocator_action": "research_evidence_only"
+            }
+          }
+        ],
+        "filter_or_weight_down_matches": [
+          {
+            "dimension": "liquidity_sweep_fakeout_proxy",
+            "label": "none",
+            "rule_labels": [
+              "none"
+            ],
+            "mapping_evidence": {
+              "aggregate_trades": 28,
+              "aggregate_profit_pct": -6.8769
+            },
+            "rationale": "Weak bucket in grouped artifacts; use as confidence penalty, not a standalone hard kill yet.",
+            "performance_evidence": {
+              "source_artifact": "ai-core/plays/outputs/market-state-performance/one-hour-state-performance.csv",
+              "source_stage_artifact": "stage3_one_hour_swarm",
+              "pair": "ETH/USDT",
+              "timerange": "20250101-20260409",
+              "trades": 10,
+              "profit_pct": -0.0517761459700802,
+              "profit_factor": 0.9945960526185428,
+              "win_rate_pct": 70.0,
+              "low_n_flag": false,
+              "confidence": "research_bucket",
+              "score_bucket": "not_scored",
+              "approximation_notes": "monthly_geo_return_pct/max_dd_pct/sharpe/profit_factor are bucket-level trade-sequence approximations; not portfolio equity metrics",
+              "exit_diagnostics_status": "partial",
+              "diagnostics_notes": "mfe/mae approximated from exported min_rate/max_rate; premature_exit_pct and missed_continuation_pct not_available_from_grouped_freqtrade_backtest_export",
+              "promotion_decision": "none_research_only",
+              "allocator_action": "research_evidence_only"
+            }
+          }
+        ],
+        "boost_match_count": 2,
+        "filter_match_count": 1
+      },
+      "allocator_decision": "down_weight_research_candidate",
+      "execution_decision": "research_only_no_trade",
+      "would_allow_research_gate": false,
+      "confidence": "low",
+      "decision_reason": "At least one current label matches a candidate filter/weight-down state.",
+      "no_promotion_boundary": {
+        "promotion_decision": "none_research_only",
+        "paper_or_live_trading_approved": false,
+        "places_trades": false,
+        "changes_containers": false,
+        "network_required": false
+      },
+      "low_n_caveats": [
+        "low-n caveat: volatility_compression_expansion=normal_vol"
+      ],
+      "caveats": [
+        "research_only_no_promotion_boundary",
+        "no_live_or_paper_trading_approval",
+        "UNSCORED/TEST score layer; final_score unavailable or not usable",
+        "single-window evidence; needs more validation",
+        "exit diagnostics incomplete for trend_vs_range=trend_up",
+        "low-n caveat: volatility_compression_expansion=normal_vol",
+        "exit diagnostics incomplete for volatility_compression_expansion=normal_vol",
+        "exit diagnostics incomplete for liquidity_sweep_fakeout_proxy=none",
+        "Research-only mapping; no promotion or execution approval.",
+        "Composite proxy rows exist but are UNSCORED/TEST with no final_score; do not synthesize a composite score.",
+        "Single-window 1h evidence is promising but lower confidence than the multi-window pivot breakout evidence.",
+        "SOL 1h history starts later than BTC/ETH, and exit diagnostics remain unavailable/approximate."
+      ],
+      "source_paths": {
+        "label_csv": "ai-core/plays/outputs/market-state/market-state-binance-1h.csv",
+        "performance_csv": "ai-core/plays/outputs/market-state-performance/prim-state-performance.csv",
+        "score_csv": "data/primitive_scores.csv",
+        "mapping_json": "ai-core/plays/outputs/allocator/strategy_prim_map.json"
+      }
+    },
+    {
+      "strategy_class": "YujiSwarmStrategy",
+      "prim_proxy": "ema-pullback-dynamic-support + mtf-momentum-alignment",
+      "timeframe": "1h",
+      "pair": "SOL/USDT",
+      "label_timestamp": "2026-04-21 10:00:00+00:00",
+      "current_state": {
+        "trend_vs_range": "trend_up",
+        "volatility_compression_expansion": "compression",
+        "relative_strength_vs_btc_eth": "unknown",
+        "reclaim_breakdown": "none",
+        "liquidity_sweep_fakeout_proxy": "none"
+      },
+      "score_status": {
+        "overall_score_bucket": "UNSCORED",
+        "overall_mode": "TEST",
+        "final_score": null,
+        "final_score_available": false,
+        "rows": [
+          {
+            "primitive": "ema-pullback-dynamic-support",
+            "row_status": "FOUND",
+            "score_bucket": "UNSCORED",
+            "mode": "TEST",
+            "final_score": null,
+            "final_score_available": false,
+            "confidence": 0.0,
+            "matched_strategies": "",
+            "matched_strategy_in_score_row": false,
+            "rejected": false,
+            "force_exit_refine": false,
+            "last_cycle_ts": "2026-04-26T11:28:15Z"
+          },
+          {
+            "primitive": "mtf-momentum-alignment",
+            "row_status": "FOUND",
+            "score_bucket": "UNSCORED",
+            "mode": "TEST",
+            "final_score": null,
+            "final_score_available": false,
+            "confidence": 0.0,
+            "matched_strategies": "",
+            "matched_strategy_in_score_row": false,
+            "rejected": false,
+            "force_exit_refine": false,
+            "last_cycle_ts": "2026-04-26T06:30:00Z"
+          }
+        ],
+        "notes": "Missing or blank score rows are treated as UNSCORED/TEST; no final_score is invented."
+      },
+      "state_match": {
+        "boost_matches": [
+          {
+            "dimension": "trend_vs_range",
+            "label": "trend_up",
+            "rule_labels": [
+              "trend_up"
+            ],
+            "mapping_evidence": {
+              "aggregate_trades": 28,
+              "aggregate_profit_pct": 18.777
+            },
+            "rationale": "EMA stack and momentum alignment fit trend-following continuation.",
+            "performance_evidence": {
+              "source_artifact": "ai-core/plays/outputs/market-state-performance/one-hour-state-performance.csv",
+              "source_stage_artifact": "stage3_one_hour_swarm",
+              "pair": "SOL/USDT",
+              "timerange": "20250101-20260409",
+              "trades": 5,
+              "profit_pct": 6.810396100753907,
+              "profit_factor": 3.134486025439257,
+              "win_rate_pct": 80.0,
+              "low_n_flag": true,
+              "confidence": "low_n",
+              "score_bucket": "not_scored",
+              "approximation_notes": "monthly_geo_return_pct/max_dd_pct/sharpe/profit_factor are bucket-level trade-sequence approximations; not portfolio equity metrics",
+              "exit_diagnostics_status": "partial",
+              "diagnostics_notes": "mfe/mae approximated from exported min_rate/max_rate; premature_exit_pct and missed_continuation_pct not_available_from_grouped_freqtrade_backtest_export",
+              "promotion_decision": "none_research_only",
+              "allocator_action": "research_evidence_only"
+            }
+          }
+        ],
+        "filter_or_weight_down_matches": [
+          {
+            "dimension": "liquidity_sweep_fakeout_proxy",
+            "label": "none",
+            "rule_labels": [
+              "none"
+            ],
+            "mapping_evidence": {
+              "aggregate_trades": 28,
+              "aggregate_profit_pct": -6.8769
+            },
+            "rationale": "Weak bucket in grouped artifacts; use as confidence penalty, not a standalone hard kill yet.",
+            "performance_evidence": {
+              "source_artifact": "ai-core/plays/outputs/market-state-performance/one-hour-state-performance.csv",
+              "source_stage_artifact": "stage3_one_hour_swarm",
+              "pair": "SOL/USDT",
+              "timerange": "20250101-20260409",
+              "trades": 7,
+              "profit_pct": -1.5641052338032726,
+              "profit_factor": 0.8365182855797324,
+              "win_rate_pct": 57.14285714285714,
+              "low_n_flag": true,
+              "confidence": "low_n",
+              "score_bucket": "not_scored",
+              "approximation_notes": "monthly_geo_return_pct/max_dd_pct/sharpe/profit_factor are bucket-level trade-sequence approximations; not portfolio equity metrics",
+              "exit_diagnostics_status": "partial",
+              "diagnostics_notes": "mfe/mae approximated from exported min_rate/max_rate; premature_exit_pct and missed_continuation_pct not_available_from_grouped_freqtrade_backtest_export",
+              "promotion_decision": "none_research_only",
+              "allocator_action": "research_evidence_only"
+            }
+          }
+        ],
+        "boost_match_count": 1,
+        "filter_match_count": 1
+      },
+      "allocator_decision": "research_only_hold",
+      "execution_decision": "research_only_no_trade",
+      "would_allow_research_gate": false,
+      "confidence": "low",
+      "decision_reason": "Current state includes unknown labels; hold as research-only until labels are complete.",
+      "no_promotion_boundary": {
+        "promotion_decision": "none_research_only",
+        "paper_or_live_trading_approved": false,
+        "places_trades": false,
+        "changes_containers": false,
+        "network_required": false
+      },
+      "low_n_caveats": [
+        "low-n caveat: trend_vs_range=trend_up",
+        "low-n caveat: liquidity_sweep_fakeout_proxy=none"
+      ],
+      "caveats": [
+        "research_only_no_promotion_boundary",
+        "no_live_or_paper_trading_approval",
+        "UNSCORED/TEST score layer; final_score unavailable or not usable",
+        "single-window evidence; needs more validation",
+        "current state contains unknown labels",
+        "low-n caveat: trend_vs_range=trend_up",
+        "exit diagnostics incomplete for trend_vs_range=trend_up",
+        "low-n caveat: liquidity_sweep_fakeout_proxy=none",
+        "exit diagnostics incomplete for liquidity_sweep_fakeout_proxy=none",
+        "Research-only mapping; no promotion or execution approval.",
+        "Composite proxy rows exist but are UNSCORED/TEST with no final_score; do not synthesize a composite score.",
+        "Single-window 1h evidence is promising but lower confidence than the multi-window pivot breakout evidence.",
+        "SOL 1h history starts later than BTC/ETH, and exit diagnostics remain unavailable/approximate."
+      ],
+      "source_paths": {
+        "label_csv": "ai-core/plays/outputs/market-state/market-state-binance-1h.csv",
+        "performance_csv": "ai-core/plays/outputs/market-state-performance/prim-state-performance.csv",
+        "score_csv": "data/primitive_scores.csv",
+        "mapping_json": "ai-core/plays/outputs/allocator/strategy_prim_map.json"
+      }
+    }
+  ]
+}
