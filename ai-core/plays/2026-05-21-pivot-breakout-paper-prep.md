@@ -107,8 +107,8 @@ No paper process may be started in this play.
 
 ## Status
 
-- Stage 1 — pending
-- Stage 2 — pending
-- Stage 3 — pending
-- Stage 4 — pending
-- Stage 5 — pending
+- Stage 1 — ✅ accepted by Claude/OpenClaw on 2026-05-21
+- Stage 2 — ✅ accepted by Claude/OpenClaw on 2026-05-21
+- Stage 3 — ✅ accepted by Claude/OpenClaw on 2026-05-21
+- Stage 4 — ✅ accepted by Claude/OpenClaw on 2026-05-21
+- Stage 5 — ✅ accepted by Claude/OpenClaw on 2026-05-21
