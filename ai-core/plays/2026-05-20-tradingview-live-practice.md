@@ -101,5 +101,11 @@ This play succeeds only if all are true:
 
 - Stage 1 — ✅ accepted on 2026-05-20 (scaffold committed at `a9dc1805`)
 - Stage 2 — ✅ accepted on 2026-05-20 (allocator-merge committed at `c2a6f02a`)
-- Stage 3 — in progress (combined report tool + `practice-report.{md,json}`)
+- Stage 3 — ✅ accepted on 2026-05-20 (combined report committed at `e01bcf03`)
 - Stage 4 — pending
+- Session prep (2026-05-20): order-flow playbook + manual-input template shipped;
+  TradingView Desktop CDP path blocked on `chrome-sandbox` setuid bit
+  (`sudo chmod 4755 /opt/TradingView/chrome-sandbox`). Until that's fixed,
+  use TradingView web in the default browser and the manual JSON template;
+  see `2026-05-20-tradingview-launch-fix.md` and
+  `2026-05-20-tradingview-order-flow-playbook.md`.
