@@ -4,7 +4,7 @@
 - Stages covered: 1 (input schema + manual practice log) and 2 (allocator-merge wiring)
 - Mode: `research_only_no_trade` (offline; no exchange, network, container, or browser actions)
 - Log: `ai-core/plays/outputs/tradingview-practice/practice-log.jsonl`
-- Event count: 2 (allocator-merged: 1)
+- Event count: 3 (allocator-merged: 2)
 
 ## Safety boundary
 
@@ -40,3 +40,4 @@ Each event carries an `allocator` block (placeholders in manual mode, populated 
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 2026-05-20T03:27:03Z | 2026-05-20T00:00:00Z | BINANCE:BTCUSDT | BTC/USDT | 4h | trend_up | normal_vol | outperform | none | upside_breakout | pending_merge | research_only_no_trade |
 | 2026-05-20T04:03:58Z | 2026-05-20T00:00:00Z | BINANCE:BTCUSDT | BTC/USDT | 4h | trend_up | normal_vol | outperform | none | upside_breakout | eligible_boost_research_candidate | research_only_no_trade |
+| 2026-05-20T05:09:11Z | 2026-05-20T04:00:00Z | BINANCE:BTCUSDT | BTC/USDT | 4h | range | normal_vol | inline | none | none | down_weight_research_candidate | research_only_no_trade |

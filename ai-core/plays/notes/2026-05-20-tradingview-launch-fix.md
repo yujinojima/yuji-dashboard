@@ -1,6 +1,8 @@
 # TradingView Desktop launch fix (Linux) — 2026-05-20
 
-The AI-driven side of the TradingView live-practice loop (live indicator reads via the `mcp__tradingview__*` tools) needs TradingView Desktop running with Chrome DevTools Protocol on port 9222. On this Linux box that path is currently blocked.
+> **Status (updated 2026-05-20 14:49 local):** Fixed. TradingView Desktop running on Linux with CDP on port 9222 via the recipe below. Root cause was inherited `ELECTRON_RUN_AS_NODE=1` in the Claude Code shell, **not** the sandbox or apparmor.
+
+The AI-driven side of the TradingView live-practice loop (live indicator reads via the `mcp__tradingview__*` tools) needs TradingView Desktop running with Chrome DevTools Protocol on port 9222. On this Linux box that path was initially blocked.
 
 ## What I observed
 
@@ -14,28 +16,76 @@ The AI-driven side of the TradingView live-practice loop (live indicator reads v
 - Stale `~/.config/TradingView/Singleton*` lock files from 2026-05-17 were removed, but launches still exit immediately.
 - The TradingView app log directory (`~/.config/TradingView/logs/`) has no new entries from today, confirming the binary bails out before its own logger initialises.
 
-## Root cause (most likely)
+## Actual root cause
 
-`/opt/TradingView/chrome-sandbox` is `perm=755 uid=0 gid=0`. The standard Chromium setuid sandbox requires it to be `perm=4755` (setuid bit set, owned by root). Without that, Electron's sandbox helper refuses to start, and because TradingView's launcher rejects `--no-sandbox`, there is no flag-level workaround.
+`ELECTRON_RUN_AS_NODE=1` was set in the Claude Code shell environment (and inherited by the spawned MCP server processes that handle `mcp__tradingview__tv_launch`). Source: `node-gyp-build` inside `~/.claude/plugins/cache/thedotmack/claude-mem/.../node-gyp-build/node-gyp-build.js` — a transitive dep of the claude-mem plugin sets that variable on Electron processes, and the child env inherits it.
 
-This is a well-known requirement for Chromium-derived Electron apps on Linux when not running under a sandbox-aware packaging system (snap, flatpak, AppImage with `--appimage-extract-and-run`, etc.).
+With `ELECTRON_RUN_AS_NODE=1` set, the `/opt/TradingView/tradingview` binary stops being an Electron GUI launcher and behaves like a vanilla Node.js interpreter:
 
-## The fix (one-time, requires sudo)
+- bare launch — silently exits because there is no script to run (no app entrypoint).
+- `--remote-debugging-port=9222` — node's CLI parser rejects it as `bad option`, exit code 9.
+- `tradingview://chart` — node tries to resolve it as a CJS module path and throws `Cannot find module`.
+- `/opt/TradingView/resources/app.asar` — node loads `app.asar/index.js`, which immediately tries `require('electron')` and throws `MODULE_NOT_FOUND` (Electron's main process API is only available when the binary runs as Electron, not as node).
 
-Run this in a terminal:
+That is why every `mcp__tradingview__tv_launch` call reported `cdp_ready: false` and the process died in <1s with no log output and no Chromium init — the binary was never running as a browser in the first place.
+
+The sandbox/apparmor work below was also necessary on Ubuntu 24.04 — they just weren't the primary blocker.
+
+## Working launch recipe (Linux)
+
+```bash
+# 1. One-time setuid on the Chromium sandbox helper (Ubuntu 24.04 requirement).
+sudo chmod 4755 /opt/TradingView/chrome-sandbox
+# or via GUI prompt:
+pkexec chmod 4755 /opt/TradingView/chrome-sandbox
+
+# 2. Load the apparmor profile that ships with the .deb (needed for user namespaces
+#    on Ubuntu 24.04 with kernel.apparmor_restrict_unprivileged_userns=1).
+pkexec apparmor_parser -r /etc/apparmor.d/tradingview
+
+# 3. Remove any stale Singleton lock files (only if the app was previously force-killed).
+rm -f ~/.config/TradingView/Singleton*
+
+# 4. Launch with a clean env that does NOT include ELECTRON_RUN_AS_NODE.
+env -i HOME="$HOME" USER="$USER" DISPLAY=:0 \
+    XAUTHORITY="$HOME/.Xauthority" \
+    XDG_RUNTIME_DIR=/run/user/$(id -u) \
+    DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus" \
+    PATH=/usr/bin:/bin \
+    /opt/TradingView/tradingview --remote-debugging-port=9222 &
+```
+
+Verify:
+
+```bash
+ss -ltn '( sport = :9222 )'        # expect a listener on 127.0.0.1:9222
+cat ~/.config/TradingView/DevToolsActivePort   # expect today's timestamp and "9222"
+curl -fsS http://127.0.0.1:9222/json/version   # expect a JSON response
+```
+
+Then `mcp__tradingview__tv_health_check` returns `success: true, cdp_connected: true` and the AI loop is unblocked.
+
+## Caveat for `mcp__tradingview__tv_launch`
+
+`tv_launch` will continue to fail in this Claude Code session because the MCP server processes spawned at session start already inherited `ELECTRON_RUN_AS_NODE=1` from the parent. The launcher recipe above bypasses the MCP and uses an `env -i` clean environment.
+
+A more permanent fix is to either:
+
+- restart Claude Code from a shell where `ELECTRON_RUN_AS_NODE` is unset (the simplest cure), or
+- patch the claude-mem plugin / its `node-gyp-build` to not leak this env var into the parent shell.
+
+Once the desktop is up with CDP, `tv_health_check`, `chart_*`, `data_*`, `ui_*`, and `capture_screenshot` all work normally — that's how the 2026-05-20 live read was captured.
+
+## Earlier (and still relevant) Ubuntu 24.04 plumbing
+
+## The chmod (still needed on Ubuntu 24.04)
 
 ```bash
 sudo chmod 4755 /opt/TradingView/chrome-sandbox
+stat -c '%a %U %G' /opt/TradingView/chrome-sandbox   # expect: 4755 root root
 ```
 
-Then verify:
-
-```bash
-stat -c '%a %U %G' /opt/TradingView/chrome-sandbox
-# Expected: 4755 root root
-```
-
-After that, the AI can call `mcp__tradingview__tv_launch` and CDP on port 9222 will come up.
+This is necessary but, on its own, **not sufficient** — see the `ELECTRON_RUN_AS_NODE` section above for the actual blocker that took the longest to find.
 
 ## Why I did not run this for you
 

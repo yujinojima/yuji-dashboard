@@ -3,9 +3,9 @@
 - Play: `ai-core/plays/2026-05-20-tradingview-live-practice.md`
 - Stage: 3 — combined practice ↔ allocator report
 - Schema: `tradingview_practice_report.v1`
-- Generated (UTC): `2026-05-20T04:14:01+00:00`
+- Generated (UTC): `2026-05-20T05:11:17+00:00`
 - Mode: `research_only_no_trade`
-- Events: 2 (pre-existing merges: 1, enriched this run: 0)
+- Events: 3 (pre-existing merges: 2, enriched this run: 0)
 
 ## Safety boundary
 
@@ -19,6 +19,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2026-05-20T03:27:03Z | 2026-05-20T00:00:00Z | BTC/USDT | 4h | trend_up | normal_vol | outperform | none | upside_breakout |  | pending_merge |  | - / - | manual_placeholder |
 | 2026-05-20T04:03:58Z | 2026-05-20T00:00:00Z | BTC/USDT | 4h | trend_up | normal_vol | outperform | none | upside_breakout | YujiPivotBreakoutStrategy | eligible_boost_research_candidate | low_medium | 4 / 0 | allocator_merge |
+| 2026-05-20T05:09:11Z | 2026-05-20T04:00:00Z | BTC/USDT | 4h | range | normal_vol | inline | none | none | YujiPivotBreakoutStrategy | down_weight_research_candidate | low_medium | 2 / 1 | allocator_merge |
 
 ## No-trade boundary reminder
 
@@ -27,6 +28,7 @@ Every row remains research-only. Paper or live trading is **not** approved and r
 ## Decision reasons
 
 - `2026-05-20T04:03:58Z` BTC/USDT 4h YujiPivotBreakoutStrategy → **eligible_boost_research_candidate** — Current state matches multiple candidate booster buckets. Score layer remains UNSCORED/TEST, so this is not a promotion.
+- `2026-05-20T05:09:11Z` BTC/USDT 4h YujiPivotBreakoutStrategy → **down_weight_research_candidate** — At least one current label matches a candidate filter/weight-down state.
 
 ## Caveats (deduplicated across events)
 
@@ -41,3 +43,5 @@ Every row remains research-only. Paper or live trading is **not** approved and r
 - Score row is missing, so allocator must not use or invent final_score.
 - State buckets are candidates, not hard rules; low-n rows and per-window diagnostics should be confidence-penalized.
 - Exit-path diagnostics remain incomplete and MFE/MAE fields are approximate in grouped artifacts.
+- exit diagnostics incomplete for relative_strength_vs_btc_eth=inline
+- exit diagnostics incomplete for liquidity_sweep_fakeout_proxy=none
