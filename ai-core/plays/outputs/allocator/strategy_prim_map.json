@@ -1,0 +1,271 @@
+{
+  "schema_version": "strategy_prim_map.v1",
+  "play_id": "2026-05-20-state-aware-allocator-prototype",
+  "stage": "stage1_strategy_prim_mapping_contract",
+  "generated_at_local": "2026-05-20T13:13:00+10:00",
+  "research_only": true,
+  "approval_boundary": {
+    "places_trades": false,
+    "paper_or_live_approved": false,
+    "network_required": false,
+    "notes": "Mapping contract only. No allocator execution, no exchange/container actions, no final_score invented for missing or UNSCORED rows."
+  },
+  "score_source": {
+    "path": "data/primitive_scores.csv",
+    "ranking_metric": "final_score",
+    "rule": "If no usable score row exists, mark score_bucket=UNSCORED and mode=TEST; do not invent final_score."
+  },
+  "state_performance_source": {
+    "path": "ai-core/plays/outputs/market-state-performance/prim-state-performance.csv",
+    "summary_note": "ai-core/plays/notes/2026-05-20-prim-state-performance-summary.md",
+    "readiness_note": "ai-core/plays/notes/2026-05-20-allocator-readiness-checkpoint.md"
+  },
+  "strategies": [
+    {
+      "strategy_class": "YujiPivotBreakoutStrategy",
+      "implementation_status": "implemented",
+      "prim_proxy": "structural-pivot-breakout",
+      "proxy_role": "primary",
+      "timeframe": "4h",
+      "candidate_state_boosters": [
+        {
+          "dimension": "trend_vs_range",
+          "labels": [
+            "trend_up"
+          ],
+          "evidence": {
+            "aggregate_trades": 137,
+            "aggregate_profit_pct": 73.9192
+          },
+          "rationale": "Breakout continuation showed strongest fit in directional trend structure."
+        },
+        {
+          "dimension": "volatility_compression_expansion",
+          "labels": [
+            "normal_vol"
+          ],
+          "evidence": {
+            "aggregate_trades": 92,
+            "aggregate_profit_pct": 94.3385
+          },
+          "rationale": "Best observed volatility bucket; avoids late/overextended expansion."
+        },
+        {
+          "dimension": "liquidity_sweep_fakeout_proxy",
+          "labels": [
+            "upside_breakout"
+          ],
+          "evidence": {
+            "aggregate_trades": 39,
+            "aggregate_profit_pct": 82.8347
+          },
+          "rationale": "Direct state match for breakout logic."
+        },
+        {
+          "dimension": "relative_strength_vs_btc_eth",
+          "labels": [
+            "inline",
+            "outperform",
+            "strong_underperform"
+          ],
+          "evidence": {
+            "inline_trades": 39,
+            "inline_profit_pct": 34.4772,
+            "outperform_trades": 39,
+            "outperform_profit_pct": 29.8392,
+            "strong_underperform_trades": 21,
+            "strong_underperform_profit_pct": 20.8067
+          },
+          "rationale": "Works when not plainly underperforming; strong_underperform is observed-positive but should be treated cautiously."
+        }
+      ],
+      "candidate_state_filters_or_weight_downs": [
+        {
+          "dimension": "volatility_compression_expansion",
+          "labels": [
+            "compression",
+            "expansion"
+          ],
+          "evidence": {
+            "compression_trades": 40,
+            "compression_profit_pct": -3.9468,
+            "expansion_trades": 26,
+            "expansion_profit_pct": -17.4263
+          },
+          "rationale": "Compression may chop or precede trigger; expansion appears late/overextended."
+        },
+        {
+          "dimension": "relative_strength_vs_btc_eth",
+          "labels": [
+            "underperform"
+          ],
+          "evidence": {
+            "aggregate_trades": 16,
+            "aggregate_profit_pct": -9.1706
+          },
+          "rationale": "Weak relative strength damaged breakout quality."
+        },
+        {
+          "dimension": "liquidity_sweep_fakeout_proxy",
+          "labels": [
+            "none"
+          ],
+          "evidence": {
+            "aggregate_trades": 70,
+            "aggregate_profit_pct": -20.503
+          },
+          "rationale": "Weak aggregate bucket; not a hard filter until interpretation is reviewed."
+        }
+      ],
+      "score_row_status": {
+        "source_path": "data/primitive_scores.csv",
+        "row_status": "MISSING",
+        "score_bucket": "UNSCORED",
+        "mode": "TEST",
+        "final_score": null,
+        "final_score_available": false,
+        "matched_strategy_in_score_row": false,
+        "notes": "No structural-pivot-breakout row found in primitive_scores.csv. Treat as UNSCORED/TEST until score row is created or mapped."
+      },
+      "current_evidence_source": {
+        "primary_csv": "ai-core/plays/outputs/market-state-performance/prim-state-performance.csv",
+        "source_stage_artifact": "stage2_pivot_breakout_4h",
+        "timerange_scope": "8 walk windows plus ALL_WINDOWS aggregate",
+        "aggregate_trades": 168,
+        "aggregate_profit_pct": 83.6255,
+        "evidence_status": "multi_window_stronger_allocator_candidate"
+      },
+      "caveats": [
+        "Research-only mapping; no promotion or execution approval.",
+        "Score row is missing, so allocator must not use or invent final_score.",
+        "State buckets are candidates, not hard rules; low-n rows and per-window diagnostics should be confidence-penalized.",
+        "Exit-path diagnostics remain incomplete and MFE/MAE fields are approximate in grouped artifacts."
+      ]
+    },
+    {
+      "strategy_class": "YujiSwarmStrategy",
+      "implementation_status": "implemented",
+      "prim_proxy": "ema-pullback-dynamic-support + mtf-momentum-alignment",
+      "proxy_role": "composite",
+      "timeframe": "1h",
+      "candidate_state_boosters": [
+        {
+          "dimension": "trend_vs_range",
+          "labels": [
+            "trend_up"
+          ],
+          "evidence": {
+            "aggregate_trades": 28,
+            "aggregate_profit_pct": 18.777
+          },
+          "rationale": "EMA stack and momentum alignment fit trend-following continuation."
+        },
+        {
+          "dimension": "volatility_compression_expansion",
+          "labels": [
+            "normal_vol"
+          ],
+          "evidence": {
+            "aggregate_trades": 21,
+            "aggregate_profit_pct": 17.1696
+          },
+          "rationale": "Continuation environment without already-expanded volatility."
+        },
+        {
+          "dimension": "relative_strength_vs_btc_eth",
+          "labels": [
+            "outperform"
+          ],
+          "evidence": {
+            "aggregate_trades": 16,
+            "aggregate_profit_pct": 7.1916
+          },
+          "rationale": "Momentum works better when the asset is leading BTC/ETH context."
+        }
+      ],
+      "candidate_state_filters_or_weight_downs": [
+        {
+          "dimension": "trend_vs_range",
+          "labels": [
+            "range"
+          ],
+          "evidence": null,
+          "rationale": "Readiness checkpoint identifies range as chop risk for trend-following logic."
+        },
+        {
+          "dimension": "volatility_compression_expansion",
+          "labels": [
+            "expansion"
+          ],
+          "evidence": {
+            "aggregate_trades": 13,
+            "aggregate_profit_pct": -12.3464
+          },
+          "rationale": "Likely late/overextended for momentum continuation."
+        },
+        {
+          "dimension": "relative_strength_vs_btc_eth",
+          "labels": [
+            "underperform"
+          ],
+          "evidence": {
+            "aggregate_trades": 10,
+            "aggregate_profit_pct": -5.6982
+          },
+          "rationale": "Momentum continuation thesis is weaker when asset underperforms."
+        },
+        {
+          "dimension": "liquidity_sweep_fakeout_proxy",
+          "labels": [
+            "none"
+          ],
+          "evidence": {
+            "aggregate_trades": 28,
+            "aggregate_profit_pct": -6.8769
+          },
+          "rationale": "Weak bucket in grouped artifacts; use as confidence penalty, not a standalone hard kill yet."
+        }
+      ],
+      "score_row_status": {
+        "source_path": "data/primitive_scores.csv",
+        "rows": [
+          {
+            "primitive": "ema-pullback-dynamic-support",
+            "row_status": "FOUND",
+            "score_bucket": "UNSCORED",
+            "mode": "TEST",
+            "final_score": null,
+            "final_score_available": false,
+            "matched_strategy_in_score_row": false,
+            "last_cycle_ts": "2026-04-26T11:28:15Z"
+          },
+          {
+            "primitive": "mtf-momentum-alignment",
+            "row_status": "FOUND",
+            "score_bucket": "UNSCORED",
+            "mode": "TEST",
+            "final_score": null,
+            "final_score_available": false,
+            "matched_strategy_in_score_row": false,
+            "last_cycle_ts": "2026-04-26T06:30:00Z"
+          }
+        ],
+        "composite_score_policy": "No composite final_score. Both proxy rows are UNSCORED/TEST and have blank final_score, so allocator must treat YujiSwarmStrategy as UNSCORED/TEST."
+      },
+      "current_evidence_source": {
+        "primary_csv": "ai-core/plays/outputs/market-state-performance/prim-state-performance.csv",
+        "source_stage_artifact": "stage3_one_hour_swarm",
+        "timerange_scope": "20250101-20260409",
+        "aggregate_trades": 37,
+        "aggregate_profit_pct": 9.1198,
+        "evidence_status": "single_window_promising_needs_more_confidence"
+      },
+      "caveats": [
+        "Research-only mapping; no promotion or execution approval.",
+        "Composite proxy rows exist but are UNSCORED/TEST with no final_score; do not synthesize a composite score.",
+        "Single-window 1h evidence is promising but lower confidence than the multi-window pivot breakout evidence.",
+        "SOL 1h history starts later than BTC/ETH, and exit diagnostics remain unavailable/approximate."
+      ]
+    }
+  ]
+}
