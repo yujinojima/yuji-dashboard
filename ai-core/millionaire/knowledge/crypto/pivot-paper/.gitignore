@@ -1,0 +1,30 @@
+# Large/generated market data
+*.feather
+*.parquet
+*.zip
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+*.log
+__pycache__/
+*.pyc
+
+# Heavy generated CSVs (regenerate locally)
+features/
+backtest_results/
+logs/
+data/
+user_data/data/
+user_data/backtest_results/
+
+# Secrets/local runtime configs
+*.local.json
+.env
+.env.*
+secrets.json
+config-*-approved.local.json
+
+# OS/editor
+.DS_Store
+.vscode/.history/

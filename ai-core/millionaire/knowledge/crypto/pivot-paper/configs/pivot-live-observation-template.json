@@ -1,0 +1,444 @@
+{
+  "schema_version": "pivot_live_observation_template.v1",
+  "play_id": "2026-05-21-pivot-breakout-quality-tier-observation",
+  "stage": "stage4_tradingview_live_observation_format",
+  "generated_at_utc": "2026-05-20T14:46:09+00:00",
+  "research_only": true,
+  "non_blocking": true,
+  "paper_or_live_trading_approved": false,
+  "places_trades": false,
+  "uses_network_or_exchange_api": false,
+  "approval_boundary": {
+    "allowed": [
+      "manual TradingView observation logging",
+      "offline CSV/JSON/markdown research reports",
+      "quality-tier annotation"
+    ],
+    "not_allowed": [
+      "paper trading",
+      "live trading",
+      "exchange/API key use",
+      "active bot config swaps",
+      "live container starts/restarts",
+      "network backfills",
+      "position sizing changes",
+      "automated blocking/filtering based on tiers"
+    ],
+    "paper_live_requires_explicit_yuji_approval_for": [
+      "strategy",
+      "config",
+      "stake/wallet",
+      "kill-switches",
+      "logging",
+      "notifications",
+      "rollback"
+    ]
+  },
+  "input_artifacts": {
+    "state_labels": "ai-core/plays/outputs/market-state/market-state-binance-4h.csv",
+    "local_proxy_features": "ai-core/plays/outputs/orderflow/features/local-proxy/binance/4h/orderflow-local-proxy-4h.csv",
+    "allocator_decision_tool": "ai-core/tradepractice/tools/state_aware_allocator.py",
+    "quality_tier_contract": "ai-core/plays/notes/2026-05-21-pivot-quality-tier-contract.md",
+    "historical_tier_report": "ai-core/plays/notes/2026-05-21-pivot-quality-tier-history.md"
+  },
+  "quality_tier_mapping": {
+    "A+": "allocator eligible/boost + local proxy confirmed + no local proxy danger",
+    "A": "allocator boost with proxy neutral OR allocator allow with proxy confirmation; no danger",
+    "B": "allocator allow with proxy neutral OR down-weight state rescued by proxy confirmation; no danger",
+    "C": "down-weight neutral, unknown/hold, missing join, or mixed/conflicted evidence; no danger/block",
+    "D": "state block or local proxy danger; observation only, not an automated block instruction"
+  },
+  "exact_fields_to_log": [
+    "observed_at_utc",
+    "operator",
+    "pair",
+    "timeframe",
+    "tradingview_url_or_chart_id",
+    "candle_open_time_utc",
+    "candle_close_time_utc",
+    "pivot_breakout_signal_present",
+    "signal_source",
+    "breakout_level",
+    "current_price",
+    "candle_closed",
+    "trend_vs_range",
+    "volatility_compression_expansion",
+    "relative_strength_vs_btc_eth",
+    "reclaim_breakdown",
+    "liquidity_sweep_fakeout_proxy",
+    "allocator_decision",
+    "would_have_allowed",
+    "would_have_blocked",
+    "would_have_down_weighted",
+    "would_have_boosted",
+    "local_proxy_confirmation_count",
+    "local_proxy_filter_count",
+    "local_proxy_reason_codes",
+    "local_proxy_filter_codes",
+    "local_proxy_confirmed",
+    "local_proxy_filtered",
+    "local_proxy_conflicted",
+    "quality_tier",
+    "quality_tier_reason_codes",
+    "manual_notes",
+    "research_only",
+    "paper_or_live_approved"
+  ],
+  "blank_manual_log_entry": {
+    "observed_at_utc": null,
+    "operator": null,
+    "pair": null,
+    "timeframe": "4h",
+    "tradingview_url_or_chart_id": null,
+    "candle_open_time_utc": null,
+    "candle_close_time_utc": null,
+    "pivot_breakout_signal_present": null,
+    "signal_source": "manual_tradingview_observation",
+    "breakout_level": null,
+    "current_price": null,
+    "candle_closed": null,
+    "trend_vs_range": null,
+    "volatility_compression_expansion": null,
+    "relative_strength_vs_btc_eth": null,
+    "reclaim_breakdown": null,
+    "liquidity_sweep_fakeout_proxy": null,
+    "allocator_decision": null,
+    "would_have_allowed": null,
+    "would_have_blocked": null,
+    "would_have_down_weighted": null,
+    "would_have_boosted": null,
+    "local_proxy_confirmation_count": null,
+    "local_proxy_filter_count": null,
+    "local_proxy_reason_codes": [],
+    "local_proxy_filter_codes": [],
+    "local_proxy_confirmed": null,
+    "local_proxy_filtered": null,
+    "local_proxy_conflicted": null,
+    "quality_tier": null,
+    "quality_tier_reason_codes": [],
+    "manual_notes": null,
+    "research_only": true,
+    "paper_or_live_approved": false
+  },
+  "current_local_context_observation_only": [
+    {
+      "pair": "BTC/USDT",
+      "timeframe": "4h",
+      "latest_local_state_timestamp": "2026-04-08 16:00:00+00:00",
+      "latest_local_proxy_timestamp": "2026-04-08T16:00:00Z",
+      "latest_close": 71318.48,
+      "state_labels": {
+        "trend_vs_range": "range",
+        "volatility_compression_expansion": "expansion",
+        "relative_strength_vs_btc_eth": "underperform",
+        "reclaim_breakdown": "none",
+        "liquidity_sweep_fakeout_proxy": "none",
+        "state_key": "range|expansion|underperform|none|none"
+      },
+      "allocator_decision": "down_weight_research_candidate",
+      "allocator_confidence": "low",
+      "allocator_decision_reason": "At least one current label matches a candidate filter/weight-down state.",
+      "score_status": "UNSCORED",
+      "final_score": null,
+      "local_proxy": {
+        "orderflow_proxy_join_ok": true,
+        "orderflow_confirmation_count": 1,
+        "orderflow_filter_count": 0,
+        "orderflow_proxy_reason_codes": [
+          "above_value_area_nonbearish_close"
+        ],
+        "orderflow_proxy_filter_codes": [],
+        "orderflow_proxy_confirmed": true,
+        "orderflow_proxy_filtered": false,
+        "orderflow_proxy_conflicted": false,
+        "feature_snapshot": {
+          "volume_impulse_zscore": {
+            "value": "-0.2352671804329015",
+            "direction": "neutral",
+            "label": "neutral",
+            "reason_codes": ""
+          },
+          "close_location_value": {
+            "value": "-0.3661396490782586",
+            "direction": "neutral",
+            "label": "neutral",
+            "reason_codes": ""
+          },
+          "profile_acceptance": {
+            "value": "0.0",
+            "direction": "neutral",
+            "label": "neutral",
+            "reason_codes": ""
+          },
+          "profile_rejection": {
+            "value": "0.0",
+            "direction": "neutral",
+            "label": "neutral",
+            "reason_codes": ""
+          },
+          "distance_to_poc_pct": {
+            "value": "0.0622009015054723",
+            "direction": "neutral",
+            "label": "acceptance",
+            "reason_codes": "above_local_poc_proxy"
+          },
+          "value_area_position": {
+            "value": "1.0",
+            "direction": "neutral",
+            "label": "acceptance",
+            "reason_codes": "above_value_area_proxy"
+          },
+          "absorption_support_proxy": {
+            "value": "0.0",
+            "direction": "neutral",
+            "label": "neutral",
+            "reason_codes": ""
+          },
+          "absorption_resistance_proxy": {
+            "value": "0.0",
+            "direction": "neutral",
+            "label": "neutral",
+            "reason_codes": ""
+          },
+          "sweep_reclaim_volume_confirmed": {
+            "value": "0.0",
+            "direction": "neutral",
+            "label": "neutral",
+            "reason_codes": ""
+          },
+          "late_volume_climax_proxy": {
+            "value": "0.0",
+            "direction": "neutral",
+            "label": "neutral",
+            "reason_codes": ""
+          }
+        }
+      },
+      "current_template_quality_tier_if_pivot_signal_now": "B",
+      "template_action": "log_observation_only_no_trade_no_paper",
+      "manual_tradingview_fields_to_fill": {
+        "tradingview_checked_at": null,
+        "pivot_breakout_signal_present": null,
+        "breakout_level": null,
+        "current_price": null,
+        "candle_close_required": true,
+        "manual_notes": null,
+        "operator_initials": null
+      }
+    },
+    {
+      "pair": "ETH/USDT",
+      "timeframe": "4h",
+      "latest_local_state_timestamp": "2026-04-08 16:00:00+00:00",
+      "latest_local_proxy_timestamp": "2026-04-08T16:00:00Z",
+      "latest_close": 2211.04,
+      "state_labels": {
+        "trend_vs_range": "trend_up",
+        "volatility_compression_expansion": "expansion",
+        "relative_strength_vs_btc_eth": "outperform",
+        "reclaim_breakdown": "none",
+        "liquidity_sweep_fakeout_proxy": "none",
+        "state_key": "trend_up|expansion|outperform|none|none"
+      },
+      "allocator_decision": "block_research_candidate",
+      "allocator_confidence": "low",
+      "allocator_decision_reason": "Multiple current labels match historically weak/negative filter buckets.",
+      "score_status": "UNSCORED",
+      "final_score": null,
+      "local_proxy": {
+        "orderflow_proxy_join_ok": true,
+        "orderflow_confirmation_count": 1,
+        "orderflow_filter_count": 0,
+        "orderflow_proxy_reason_codes": [
+          "above_value_area_nonbearish_close"
+        ],
+        "orderflow_proxy_filter_codes": [],
+        "orderflow_proxy_confirmed": true,
+        "orderflow_proxy_filtered": false,
+        "orderflow_proxy_conflicted": false,
+        "feature_snapshot": {
+          "volume_impulse_zscore": {
+            "value": "0.06254820809726075",
+            "direction": "neutral",
+            "label": "neutral",
+            "reason_codes": ""
+          },
+          "close_location_value": {
+            "value": "-0.36172248803827334",
+            "direction": "neutral",
+            "label": "neutral",
+            "reason_codes": ""
+          },
+          "profile_acceptance": {
+            "value": "0.0",
+            "direction": "neutral",
+            "label": "neutral",
+            "reason_codes": ""
+          },
+          "profile_rejection": {
+            "value": "0.0",
+            "direction": "neutral",
+            "label": "neutral",
+            "reason_codes": ""
+          },
+          "distance_to_poc_pct": {
+            "value": "0.06787138820042458",
+            "direction": "neutral",
+            "label": "acceptance",
+            "reason_codes": "above_local_poc_proxy"
+          },
+          "value_area_position": {
+            "value": "1.0",
+            "direction": "neutral",
+            "label": "acceptance",
+            "reason_codes": "above_value_area_proxy"
+          },
+          "absorption_support_proxy": {
+            "value": "0.0",
+            "direction": "neutral",
+            "label": "neutral",
+            "reason_codes": ""
+          },
+          "absorption_resistance_proxy": {
+            "value": "0.0",
+            "direction": "neutral",
+            "label": "neutral",
+            "reason_codes": ""
+          },
+          "sweep_reclaim_volume_confirmed": {
+            "value": "0.0",
+            "direction": "neutral",
+            "label": "neutral",
+            "reason_codes": ""
+          },
+          "late_volume_climax_proxy": {
+            "value": "0.0",
+            "direction": "neutral",
+            "label": "neutral",
+            "reason_codes": ""
+          }
+        }
+      },
+      "current_template_quality_tier_if_pivot_signal_now": "D",
+      "template_action": "log_observation_only_no_trade_no_paper",
+      "manual_tradingview_fields_to_fill": {
+        "tradingview_checked_at": null,
+        "pivot_breakout_signal_present": null,
+        "breakout_level": null,
+        "current_price": null,
+        "candle_close_required": true,
+        "manual_notes": null,
+        "operator_initials": null
+      }
+    },
+    {
+      "pair": "SOL/USDT",
+      "timeframe": "4h",
+      "latest_local_state_timestamp": "2026-04-21 04:00:00+00:00",
+      "latest_local_proxy_timestamp": "2026-04-21T04:00:00Z",
+      "latest_close": 85.71,
+      "state_labels": {
+        "trend_vs_range": "range",
+        "volatility_compression_expansion": "normal_vol",
+        "relative_strength_vs_btc_eth": "unknown",
+        "reclaim_breakdown": "ema50_reclaim",
+        "liquidity_sweep_fakeout_proxy": "none",
+        "state_key": "range|normal_vol|unknown|ema50_reclaim|none"
+      },
+      "allocator_decision": "research_only_hold",
+      "allocator_confidence": "low",
+      "allocator_decision_reason": "Current state includes unknown labels; hold as research-only until labels are complete.",
+      "score_status": "UNSCORED",
+      "final_score": null,
+      "local_proxy": {
+        "orderflow_proxy_join_ok": true,
+        "orderflow_confirmation_count": 0,
+        "orderflow_filter_count": 0,
+        "orderflow_proxy_reason_codes": [],
+        "orderflow_proxy_filter_codes": [],
+        "orderflow_proxy_confirmed": false,
+        "orderflow_proxy_filtered": false,
+        "orderflow_proxy_conflicted": false,
+        "feature_snapshot": {
+          "volume_impulse_zscore": {
+            "value": "-0.4929372862723914",
+            "direction": "neutral",
+            "label": "neutral",
+            "reason_codes": ""
+          },
+          "close_location_value": {
+            "value": "0.43749999999998335",
+            "direction": "neutral",
+            "label": "neutral",
+            "reason_codes": ""
+          },
+          "profile_acceptance": {
+            "value": "0.0",
+            "direction": "neutral",
+            "label": "neutral",
+            "reason_codes": ""
+          },
+          "profile_rejection": {
+            "value": "0.0",
+            "direction": "neutral",
+            "label": "neutral",
+            "reason_codes": ""
+          },
+          "distance_to_poc_pct": {
+            "value": "0.004519844047757895",
+            "direction": "neutral",
+            "label": "neutral",
+            "reason_codes": "near_local_poc_proxy"
+          },
+          "value_area_position": {
+            "value": "0.873014967925872",
+            "direction": "neutral",
+            "label": "neutral",
+            "reason_codes": ""
+          },
+          "absorption_support_proxy": {
+            "value": "0.0",
+            "direction": "neutral",
+            "label": "neutral",
+            "reason_codes": ""
+          },
+          "absorption_resistance_proxy": {
+            "value": "0.0",
+            "direction": "neutral",
+            "label": "neutral",
+            "reason_codes": ""
+          },
+          "sweep_reclaim_volume_confirmed": {
+            "value": "0.0",
+            "direction": "neutral",
+            "label": "neutral",
+            "reason_codes": ""
+          },
+          "late_volume_climax_proxy": {
+            "value": "0.0",
+            "direction": "neutral",
+            "label": "neutral",
+            "reason_codes": ""
+          }
+        }
+      },
+      "current_template_quality_tier_if_pivot_signal_now": "C",
+      "template_action": "log_observation_only_no_trade_no_paper",
+      "manual_tradingview_fields_to_fill": {
+        "tradingview_checked_at": null,
+        "pivot_breakout_signal_present": null,
+        "breakout_level": null,
+        "current_price": null,
+        "candle_close_required": true,
+        "manual_notes": null,
+        "operator_initials": null
+      }
+    }
+  ],
+  "caveats": [
+    "Latest context is from local artifacts only and may be stale versus real TradingView charts.",
+    "Local proxy features are OHLCV-derived approximations, not true orderflow.",
+    "Quality tier labels do not recompute or replace final_score.",
+    "A+ or A does not approve paper/live trading; D does not authorize automated blocking."
+  ]
+}
