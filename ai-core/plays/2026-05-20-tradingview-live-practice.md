@@ -99,7 +99,7 @@ This play succeeds only if all are true:
 
 ## Status
 
-- Stage 1 — in progress (scaffold)
-- Stage 2 — pending
+- Stage 1 — ✅ accepted on 2026-05-20 (scaffold committed at `a9dc1805`)
+- Stage 2 — in progress (allocator-merge wiring; example at `practice-allocator-merge.example.json`)
 - Stage 3 — pending
 - Stage 4 — pending
