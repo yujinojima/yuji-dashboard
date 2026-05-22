@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+# Pivot Bot Lab status board. Local inspection only.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../../.." && pwd)"
+DOCTOR="$ROOT/ai-core/millionaire/agents/bot-lab/bin/doctor.sh"
+GATE="$ROOT/ai-core/millionaire/agents/bot-lab/bin/paper-readiness-gate.sh"
+CONFLUENCE_MD="$ROOT/ai-core/plays/outputs/strategy-check/pivot-indicator-orderflow-confluence.md"
+CONFLUENCE_CSV="$ROOT/ai-core/plays/outputs/strategy-check/pivot-indicator-orderflow-confluence.csv"
+REFRESH_WRAPPER="$ROOT/ai-core/tradepractice/tools/pivot_binance_4h_data_refresh.sh"
+POST_REFRESH="$ROOT/ai-core/tradepractice/tools/pivot_post_refresh_pipeline.sh"
+RUNBOOK="$ROOT/ai-core/plays/notes/2026-05-22-pivot-data-refresh-approval-runbook.md"
+SESSION="${BOT_LAB_SESSION:-pivot-bot-lab}"
+
+run_status() {
+  local label="$1"; shift
+  set +e
+  "$@" >/tmp/pivot-status-board.out 2>&1
+  local rc=$?
+  set -e
+  if [ "$rc" -eq 0 ]; then
+    printf '✅ %s\n' "$label"
+  else
+    printf '🛑 %s (rc=%s)\n' "$label" "$rc"
+  fi
+  return 0
+}
+
+printf '# Pivot Bot Lab status board\n\n'
+printf -- '- Root: `%s`\n' "$ROOT"
+printf -- '- Generated UTC: `%s`\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+printf -- '- Boundary: local inspection only; no trading, keys, containers, network, or active config edits.\n\n'
+
+printf '## Latest commits\n\n```text\n'
+(cd "$ROOT" && git log --oneline -8)
+printf '```\n\n'
+
+printf '## Bot Lab session\n\n'
+if command -v tmux >/dev/null 2>&1 && tmux has-session -t "$SESSION" 2>/dev/null; then
+  printf '✅ tmux session running: `%s`\n\n' "$SESSION"
+  tmux list-windows -t "$SESSION" | sed 's/^/- /'
+else
+  printf '⚠️ tmux session not running: `%s`\n' "$SESSION"
+fi
+printf '\n'
+
+printf '## Health gates\n\n'
+run_status "Doctor passes" "$DOCTOR"
+run_status "Paper-readiness gate" "$GATE"
+printf '\n'
+
+printf '## Current confluence snapshot\n\n'
+if [ -f "$CONFLUENCE_MD" ]; then
+  sed -n '/## Summary/,/## Freshness warning/p' "$CONFLUENCE_MD" | sed -n '1,22p'
+else
+  printf '⚠️ Missing confluence markdown: `%s`\n' "${CONFLUENCE_MD#$ROOT/}"
+fi
+printf '\n'
+
+if [ -f "$CONFLUENCE_MD" ] && grep -q 'OHLCV candles are stale\|stale=`True`\|Stale? |.*True' "$CONFLUENCE_MD"; then
+  cat <<EOF
+## Current blocker
+
+🛑 Current-market paper readiness is blocked by stale local OHLCV/confluence data.
+
+Recommended next move:
+1. Ask Yuji whether to approve the scoped Binance 4h data refresh.
+2. If approved, run:
+   \`./ai-core/tradepractice/tools/pivot_binance_4h_data_refresh.sh --execute\`
+3. Then run:
+   \`./ai-core/tradepractice/tools/pivot_post_refresh_pipeline.sh --execute\`
+
+Approval runbook:
+\`${RUNBOOK#$ROOT/}\`
+
+EOF
+else
+  cat <<EOF
+## Current blocker
+
+✅ No stale confluence blocker detected. If doctor/readiness pass, next move is to prepare explicit paper dry-run approval.
+
+EOF
+fi
+
+printf '## Safe commands\n\n'
+printf 'Dry-run refresh command preview:\n\n```bash\n%s --dry-run\n```\n\n' "${REFRESH_WRAPPER#$ROOT/}"
+printf 'Post-refresh local pipeline preview:\n\n```bash\n%s --dry-run\n```\n\n' "${POST_REFRESH#$ROOT/}"
+
+printf '## Safety reminder\n\n'
+printf -- '- Quality tiers are observation labels, not execution proof.\n'
+printf -- '- Local orderflow proxy is OHLCV-derived, not true orderflow.\n'
+printf -- '- Paper/live launch still requires explicit Yuji approval.\n'
