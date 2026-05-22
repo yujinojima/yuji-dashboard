@@ -4,13 +4,15 @@ A local, tmux-based multi-agent workspace for improving the existing trading bot
 
 This is designed for **research, coding, backtesting, paper-prep, and review**. It is not allowed to start live trading or mutate active runtime configs without Yuji approval.
 
-## Roles
+## Agent cast
 
-- **conductor** — picks the next safest/highest-upside task and coordinates the loop.
-- **strategy-engineer** — edits strategy/tooling code, but must keep changes small and testable.
-- **backtest-scientist** — runs offline tests/backtests and writes evidence summaries.
-- **risk-guardian** — blocks unsafe changes, checks dry-run/live boundaries, reviews config risk.
-- **paper-observer** — builds/maintains observation logs and paper-review reports.
+See `AGENT_CAST.md` for the full operating model.
+
+- **Kairo / conductor** — calm product-owner brain; picks the highest-upside safe next task.
+- **Mika / strategy-engineer** — sharp builder; implements small deterministic tooling/strategy improvements.
+- **Rook / backtest-scientist** — skeptical evidence lead; validates robustness and guards against overfit.
+- **Vega / risk-guardian** — firm safety reviewer; blocks live/paper/config/key mistakes.
+- **Iris / paper-observer** — meticulous journal-keeper; maintains observation logs and tier reports.
 
 ## Safety contract
 
