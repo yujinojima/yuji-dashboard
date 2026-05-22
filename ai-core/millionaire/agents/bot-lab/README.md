@@ -54,6 +54,12 @@ Status:
 ./ai-core/millionaire/agents/bot-lab/bin/status.sh
 ```
 
+Command index:
+
+```bash
+./ai-core/millionaire/agents/bot-lab/bin/commands.sh
+```
+
 Stop:
 
 ```bash
