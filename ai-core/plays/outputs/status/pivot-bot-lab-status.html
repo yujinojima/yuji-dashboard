@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pivot Bot Lab Status</title>
+<style>
+:root { color-scheme: dark; --bg:#0b1020; --panel:#121a2f; --muted:#93a4bd; --text:#eef4ff; --ok:#31d07d; --warn:#ffd166; --block:#ff5c7a; --line:#24324f; }
+body { margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; background:linear-gradient(135deg,#0b1020,#12172a); color:var(--text); }
+main { max-width:1200px; margin:0 auto; padding:32px; }
+h1 { margin:0 0 8px; font-size:32px; }
+h2 { margin-top:28px; }
+.sub { color:var(--muted); margin-bottom:24px; }
+.grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
+.card { background:rgba(18,26,47,.92); border:1px solid var(--line); border-radius:18px; padding:18px; box-shadow:0 12px 32px rgba(0,0,0,.25); }
+.badge { display:inline-block; padding:8px 12px; border-radius:999px; font-weight:700; margin:4px 8px 4px 0; }
+.badge.ok { background:rgba(49,208,125,.12); color:var(--ok); border:1px solid rgba(49,208,125,.35); }
+.badge.block { background:rgba(255,92,122,.12); color:var(--block); border:1px solid rgba(255,92,122,.35); }
+.warn { color:var(--warn); }
+.block-text { color:var(--block); font-weight:700; }
+pre { white-space:pre-wrap; overflow:auto; background:#070b16; border:1px solid var(--line); border-radius:12px; padding:14px; color:#dce8ff; }
+table { width:100%; border-collapse:collapse; font-size:13px; overflow:hidden; border-radius:12px; }
+th,td { border-bottom:1px solid var(--line); padding:8px 10px; text-align:left; }
+th { color:#b7c7df; background:#10182b; }
+tr.stale td { background:rgba(255,92,122,.08); }
+code { color:#b8e1ff; }
+</style>
+</head>
+<body>
+<main>
+<h1>Pivot Bot Lab Status</h1>
+<div class="sub">Generated UTC: <code>2026-05-22T09:39:10Z</code> · local inspection only · no trading/network/keys/containers</div>
+
+<div class="grid">
+  <section class="card"><h2>Health</h2><span class="badge ok">✅ Doctor</span><span class="badge block">🛑 Paper readiness</span></section>
+  <section class="card"><h2>Current blocker</h2><p class="block-text">Stale local OHLCV/confluence data blocks current-market paper readiness.</p></section>
+  <section class="card"><h2>Recommended next move</h2><p>Approve scoped Binance 4h data refresh, then run post-refresh pipeline.</p></section>
+</div>
+
+<section class="card"><h2>Confluence snapshot</h2><table><thead><tr><th>pair</th><th>latest_candle_utc</th><th>candle_age_days</th><th>stale_data</th><th>classification</th><th>confluence_score</th><th>caution_score</th><th>rsi14</th><th>volume_ratio</th><th>adx14</th><th>fib_zone</th><th>proxy_confirmation_count</th><th>proxy_filter_count</th></tr></thead><tbody><tr class="stale"><td>BTC/USDT</td><td>2026-04-08T16:00:00Z</td><td>43.71197750707176</td><td>True</td><td>C_mixed</td><td>6</td><td>3</td><td>66.3828715936074</td><td>0.7488802257526002</td><td>35.86719566314798</td><td>upper_breakout_zone</td><td>0</td><td>3</td></tr><tr class="stale"><td>ETH/USDT</td><td>2026-04-08T16:00:00Z</td><td>43.7119776553125</td><td>True</td><td>B_watch</td><td>8</td><td>1</td><td>63.23793104241387</td><td>0.8221126895121718</td><td>29.002038299715093</td><td>upper_breakout_zone</td><td>0</td><td>3</td></tr><tr class="stale"><td>SOL/USDT</td><td>2026-04-21T04:00:00Z</td><td>31.21197779866898</td><td>True</td><td>C_mixed</td><td>5</td><td>4</td><td>49.822800511926204</td><td>0.8661544577390544</td><td>14.87757228077601</td><td>golden_upper_zone</td><td>0</td><td>3</td></tr></tbody></table></section>
+
+<section class="card"><h2>Safe commands</h2><pre>./ai-core/tradepractice/tools/pivot_binance_4h_data_refresh.sh --dry-run
+./ai-core/tradepractice/tools/pivot_post_refresh_pipeline.sh --dry-run
+./ai-core/millionaire/agents/bot-lab/bin/status-board.sh</pre></section>
+
+<section class="card"><h2>Latest commits</h2><pre>24165a0f feat(agents): add pivot status board
+9c75e4da feat(data): add pivot post-refresh pipeline
+95cdff8f feat(agents): add pivot paper readiness gate
+1d67b3b1 feat(agents): verify scoped refresh in doctor
+1224b36e feat(data): add scoped pivot refresh wrapper
+172cfae1 docs(data): prepare pivot refresh approval</pre></section>
+
+<section class="card"><h2>Readiness gate output</h2><pre>PivotBreakout paper-readiness gate
+root: /home/yuji/Desktop/YujiProject
+
+1) Doctor baseline
+✅ doctor passes local safety checks
+⚠️  doctor has warnings; continuing to classify blockers
+
+2) Draft config safety
+✅ draft config is inert dry-run only
+
+3) Strategy observation profile
+✅ strategy profile requires approval and observation-only tiers
+
+4) Confluence freshness
+🛑 confluence data is stale; refresh approval/runbook required before current-market paper readiness
+✅ refresh approval runbook exists
+
+5) Approval boundary
+✅ this gate does not approve or launch paper trading
+✅ paper launch still requires explicit Yuji approval
+
+Result: blocked (pass=6 warn=1 block=1)
+
+Recommended next move:
+- Do not ask for paper launch yet.
+- Either approve the scoped Binance 4h data refresh, or continue research/observation-only with stale-data caveats.</pre></section>
+
+<section class="card"><h2>Boundaries</h2><ul><li>Quality tiers are observation labels, not execution proof.</li><li>Local orderflow proxy is OHLCV-derived, not true orderflow.</li><li>Paper/live launch still requires explicit Yuji approval.</li><li>Refresh runbook: <code>ai-core/plays/notes/2026-05-22-pivot-data-refresh-approval-runbook.md</code></li></ul></section>
+</main>
+</body>
+</html>
