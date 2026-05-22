@@ -9,6 +9,7 @@ AUDIT_SCRIPTS="$ROOT/ai-core/millionaire/agents/bot-lab/bin/audit-scripts.sh"
 SMOKE="$ROOT/ai-core/millionaire/agents/bot-lab/bin/smoke.sh"
 HANDOFF="$ROOT/ai-core/millionaire/agents/bot-lab/bin/handoff.sh"
 CHANGELOG="$ROOT/ai-core/millionaire/agents/bot-lab/bin/changelog.sh"
+GIT_HEALTH="$ROOT/ai-core/millionaire/agents/bot-lab/bin/git-health.sh"
 STATUS_JSON_WRITER="$ROOT/ai-core/millionaire/agents/bot-lab/bin/write-status-json.py"
 STATUS_JSON="$ROOT/ai-core/millionaire/state/bot-lab/status.json"
 CONFLUENCE_MD="$ROOT/ai-core/plays/outputs/strategy-check/pivot-indicator-orderflow-confluence.md"
@@ -92,6 +93,7 @@ printf '\n'
 printf '## Health gates\n\n'
 run_status "Doctor passes" "$DOCTOR"
 run_status "Script safety audit" "$AUDIT_SCRIPTS"
+run_status "Git maintenance check" "$GIT_HEALTH"
 run_status "Paper-readiness gate" "$GATE"
 printf '\n'
 
@@ -137,6 +139,7 @@ printf 'Script safety audit:\n\n```bash\n%s\n```\n\n' "${AUDIT_SCRIPTS#$ROOT/}"
 printf 'Full local smoke test:\n\n```bash\n%s\n```\n\n' "${SMOKE#$ROOT/}"
 printf 'Agent handoff:\n\n```bash\n%s\n```\n\n' "${HANDOFF#$ROOT/}"
 printf 'Local changelog:\n\n```bash\n%s\n```\n\n' "${CHANGELOG#$ROOT/}"
+printf 'Git maintenance check:\n\n```bash\n%s\n```\n\n' "${GIT_HEALTH#$ROOT/}"
 printf 'Refresh approval packet:\n\n```bash\n%s\n```\n\n' "${APPROVAL_PACKET#$ROOT/}"
 printf 'Refresh approval preflight:\n\n```bash\n%s\n```\n\n' "${REFRESH_PREFLIGHT#$ROOT/}"
 printf 'Dry-run refresh command preview:\n\n```bash\n%s --dry-run\n```\n\n' "${REFRESH_WRAPPER#$ROOT/}"

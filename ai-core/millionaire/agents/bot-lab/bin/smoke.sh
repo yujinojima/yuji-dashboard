@@ -52,6 +52,17 @@ run_capture 'briefing renders' /tmp/pivot-smoke-briefing.txt ./ai-core/millionai
 run_capture 'approval packet renders' /tmp/pivot-smoke-approval-packet.txt ./ai-core/millionaire/agents/bot-lab/bin/approval-packet.sh || true
 run_capture 'handoff renders' /tmp/pivot-smoke-handoff.txt ./ai-core/millionaire/agents/bot-lab/bin/handoff.sh || true
 run_capture 'changelog renders' /tmp/pivot-smoke-changelog.txt ./ai-core/millionaire/agents/bot-lab/bin/changelog.sh || true
+set +e
+./ai-core/millionaire/agents/bot-lab/bin/git-health.sh >/tmp/pivot-smoke-git-health.txt 2>&1
+git_health_rc=$?
+set -e
+if [ "$git_health_rc" -eq 0 ]; then
+  ok 'git maintenance check passes'
+elif [ "$git_health_rc" -eq 2 ] && grep -q 'Verdict: WARN' /tmp/pivot-smoke-git-health.txt; then
+  soft 'git maintenance check warns as expected; cleanup requires explicit approval'
+else
+  bad 'git maintenance check failed unexpectedly; see /tmp/pivot-smoke-git-health.txt'
+fi
 run_capture 'status board renders' /tmp/pivot-smoke-status-board.txt ./ai-core/millionaire/agents/bot-lab/bin/status-board.sh || true
 run_capture 'dashboard renders' /tmp/pivot-smoke-dashboard.txt python3 ./ai-core/millionaire/agents/bot-lab/bin/render-status-html.py || true
 
