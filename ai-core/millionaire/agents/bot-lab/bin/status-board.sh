@@ -16,6 +16,7 @@ DASHBOARD_RENDERER="$ROOT/ai-core/millionaire/agents/bot-lab/bin/render-status-h
 DASHBOARD_HTML="$ROOT/ai-core/plays/outputs/status/pivot-bot-lab-status.html"
 REFRESH_PREFLIGHT="$ROOT/ai-core/millionaire/agents/bot-lab/bin/refresh-approval-preflight.sh"
 BRIEFING="$ROOT/ai-core/millionaire/agents/bot-lab/bin/briefing.sh"
+APPROVAL_PACKET="$ROOT/ai-core/millionaire/agents/bot-lab/bin/approval-packet.sh"
 RUNBOOK="$ROOT/ai-core/plays/notes/2026-05-22-pivot-data-refresh-approval-runbook.md"
 SESSION="${BOT_LAB_SESSION:-pivot-bot-lab}"
 
@@ -130,6 +131,7 @@ fi
 printf '## Safe commands\n\n'
 printf 'Agent briefing:\n\n```bash\n%s\n```\n\n' "${BRIEFING#$ROOT/}"
 printf 'Script safety audit:\n\n```bash\n%s\n```\n\n' "${AUDIT_SCRIPTS#$ROOT/}"
+printf 'Refresh approval packet:\n\n```bash\n%s\n```\n\n' "${APPROVAL_PACKET#$ROOT/}"
 printf 'Refresh approval preflight:\n\n```bash\n%s\n```\n\n' "${REFRESH_PREFLIGHT#$ROOT/}"
 printf 'Dry-run refresh command preview:\n\n```bash\n%s --dry-run\n```\n\n' "${REFRESH_WRAPPER#$ROOT/}"
 printf 'Post-refresh local pipeline preview:\n\n```bash\n%s --dry-run\n```\n\n' "${POST_REFRESH#$ROOT/}"

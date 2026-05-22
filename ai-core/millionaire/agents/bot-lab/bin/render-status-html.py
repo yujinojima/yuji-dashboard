@@ -128,6 +128,7 @@ code {{ color:#b8e1ff; }}
 
 <section class="card"><h2>Safe commands</h2><pre>./ai-core/millionaire/agents/bot-lab/bin/briefing.sh
 ./ai-core/millionaire/agents/bot-lab/bin/audit-scripts.sh
+./ai-core/millionaire/agents/bot-lab/bin/approval-packet.sh
 ./ai-core/millionaire/agents/bot-lab/bin/refresh-approval-preflight.sh
 ./ai-core/tradepractice/tools/pivot_binance_4h_data_refresh.sh --dry-run
 ./ai-core/tradepractice/tools/pivot_post_refresh_pipeline.sh --dry-run
