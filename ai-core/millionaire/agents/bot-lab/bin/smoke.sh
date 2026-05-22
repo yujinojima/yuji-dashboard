@@ -51,6 +51,7 @@ run_capture 'status JSON writes' /tmp/pivot-smoke-status-json.txt python3 ./ai-c
 run_capture 'briefing renders' /tmp/pivot-smoke-briefing.txt ./ai-core/millionaire/agents/bot-lab/bin/briefing.sh || true
 run_capture 'approval packet renders' /tmp/pivot-smoke-approval-packet.txt ./ai-core/millionaire/agents/bot-lab/bin/approval-packet.sh || true
 run_capture 'handoff renders' /tmp/pivot-smoke-handoff.txt ./ai-core/millionaire/agents/bot-lab/bin/handoff.sh || true
+run_capture 'changelog renders' /tmp/pivot-smoke-changelog.txt ./ai-core/millionaire/agents/bot-lab/bin/changelog.sh || true
 run_capture 'status board renders' /tmp/pivot-smoke-status-board.txt ./ai-core/millionaire/agents/bot-lab/bin/status-board.sh || true
 run_capture 'dashboard renders' /tmp/pivot-smoke-dashboard.txt python3 ./ai-core/millionaire/agents/bot-lab/bin/render-status-html.py || true
 
@@ -104,6 +105,14 @@ if grep -q 'Pivot Bot Lab handoff' /tmp/pivot-smoke-handoff.txt \
   ok 'handoff includes blocker and boundaries'
 else
   bad 'handoff missing blocker/boundaries'
+fi
+
+if grep -q 'Pivot Bot Lab changelog' /tmp/pivot-smoke-changelog.txt \
+  && grep -q 'Current shared state' ai-core/plays/outputs/status/pivot-bot-lab-changelog.md \
+  && grep -q 'Useful commands' ai-core/plays/outputs/status/pivot-bot-lab-changelog.md; then
+  ok 'changelog includes state and commands'
+else
+  bad 'changelog missing expected sections'
 fi
 
 printf '\nSummary: pass=%d warn=%d fail=%d\n' "$pass" "$warn" "$fail"
