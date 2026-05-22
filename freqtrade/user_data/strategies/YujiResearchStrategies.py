@@ -339,6 +339,18 @@ class YujiLorentzianKNNStrategy(YujiBaseResearchStrategy):
 class YujiPivotBreakoutStrategy(YujiBaseResearchStrategy):
     """Naive structural pivot breakout after confirmed swing highs."""
 
+    # Bot Lab / paper-observation metadata only.
+    # These constants document how the strategy should be observed; they do not
+    # change indicators, entries, exits, sizing, or Freqtrade execution behavior.
+    OBSERVATION_PROFILE = {
+        "profile_id": "pivot_breakout_quality_tier_observation_v1",
+        "quality_tiers": ["A+", "A", "B", "C", "D"],
+        "tier_usage": "observation_only_not_filtering_or_sizing",
+        "paper_pairs": ["BTC/USDT", "ETH/USDT", "SOL/USDT"],
+        "paper_timeframe": "4h",
+        "requires_explicit_paper_approval": True,
+    }
+
     timeframe = "4h"
     startup_candle_count = 260
     minimal_roi = {
