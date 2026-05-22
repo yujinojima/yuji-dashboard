@@ -122,11 +122,14 @@ else
 fi
 
 if grep -q 'Wrote JSON:' /tmp/pivot-smoke-snapshot.txt \
+  && grep -q 'Updated latest JSON:' /tmp/pivot-smoke-snapshot.txt \
   && find /tmp/pivot-smoke-snapshots -name 'pivot-bot-lab-status-*.json' -print -quit | grep -q . \
-  && find /tmp/pivot-smoke-snapshots -name 'pivot-bot-lab-status-*.md' -print -quit | grep -q .; then
-  ok 'status snapshot writes JSON and Markdown'
+  && find /tmp/pivot-smoke-snapshots -name 'pivot-bot-lab-status-*.md' -print -quit | grep -q . \
+  && [ -s /tmp/pivot-smoke-snapshots/latest.json ] \
+  && [ -s /tmp/pivot-smoke-snapshots/latest.md ]; then
+  ok 'status snapshot writes timestamped and latest JSON/Markdown'
 else
-  bad 'status snapshot missing JSON/Markdown output'
+  bad 'status snapshot missing timestamped/latest JSON/Markdown output'
 fi
 
 if grep -q 'Exact approval text' /tmp/pivot-smoke-approval-packet.txt \

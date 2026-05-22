@@ -88,7 +88,7 @@
         "",
         "Detected recurring issue: too many unreachable loose objects.",
         "",
-        "Loose object count estimate: `20066`",
+        "Loose object count estimate: `20089`",
         "",
         "Verdict: WARN.",
         "Recommended human-approved maintenance later:",
@@ -165,8 +165,8 @@
     ],
     "stale": true
   },
-  "generated_at_utc": "2026-05-22T11:49:44Z",
-  "git_head": "409249bb",
+  "generated_at_utc": "2026-05-22T11:54:16Z",
+  "git_head": "0556814f",
   "next_action": "Run refresh approval preflight; if Yuji approves, refresh Binance 4h BTC/ETH/SOL and run post-refresh pipeline.",
   "repo_root": "/home/yuji/Desktop/YujiProject",
   "safety_boundary": {

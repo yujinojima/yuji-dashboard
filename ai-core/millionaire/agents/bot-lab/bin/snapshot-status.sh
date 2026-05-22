@@ -11,10 +11,13 @@ OUT_DIR="${1:-ai-core/plays/outputs/status/snapshots}"
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 JSON_OUT="$OUT_DIR/pivot-bot-lab-status-$STAMP.json"
 MD_OUT="$OUT_DIR/pivot-bot-lab-status-$STAMP.md"
+LATEST_JSON="$OUT_DIR/latest.json"
+LATEST_MD="$OUT_DIR/latest.md"
 
 python3 "$STATUS_JSON_WRITER" --output "$STATUS_JSON" >/tmp/pivot-snapshot-status-json.log 2>&1
 mkdir -p "$OUT_DIR"
 cp "$STATUS_JSON" "$JSON_OUT"
+cp "$STATUS_JSON" "$LATEST_JSON"
 
 python3 - <<'PY' "$JSON_OUT" "$MD_OUT"
 import json
@@ -75,6 +78,10 @@ Git HEAD: `{data.get('git_head')}`
 out.write_text(text, encoding="utf-8")
 PY
 
+cp "$MD_OUT" "$LATEST_MD"
+
 printf '# Pivot Bot Lab status snapshot\n\n'
 printf 'Wrote JSON: %s\n' "$JSON_OUT"
 printf 'Wrote Markdown: %s\n' "$MD_OUT"
+printf 'Updated latest JSON: %s\n' "$LATEST_JSON"
+printf 'Updated latest Markdown: %s\n' "$LATEST_MD"
