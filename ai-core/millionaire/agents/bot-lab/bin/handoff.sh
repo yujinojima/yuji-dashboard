@@ -23,6 +23,7 @@ status_path = Path(sys.argv[1])
 out = Path(sys.argv[2])
 d = json.loads(status_path.read_text())
 blockers = d.get("blockers") or []
+warnings = d.get("warnings") or []
 checks = d.get("checks", {})
 confluence = d.get("confluence", {}).get("rows", [])
 
@@ -45,9 +46,11 @@ Git HEAD: {head}
 
 - status: `{d.get('status', 'unknown')}`
 - blockers: `{', '.join(blockers) if blockers else 'none'}`
+- warnings: `{', '.join(warnings) if warnings else 'none'}`
 - next action: {d.get('next_action', 'unknown')}
 - doctor: `{ok('doctor')}`
 - script audit: `{ok('audit')}`
+- git health: `{'warn' if checks.get('git_health', {}).get('warn') else ok('git_health')}`
 - paper readiness: `{ok('readiness')}`
 
 ## Confluence snapshot

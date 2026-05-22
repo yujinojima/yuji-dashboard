@@ -50,6 +50,7 @@ for line in commits:
 
 checks = d.get("checks", {})
 blockers = d.get("blockers") or []
+warnings = d.get("warnings") or []
 now = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 head = git(["rev-parse", "--short", "HEAD"]) or "unknown"
 
@@ -67,9 +68,11 @@ Since: `{since}`
 
 - status: `{d.get('status', 'unknown')}`
 - blockers: `{', '.join(blockers) if blockers else 'none'}`
+- warnings: `{', '.join(warnings) if warnings else 'none'}`
 - next action: {d.get('next_action', 'unknown')}
 - doctor: `{'pass' if checks.get('doctor', {}).get('ok') else 'fail'}`
 - script audit: `{'pass' if checks.get('audit', {}).get('ok') else 'fail'}`
+- git health: `{'warn' if checks.get('git_health', {}).get('warn') else ('pass' if checks.get('git_health', {}).get('ok') else 'fail')}`
 - paper readiness: `{'pass' if checks.get('readiness', {}).get('ok') else 'blocked'}`
 
 {section('Features', features)}

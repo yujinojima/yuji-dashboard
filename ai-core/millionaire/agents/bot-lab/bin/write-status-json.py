@@ -23,6 +23,7 @@ COMMANDS = {
     "doctor": ["./ai-core/millionaire/agents/bot-lab/bin/doctor.sh"],
     "audit": ["./ai-core/millionaire/agents/bot-lab/bin/audit-scripts.sh"],
     "readiness": ["./ai-core/millionaire/agents/bot-lab/bin/paper-readiness-gate.sh"],
+    "git_health": ["./ai-core/millionaire/agents/bot-lab/bin/git-health.sh"],
 }
 
 
@@ -36,6 +37,7 @@ def run(cmd: list[str]) -> dict[str, Any]:
         "command": cmd,
         "returncode": proc.returncode,
         "ok": proc.returncode == 0,
+        "warn": proc.returncode == 2,
         "stdout_tail": proc.stdout.strip().splitlines()[-20:],
         "stderr_tail": proc.stderr.strip().splitlines()[-20:],
     }
@@ -69,14 +71,19 @@ def read_confluence() -> dict[str, Any]:
     return {"exists": True, "rows": summary, "stale": stale}
 
 
-def derive_blocker(checks: dict[str, Any], confluence: dict[str, Any]) -> tuple[str, str, list[str]]:
+def derive_blocker(checks: dict[str, Any], confluence: dict[str, Any]) -> tuple[str, str, list[str], list[str]]:
     blockers: list[str] = []
+    warnings: list[str] = []
     if not checks["doctor"]["ok"]:
         blockers.append("doctor_failed")
     if not checks["audit"]["ok"]:
         blockers.append("script_audit_failed")
     if confluence.get("stale") is True:
         blockers.append("stale_local_ohlcv_confluence")
+    if checks.get("git_health", {}).get("warn"):
+        warnings.append("git_maintenance_warn")
+    elif not checks.get("git_health", {}).get("ok"):
+        warnings.append("git_health_failed")
     if not checks["readiness"]["ok"] and not blockers:
         blockers.append("paper_readiness_gate_blocked")
 
@@ -85,8 +92,9 @@ def derive_blocker(checks: dict[str, Any], confluence: dict[str, Any]) -> tuple[
             "blocked",
             "Run refresh approval preflight; if Yuji approves, refresh Binance 4h BTC/ETH/SOL and run post-refresh pipeline.",
             blockers,
+            warnings,
         )
-    return ("ready_for_approval_decision", "Prepare explicit paper dry-run approval packet.", [])
+    return ("ready_for_approval_decision", "Prepare explicit paper dry-run approval packet.", [], warnings)
 
 
 def main() -> int:
@@ -96,7 +104,7 @@ def main() -> int:
 
     checks = {name: run(cmd) for name, cmd in COMMANDS.items()}
     confluence = read_confluence()
-    status, next_action, blockers = derive_blocker(checks, confluence)
+    status, next_action, blockers, warnings = derive_blocker(checks, confluence)
 
     payload = {
         "schema_version": "pivot_bot_lab_status.v1",
@@ -105,6 +113,7 @@ def main() -> int:
         "git_head": git_head(),
         "status": status,
         "blockers": blockers,
+        "warnings": warnings,
         "next_action": next_action,
         "checks": checks,
         "confluence": confluence,

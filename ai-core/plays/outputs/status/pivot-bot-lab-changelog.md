@@ -1,16 +1,18 @@
 # Pivot Bot Lab changelog
 
-Generated UTC: 2026-05-22T11:14:30Z
-Git HEAD: `d3108438`
+Generated UTC: 2026-05-22T11:24:34Z
+Git HEAD: `f5592006`
 Since: `2026-05-22 20:00`
 
 ## Current shared state
 
 - status: `blocked`
 - blockers: `stale_local_ohlcv_confluence`
+- warnings: `git_maintenance_warn`
 - next action: Run refresh approval preflight; if Yuji approves, refresh Binance 4h BTC/ETH/SOL and run post-refresh pipeline.
 - doctor: `pass`
 - script audit: `pass`
+- git health: `warn`
 - paper readiness: `blocked`
 
 ## Features
@@ -34,11 +36,12 @@ Since: `2026-05-22 20:00`
 
 ## Docs
 
+- `096be3a3` docs(agents): add pivot bot lab changelog
 - `ae6bb29a` docs(agents): add pivot command index
 
 ## Other commits
 
-- none
+- `f5592006` chore(agents): add git maintenance health check
 
 ## Review notes
 

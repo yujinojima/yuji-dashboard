@@ -89,9 +89,12 @@ assert d['safety_boundary']['runs_network_refresh'] is False
 assert d['safety_boundary']['starts_trading'] is False
 assert d['status'] in {'blocked', 'ready_for_approval_decision'}
 assert 'stale_local_ohlcv_confluence' in d.get('blockers', [])
+assert 'git_health' in d['checks']
+if d['checks']['git_health']['returncode'] == 2:
+    assert 'git_maintenance_warn' in d.get('warnings', [])
 PY
 then
-  ok 'status JSON has expected safe blocked state'
+  ok 'status JSON has expected safe blocked state and git health'
 else
   bad 'status JSON validation failed'
 fi

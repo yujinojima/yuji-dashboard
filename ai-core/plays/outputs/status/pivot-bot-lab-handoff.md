@@ -1,15 +1,17 @@
 # Pivot Bot Lab handoff
 
-Generated UTC: 2026-05-22T11:10:09Z
-Git HEAD: cfe04326
+Generated UTC: 2026-05-22T11:24:33Z
+Git HEAD: f5592006
 
 ## Current state
 
 - status: `blocked`
 - blockers: `stale_local_ohlcv_confluence`
+- warnings: `git_maintenance_warn`
 - next action: Run refresh approval preflight; if Yuji approves, refresh Binance 4h BTC/ETH/SOL and run post-refresh pipeline.
 - doctor: `pass`
 - script audit: `pass`
+- git health: `warn`
 - paper readiness: `fail`
 
 ## Confluence snapshot
