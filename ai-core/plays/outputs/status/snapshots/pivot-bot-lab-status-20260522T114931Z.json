@@ -1,0 +1,184 @@
+{
+  "artifacts": {
+    "dashboard_html": "ai-core/plays/outputs/status/pivot-bot-lab-status.html",
+    "refresh_runbook": "ai-core/plays/notes/2026-05-22-pivot-data-refresh-approval-runbook.md"
+  },
+  "blockers": [
+    "stale_local_ohlcv_confluence"
+  ],
+  "checks": {
+    "audit": {
+      "command": [
+        "./ai-core/millionaire/agents/bot-lab/bin/audit-scripts.sh"
+      ],
+      "ok": true,
+      "returncode": 0,
+      "stderr_tail": [],
+      "stdout_tail": [
+        "\u26a0\ufe0f expected guarded risk mentions: ai-core/millionaire/agents/bot-lab/bin/status-board.sh",
+        "   122:   \\`./ai-core/tradepractice/tools/pivot_binance_4h_data_refresh.sh --execute\\`",
+        "   124:   \\`./ai-core/tradepractice/tools/pivot_post_refresh_pipeline.sh --execute\\`",
+        "\u26a0\ufe0f expected guarded risk mentions: ai-core/tradepractice/tools/pivot_binance_4h_data_refresh.sh",
+        "   3:# Default is dry-run. --execute performs a network download-data action.",
+        "   16:Usage: ai-core/tradepractice/tools/pivot_binance_4h_data_refresh.sh [--dry-run|--execute] [--timerange YYYYMMDD-] [--help]",
+        "   28:  --execute performs a network OHLCV download and requires explicit Yuji approval.",
+        "   48:    --execute)",
+        "   69:  freqtrade download-data",
+        "   91:# To execute, Yuji must explicitly approve the network data refresh scope, then run with --execute.",
+        "\u26a0\ufe0f expected guarded risk mentions: ai-core/tradepractice/tools/pivot_post_refresh_pipeline.sh",
+        "   13:Usage: ai-core/tradepractice/tools/pivot_post_refresh_pipeline.sh [--dry-run|--execute] [--help]",
+        "   24:  --execute runs local analysis commands only.",
+        "   49:    --execute) MODE=\"execute\" ;;",
+        "   98:# Run with --execute only after an approved data refresh has completed.",
+        "",
+        "Summary: expected_guarded=9 unexpected=0",
+        "",
+        "Verdict: PASS.",
+        "Only known guarded scripts mention approval-gated/network/operational tokens."
+      ],
+      "warn": false
+    },
+    "doctor": {
+      "command": [
+        "./ai-core/millionaire/agents/bot-lab/bin/doctor.sh"
+      ],
+      "ok": true,
+      "returncode": 0,
+      "stderr_tail": [],
+      "stdout_tail": [
+        "Scoped refresh wrapper:",
+        "\u2705 scoped refresh dry-run is Binance 4h BTC/ETH/SOL only",
+        "",
+        "Confluence freshness:",
+        "\u26a0\ufe0f  confluence report contains stale-data warning; refresh requires explicit approval",
+        "",
+        "Bot Lab tmux:",
+        "\u2705 tmux session running: pivot-bot-lab",
+        "   0: conductor* (1 panes) [80x24] [layout b25d,80x24,0,0,0] @0 (active)",
+        "   1: strategy (1 panes) [80x24] [layout b25e,80x24,0,0,1] @1",
+        "   2: backtest (1 panes) [80x24] [layout b25f,80x24,0,0,2] @2",
+        "   3: risk (1 panes) [80x24] [layout b260,80x24,0,0,3] @3",
+        "   4: observer- (1 panes) [80x24] [layout b261,80x24,0,0,4] @4",
+        "",
+        "Safety boundary:",
+        "\u2705 doctor performs local inspection only",
+        "\u2705 doctor does not start paper/live trading",
+        "\u2705 doctor does not use keys, containers, network, or active config edits",
+        "",
+        "Summary: pass=27 warn=1 fail=0"
+      ],
+      "warn": false
+    },
+    "git_health": {
+      "command": [
+        "./ai-core/millionaire/agents/bot-lab/bin/git-health.sh"
+      ],
+      "ok": false,
+      "returncode": 2,
+      "stderr_tail": [],
+      "stdout_tail": [
+        "\u26a0\ufe0f  Git auto-gc is blocked by `.git/gc.log`",
+        "",
+        "gc.log excerpt:",
+        "",
+        "```text",
+        "warning: There are too many unreachable loose objects; run 'git prune' to remove them.",
+        "",
+        "```",
+        "",
+        "Detected recurring issue: too many unreachable loose objects.",
+        "",
+        "Loose object count estimate: `20066`",
+        "",
+        "Verdict: WARN.",
+        "Recommended human-approved maintenance later:",
+        "  1. Inspect .git/gc.log",
+        "  2. If acceptable, run manual cleanup such as git prune / git gc",
+        "  3. Remove .git/gc.log only after root cause is corrected",
+        "",
+        "This check intentionally does not perform cleanup."
+      ],
+      "warn": true
+    },
+    "readiness": {
+      "command": [
+        "./ai-core/millionaire/agents/bot-lab/bin/paper-readiness-gate.sh"
+      ],
+      "ok": false,
+      "returncode": 1,
+      "stderr_tail": [],
+      "stdout_tail": [
+        "",
+        "2) Draft config safety",
+        "\u2705 draft config is inert dry-run only",
+        "",
+        "3) Strategy observation profile",
+        "\u2705 strategy profile requires approval and observation-only tiers",
+        "",
+        "4) Confluence freshness",
+        "\ud83d\uded1 confluence data is stale; refresh approval/runbook required before current-market paper readiness",
+        "\u2705 refresh approval runbook exists",
+        "",
+        "5) Approval boundary",
+        "\u2705 this gate does not approve or launch paper trading",
+        "\u2705 paper launch still requires explicit Yuji approval",
+        "",
+        "Result: blocked (pass=6 warn=1 block=1)",
+        "",
+        "Recommended next move:",
+        "- Do not ask for paper launch yet.",
+        "- Either approve the scoped Binance 4h data refresh, or continue research/observation-only with stale-data caveats."
+      ],
+      "warn": false
+    }
+  },
+  "confluence": {
+    "exists": true,
+    "rows": [
+      {
+        "candle_age_days": 43.74967725788195,
+        "caution_score": 3,
+        "classification": "C_mixed",
+        "confluence_score": 6,
+        "latest_candle_utc": "2026-04-08T16:00:00Z",
+        "pair": "BTC/USDT",
+        "stale_data": true
+      },
+      {
+        "candle_age_days": 43.74967740668981,
+        "caution_score": 1,
+        "classification": "B_watch",
+        "confluence_score": 8,
+        "latest_candle_utc": "2026-04-08T16:00:00Z",
+        "pair": "ETH/USDT",
+        "stale_data": true
+      },
+      {
+        "candle_age_days": 31.249677555914353,
+        "caution_score": 4,
+        "classification": "C_mixed",
+        "confluence_score": 5,
+        "latest_candle_utc": "2026-04-21T04:00:00Z",
+        "pair": "SOL/USDT",
+        "stale_data": true
+      }
+    ],
+    "stale": true
+  },
+  "generated_at_utc": "2026-05-22T11:49:32Z",
+  "git_head": "409249bb",
+  "next_action": "Run refresh approval preflight; if Yuji approves, refresh Binance 4h BTC/ETH/SOL and run post-refresh pipeline.",
+  "repo_root": "/home/yuji/Desktop/YujiProject",
+  "safety_boundary": {
+    "local_inspection_only": true,
+    "runs_network_refresh": false,
+    "starts_containers": false,
+    "starts_trading": false,
+    "uses_exchange_keys": false
+  },
+  "schema_version": "pivot_bot_lab_status.v1",
+  "status": "blocked",
+  "warnings": [
+    "git_maintenance_warn"
+  ]
+}

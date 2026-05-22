@@ -50,6 +50,7 @@ run_capture 'doctor passes' /tmp/pivot-smoke-doctor.txt ./ai-core/millionaire/ag
 run_capture 'status JSON writes' /tmp/pivot-smoke-status-json.txt python3 ./ai-core/millionaire/agents/bot-lab/bin/write-status-json.py || true
 run_capture 'briefing renders' /tmp/pivot-smoke-briefing.txt ./ai-core/millionaire/agents/bot-lab/bin/briefing.sh || true
 run_capture 'next action renders' /tmp/pivot-smoke-next-action.txt ./ai-core/millionaire/agents/bot-lab/bin/next-action.sh || true
+run_capture 'status snapshot renders' /tmp/pivot-smoke-snapshot.txt ./ai-core/millionaire/agents/bot-lab/bin/snapshot-status.sh /tmp/pivot-smoke-snapshots || true
 run_capture 'approval packet renders' /tmp/pivot-smoke-approval-packet.txt ./ai-core/millionaire/agents/bot-lab/bin/approval-packet.sh || true
 run_capture 'handoff renders' /tmp/pivot-smoke-handoff.txt ./ai-core/millionaire/agents/bot-lab/bin/handoff.sh || true
 run_capture 'changelog renders' /tmp/pivot-smoke-changelog.txt ./ai-core/millionaire/agents/bot-lab/bin/changelog.sh || true
@@ -118,6 +119,14 @@ if grep -q 'Pivot Bot Lab next action' /tmp/pivot-smoke-next-action.txt \
   ok 'next action includes blocker and warning'
 else
   bad 'next action missing blocker/warning'
+fi
+
+if grep -q 'Wrote JSON:' /tmp/pivot-smoke-snapshot.txt \
+  && find /tmp/pivot-smoke-snapshots -name 'pivot-bot-lab-status-*.json' -print -quit | grep -q . \
+  && find /tmp/pivot-smoke-snapshots -name 'pivot-bot-lab-status-*.md' -print -quit | grep -q .; then
+  ok 'status snapshot writes JSON and Markdown'
+else
+  bad 'status snapshot missing JSON/Markdown output'
 fi
 
 if grep -q 'Exact approval text' /tmp/pivot-smoke-approval-packet.txt \
