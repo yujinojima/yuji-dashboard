@@ -11,6 +11,8 @@ LOG_TOOL="$ROOT/ai-core/tradepractice/tools/pivot_paper_observation_log.py"
 REPORT_TOOL="$ROOT/ai-core/tradepractice/tools/pivot_paper_observation_report.py"
 WORKFLOW="$ROOT/ai-core/tradepractice/tools/pivot_paper_observation_workflow.sh"
 REFRESH_WRAPPER="$ROOT/ai-core/tradepractice/tools/pivot_binance_4h_data_refresh.sh"
+DASHBOARD_RENDERER="$ROOT/ai-core/millionaire/agents/bot-lab/bin/render-status-html.py"
+DASHBOARD_HTML="$ROOT/ai-core/plays/outputs/status/pivot-bot-lab-status.html"
 CONFLUENCE_REPORT="$ROOT/ai-core/plays/outputs/strategy-check/pivot-indicator-orderflow-confluence.md"
 REFRESH_RUNBOOK="$ROOT/ai-core/plays/notes/2026-05-22-pivot-data-refresh-approval-runbook.md"
 TASK_TOOL="$ROOT/ai-core/millionaire/agents/bot-lab/bin/task.sh"
@@ -37,7 +39,9 @@ check_file "$LOG_TOOL" "observation logger"
 check_file "$REPORT_TOOL" "observation reporter"
 check_file "$WORKFLOW" "observation workflow"
 check_file "$REFRESH_WRAPPER" "scoped Binance refresh wrapper"
+check_file "$DASHBOARD_RENDERER" "HTML status dashboard renderer"
 check_file "$TASK_TOOL" "task helper"
+[ -f "$DASHBOARD_HTML" ] && pass "HTML status dashboard exists: ${DASHBOARD_HTML#$ROOT/}" || note "HTML status dashboard missing: ${DASHBOARD_HTML#$ROOT/}"
 [ -f "$CONFLUENCE_REPORT" ] && pass "confluence report exists: ${CONFLUENCE_REPORT#$ROOT/}" || note "confluence report missing: ${CONFLUENCE_REPORT#$ROOT/}"
 [ -f "$REFRESH_RUNBOOK" ] && pass "data refresh approval runbook exists: ${REFRESH_RUNBOOK#$ROOT/}" || note "data refresh approval runbook missing: ${REFRESH_RUNBOOK#$ROOT/}"
 
@@ -87,6 +91,7 @@ then pass "paper draft config remains inert/dry-run"; else bad "paper draft conf
 printf '\nTool syntax/help:\n'
 if python3 -m py_compile "$LOG_TOOL" "$REPORT_TOOL"; then pass "Python tools compile"; else bad "Python tool compile failed"; fi
 if bash -n "$WORKFLOW" "$REFRESH_WRAPPER" "$TASK_TOOL"; then pass "Shell helpers parse"; else bad "Shell helper parse failed"; fi
+if python3 -m py_compile "$DASHBOARD_RENDERER"; then pass "Dashboard renderer compiles"; else bad "Dashboard renderer compile failed"; fi
 if python3 "$LOG_TOOL" --help >/dev/null && python3 "$REPORT_TOOL" --help >/dev/null && "$WORKFLOW" help >/dev/null && "$REFRESH_WRAPPER" --help >/dev/null && "$TASK_TOOL" help >/dev/null; then
   pass "Tool help commands work"
 else

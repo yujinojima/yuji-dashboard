@@ -9,6 +9,8 @@ CONFLUENCE_MD="$ROOT/ai-core/plays/outputs/strategy-check/pivot-indicator-orderf
 CONFLUENCE_CSV="$ROOT/ai-core/plays/outputs/strategy-check/pivot-indicator-orderflow-confluence.csv"
 REFRESH_WRAPPER="$ROOT/ai-core/tradepractice/tools/pivot_binance_4h_data_refresh.sh"
 POST_REFRESH="$ROOT/ai-core/tradepractice/tools/pivot_post_refresh_pipeline.sh"
+DASHBOARD_RENDERER="$ROOT/ai-core/millionaire/agents/bot-lab/bin/render-status-html.py"
+DASHBOARD_HTML="$ROOT/ai-core/plays/outputs/status/pivot-bot-lab-status.html"
 RUNBOOK="$ROOT/ai-core/plays/notes/2026-05-22-pivot-data-refresh-approval-runbook.md"
 SESSION="${BOT_LAB_SESSION:-pivot-bot-lab}"
 
@@ -34,6 +36,17 @@ printf -- '- Boundary: local inspection only; no trading, keys, containers, netw
 printf '## Latest commits\n\n```text\n'
 (cd "$ROOT" && git log --oneline -8)
 printf '```\n\n'
+
+printf '## Dashboard\n\n'
+if [ -x "$DASHBOARD_RENDERER" ]; then
+  if python3 "$DASHBOARD_RENDERER" --output "$DASHBOARD_HTML" >/tmp/pivot-status-dashboard-render.log 2>&1; then
+    printf '✅ HTML dashboard rendered: `%s`\n\n' "${DASHBOARD_HTML#$ROOT/}"
+  else
+    printf '⚠️ HTML dashboard render failed; see `/tmp/pivot-status-dashboard-render.log`\n\n'
+  fi
+else
+  printf '⚠️ HTML dashboard renderer missing: `%s`\n\n' "${DASHBOARD_RENDERER#$ROOT/}"
+fi
 
 printf '## Bot Lab session\n\n'
 if command -v tmux >/dev/null 2>&1 && tmux has-session -t "$SESSION" 2>/dev/null; then
@@ -86,6 +99,7 @@ fi
 printf '## Safe commands\n\n'
 printf 'Dry-run refresh command preview:\n\n```bash\n%s --dry-run\n```\n\n' "${REFRESH_WRAPPER#$ROOT/}"
 printf 'Post-refresh local pipeline preview:\n\n```bash\n%s --dry-run\n```\n\n' "${POST_REFRESH#$ROOT/}"
+printf 'HTML dashboard render:\n\n```bash\npython3 %s\n```\n\n' "${DASHBOARD_RENDERER#$ROOT/}"
 
 printf '## Safety reminder\n\n'
 printf -- '- Quality tiers are observation labels, not execution proof.\n'
