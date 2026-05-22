@@ -7,6 +7,7 @@ It does not start Freqtrade, place trades, use exchange keys, or fetch network d
 from __future__ import annotations
 
 import argparse
+import ast
 import csv
 import json
 from collections import Counter, defaultdict
@@ -18,6 +19,8 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_JSONL = REPO_ROOT / "ai-core/plays/outputs/paper/pivot-paper-manual-observations.jsonl"
 DEFAULT_MD = REPO_ROOT / "ai-core/plays/outputs/paper/pivot-paper-observation-review.md"
 DEFAULT_CSV = REPO_ROOT / "ai-core/plays/outputs/paper/pivot-paper-quality-tier-summary.csv"
+DEFAULT_STRATEGY = REPO_ROOT / "freqtrade/user_data/strategies/YujiResearchStrategies.py"
+DEFAULT_STRATEGY_CLASS = "YujiPivotBreakoutStrategy"
 TIERS = ["A+", "A", "B", "C", "D", "unlabeled"]
 
 
@@ -38,6 +41,28 @@ def parse_utc(value: Any) -> datetime | None:
     if parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=timezone.utc)
     return parsed.astimezone(timezone.utc)
+
+
+def read_observation_profile(strategy_path: Path, class_name: str) -> dict[str, Any] | None:
+    """Read class OBSERVATION_PROFILE via AST without importing Freqtrade."""
+    if not strategy_path.exists():
+        return None
+    try:
+        tree = ast.parse(strategy_path.read_text(encoding="utf-8"))
+    except SyntaxError:
+        return None
+    for node in tree.body:
+        if isinstance(node, ast.ClassDef) and node.name == class_name:
+            for stmt in node.body:
+                if isinstance(stmt, ast.Assign):
+                    names = [target.id for target in stmt.targets if isinstance(target, ast.Name)]
+                    if "OBSERVATION_PROFILE" in names:
+                        try:
+                            value = ast.literal_eval(stmt.value)
+                        except (ValueError, SyntaxError):
+                            return None
+                        return value if isinstance(value, dict) else None
+    return None
 
 
 def read_jsonl(path: Path) -> list[dict[str, Any]]:
@@ -146,7 +171,22 @@ def freshness(rows: list[dict[str, Any]], stale_hours: float) -> dict[str, Any]:
     }
 
 
-def markdown(rows: list[dict[str, Any]], summary: dict[str, dict[str, Any]], stale_hours: float) -> str:
+def profile_lines(profile: dict[str, Any] | None) -> list[str]:
+    if not profile:
+        return ["- Observation profile: `unavailable`"]
+    pairs = ", ".join(profile.get("paper_pairs") or []) or "n/a"
+    tiers = ", ".join(profile.get("quality_tiers") or []) or "n/a"
+    return [
+        f"- Observation profile: `{profile.get('profile_id', 'unknown')}`",
+        f"- Profile timeframe: `{profile.get('paper_timeframe', 'unknown')}`",
+        f"- Profile pairs: `{pairs}`",
+        f"- Profile tiers: `{tiers}`",
+        f"- Tier usage: `{profile.get('tier_usage', 'unknown')}`",
+        f"- Requires explicit paper approval: `{profile.get('requires_explicit_paper_approval', 'unknown')}`",
+    ]
+
+
+def markdown(rows: list[dict[str, Any]], summary: dict[str, dict[str, Any]], stale_hours: float, profile: dict[str, Any] | None) -> str:
     total = len(rows)
     fresh = freshness(rows, stale_hours)
     lines = [
@@ -158,6 +198,7 @@ def markdown(rows: list[dict[str, Any]], summary: dict[str, dict[str, Any]], sta
         f"- Missing/invalid timestamps: `{fresh['missing_or_invalid']}`",
         f"- Stale observations > {fresh['stale_hours']:.1f}h: `{fresh['stale']}`",
         "- Scope: research-only observation report; no paper/live launch; no exchange/API keys.",
+        *profile_lines(profile),
         "",
         "## Freshness check",
         "",
@@ -209,6 +250,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--csv", type=Path, default=DEFAULT_CSV, help="Output tier summary CSV.")
     parser.add_argument("--print", action="store_true", help="Print markdown report to stdout too.")
     parser.add_argument("--stale-hours", type=float, default=24.0, help="Warn when observations are older than this many hours.")
+    parser.add_argument("--strategy", type=Path, default=DEFAULT_STRATEGY, help="Strategy file to read OBSERVATION_PROFILE from via AST.")
+    parser.add_argument("--strategy-class", default=DEFAULT_STRATEGY_CLASS, help="Strategy class containing OBSERVATION_PROFILE.")
     return parser
 
 
@@ -216,8 +259,9 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     rows = read_jsonl(args.jsonl)
     summary = summarize(rows)
+    profile = read_observation_profile(args.strategy, args.strategy_class)
     args.markdown.parent.mkdir(parents=True, exist_ok=True)
-    args.markdown.write_text(markdown(rows, summary, args.stale_hours) + "\n", encoding="utf-8")
+    args.markdown.write_text(markdown(rows, summary, args.stale_hours, profile) + "\n", encoding="utf-8")
     write_csv(args.csv, summary)
     if args.print:
         print(args.markdown.read_text(encoding="utf-8"))
