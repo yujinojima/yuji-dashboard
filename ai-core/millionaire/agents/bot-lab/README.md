@@ -62,9 +62,17 @@ Stop:
 
 ## Workflow
 
-1. Conductor proposes a task.
-2. Strategy engineer/backtest scientist implement or test locally.
-3. Risk guardian reviews before any operational step.
+See `PROTOCOL.md` for the task-packet handoff system.
+
+1. Kairo creates one task packet.
+2. Mika/Iris/Rook works the packet.
+3. Vega reviews anything operational, config-like, or safety-sensitive.
 4. Human/OpenClaw accepts/rejects and commits.
+
+Task helper:
+
+```bash
+./ai-core/millionaire/agents/bot-lab/bin/task.sh help
+```
 
 Agents should prefer Conventional Commits and concise evidence summaries.
