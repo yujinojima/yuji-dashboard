@@ -18,6 +18,7 @@ DEFAULT_OUT = REPO_ROOT / "ai-core/plays/outputs/status/pivot-bot-lab-status.htm
 CONFLUENCE_CSV = REPO_ROOT / "ai-core/plays/outputs/strategy-check/pivot-indicator-orderflow-confluence.csv"
 CONFLUENCE_MD = REPO_ROOT / "ai-core/plays/outputs/strategy-check/pivot-indicator-orderflow-confluence.md"
 RUNBOOK = REPO_ROOT / "ai-core/plays/notes/2026-05-22-pivot-data-refresh-approval-runbook.md"
+REFRESH_PREFLIGHT = REPO_ROOT / "ai-core/millionaire/agents/bot-lab/bin/refresh-approval-preflight.sh"
 
 
 def run(cmd: list[str]) -> tuple[int, str]:
@@ -104,12 +105,13 @@ code {{ color:#b8e1ff; }}
 <div class="grid">
   <section class="card"><h2>Health</h2>{status_badge('Doctor', doctor_rc == 0)}{status_badge('Paper readiness', gate_rc == 0)}</section>
   <section class="card"><h2>Current blocker</h2><p class="{'block-text' if stale else ''}">{html.escape(blocker)}</p></section>
-  <section class="card"><h2>Recommended next move</h2><p>{'Approve scoped Binance 4h data refresh, then run post-refresh pipeline.' if stale else 'Prepare explicit paper dry-run approval packet.'}</p></section>
+  <section class="card"><h2>Recommended next move</h2><p>{'Run refresh approval preflight, approve scoped Binance 4h data refresh if desired, then run post-refresh pipeline.' if stale else 'Prepare explicit paper dry-run approval packet.'}</p></section>
 </div>
 
 <section class="card"><h2>Confluence snapshot</h2>{confluence_table(rows)}</section>
 
-<section class="card"><h2>Safe commands</h2><pre>./ai-core/tradepractice/tools/pivot_binance_4h_data_refresh.sh --dry-run
+<section class="card"><h2>Safe commands</h2><pre>./ai-core/millionaire/agents/bot-lab/bin/refresh-approval-preflight.sh
+./ai-core/tradepractice/tools/pivot_binance_4h_data_refresh.sh --dry-run
 ./ai-core/tradepractice/tools/pivot_post_refresh_pipeline.sh --dry-run
 ./ai-core/millionaire/agents/bot-lab/bin/status-board.sh</pre></section>
 

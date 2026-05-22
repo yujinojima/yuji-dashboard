@@ -13,6 +13,7 @@ WORKFLOW="$ROOT/ai-core/tradepractice/tools/pivot_paper_observation_workflow.sh"
 REFRESH_WRAPPER="$ROOT/ai-core/tradepractice/tools/pivot_binance_4h_data_refresh.sh"
 DASHBOARD_RENDERER="$ROOT/ai-core/millionaire/agents/bot-lab/bin/render-status-html.py"
 DASHBOARD_HTML="$ROOT/ai-core/plays/outputs/status/pivot-bot-lab-status.html"
+REFRESH_PREFLIGHT="$ROOT/ai-core/millionaire/agents/bot-lab/bin/refresh-approval-preflight.sh"
 CONFLUENCE_REPORT="$ROOT/ai-core/plays/outputs/strategy-check/pivot-indicator-orderflow-confluence.md"
 REFRESH_RUNBOOK="$ROOT/ai-core/plays/notes/2026-05-22-pivot-data-refresh-approval-runbook.md"
 TASK_TOOL="$ROOT/ai-core/millionaire/agents/bot-lab/bin/task.sh"
@@ -40,6 +41,7 @@ check_file "$REPORT_TOOL" "observation reporter"
 check_file "$WORKFLOW" "observation workflow"
 check_file "$REFRESH_WRAPPER" "scoped Binance refresh wrapper"
 check_file "$DASHBOARD_RENDERER" "HTML status dashboard renderer"
+check_file "$REFRESH_PREFLIGHT" "refresh approval preflight"
 check_file "$TASK_TOOL" "task helper"
 [ -f "$DASHBOARD_HTML" ] && pass "HTML status dashboard exists: ${DASHBOARD_HTML#$ROOT/}" || note "HTML status dashboard missing: ${DASHBOARD_HTML#$ROOT/}"
 [ -f "$CONFLUENCE_REPORT" ] && pass "confluence report exists: ${CONFLUENCE_REPORT#$ROOT/}" || note "confluence report missing: ${CONFLUENCE_REPORT#$ROOT/}"
@@ -90,7 +92,7 @@ then pass "paper draft config remains inert/dry-run"; else bad "paper draft conf
 
 printf '\nTool syntax/help:\n'
 if python3 -m py_compile "$LOG_TOOL" "$REPORT_TOOL"; then pass "Python tools compile"; else bad "Python tool compile failed"; fi
-if bash -n "$WORKFLOW" "$REFRESH_WRAPPER" "$TASK_TOOL"; then pass "Shell helpers parse"; else bad "Shell helper parse failed"; fi
+if bash -n "$WORKFLOW" "$REFRESH_WRAPPER" "$REFRESH_PREFLIGHT" "$TASK_TOOL"; then pass "Shell helpers parse"; else bad "Shell helper parse failed"; fi
 if python3 -m py_compile "$DASHBOARD_RENDERER"; then pass "Dashboard renderer compiles"; else bad "Dashboard renderer compile failed"; fi
 if python3 "$LOG_TOOL" --help >/dev/null && python3 "$REPORT_TOOL" --help >/dev/null && "$WORKFLOW" help >/dev/null && "$REFRESH_WRAPPER" --help >/dev/null && "$TASK_TOOL" help >/dev/null; then
   pass "Tool help commands work"
@@ -109,6 +111,20 @@ else
   bad "report profile extraction failed"
 fi
 rm -rf "$tmpdir"
+
+printf '\nRefresh approval preflight:\n'
+if [ -x "$REFRESH_PREFLIGHT" ]; then
+  if bash -n "$REFRESH_PREFLIGHT" \
+    && grep -q 'Exact approval text' "$REFRESH_PREFLIGHT" \
+    && grep -q 'pivot_binance_4h_data_refresh.sh --execute' "$REFRESH_PREFLIGHT" \
+    && grep -q 'No paper/live launch' "$REFRESH_PREFLIGHT"; then
+    pass "refresh approval preflight script is present and statically valid"
+  else
+    bad "refresh approval preflight static check failed"
+  fi
+else
+  bad "refresh approval preflight is not executable"
+fi
 
 printf '\nScoped refresh wrapper:\n'
 if [ -x "$REFRESH_WRAPPER" ]; then

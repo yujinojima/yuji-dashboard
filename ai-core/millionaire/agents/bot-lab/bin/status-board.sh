@@ -11,6 +11,7 @@ REFRESH_WRAPPER="$ROOT/ai-core/tradepractice/tools/pivot_binance_4h_data_refresh
 POST_REFRESH="$ROOT/ai-core/tradepractice/tools/pivot_post_refresh_pipeline.sh"
 DASHBOARD_RENDERER="$ROOT/ai-core/millionaire/agents/bot-lab/bin/render-status-html.py"
 DASHBOARD_HTML="$ROOT/ai-core/plays/outputs/status/pivot-bot-lab-status.html"
+REFRESH_PREFLIGHT="$ROOT/ai-core/millionaire/agents/bot-lab/bin/refresh-approval-preflight.sh"
 RUNBOOK="$ROOT/ai-core/plays/notes/2026-05-22-pivot-data-refresh-approval-runbook.md"
 SESSION="${BOT_LAB_SESSION:-pivot-bot-lab}"
 
@@ -77,10 +78,12 @@ if [ -f "$CONFLUENCE_MD" ] && grep -q 'OHLCV candles are stale\|stale=`True`\|St
 🛑 Current-market paper readiness is blocked by stale local OHLCV/confluence data.
 
 Recommended next move:
-1. Ask Yuji whether to approve the scoped Binance 4h data refresh.
-2. If approved, run:
+1. Run the approval preflight:
+   \`./ai-core/millionaire/agents/bot-lab/bin/refresh-approval-preflight.sh\`
+2. Ask Yuji whether to approve the scoped Binance 4h data refresh.
+3. If approved, run:
    \`./ai-core/tradepractice/tools/pivot_binance_4h_data_refresh.sh --execute\`
-3. Then run:
+4. Then run:
    \`./ai-core/tradepractice/tools/pivot_post_refresh_pipeline.sh --execute\`
 
 Approval runbook:
@@ -97,6 +100,7 @@ EOF
 fi
 
 printf '## Safe commands\n\n'
+printf 'Refresh approval preflight:\n\n```bash\n%s\n```\n\n' "${REFRESH_PREFLIGHT#$ROOT/}"
 printf 'Dry-run refresh command preview:\n\n```bash\n%s --dry-run\n```\n\n' "${REFRESH_WRAPPER#$ROOT/}"
 printf 'Post-refresh local pipeline preview:\n\n```bash\n%s --dry-run\n```\n\n' "${POST_REFRESH#$ROOT/}"
 printf 'HTML dashboard render:\n\n```bash\npython3 %s\n```\n\n' "${DASHBOARD_RENDERER#$ROOT/}"
