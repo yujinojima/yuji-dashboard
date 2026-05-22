@@ -54,6 +54,12 @@ Status:
 ./ai-core/millionaire/agents/bot-lab/bin/status.sh
 ```
 
+Start-of-session briefing:
+
+```bash
+./ai-core/millionaire/agents/bot-lab/bin/briefing.sh
+```
+
 Command index:
 
 ```bash

@@ -19,6 +19,7 @@ CONFLUENCE_CSV = REPO_ROOT / "ai-core/plays/outputs/strategy-check/pivot-indicat
 CONFLUENCE_MD = REPO_ROOT / "ai-core/plays/outputs/strategy-check/pivot-indicator-orderflow-confluence.md"
 RUNBOOK = REPO_ROOT / "ai-core/plays/notes/2026-05-22-pivot-data-refresh-approval-runbook.md"
 REFRESH_PREFLIGHT = REPO_ROOT / "ai-core/millionaire/agents/bot-lab/bin/refresh-approval-preflight.sh"
+BRIEFING = REPO_ROOT / "ai-core/millionaire/agents/bot-lab/bin/briefing.sh"
 
 
 def run(cmd: list[str]) -> tuple[int, str]:
@@ -110,7 +111,8 @@ code {{ color:#b8e1ff; }}
 
 <section class="card"><h2>Confluence snapshot</h2>{confluence_table(rows)}</section>
 
-<section class="card"><h2>Safe commands</h2><pre>./ai-core/millionaire/agents/bot-lab/bin/refresh-approval-preflight.sh
+<section class="card"><h2>Safe commands</h2><pre>./ai-core/millionaire/agents/bot-lab/bin/briefing.sh
+./ai-core/millionaire/agents/bot-lab/bin/refresh-approval-preflight.sh
 ./ai-core/tradepractice/tools/pivot_binance_4h_data_refresh.sh --dry-run
 ./ai-core/tradepractice/tools/pivot_post_refresh_pipeline.sh --dry-run
 ./ai-core/millionaire/agents/bot-lab/bin/status-board.sh</pre></section>

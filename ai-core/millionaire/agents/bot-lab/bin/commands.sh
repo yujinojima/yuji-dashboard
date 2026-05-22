@@ -13,6 +13,7 @@ Local project root:
 
 ## Daily safe status commands
 
+  ./ai-core/millionaire/agents/bot-lab/bin/briefing.sh
   ./ai-core/millionaire/agents/bot-lab/bin/doctor.sh
   ./ai-core/millionaire/agents/bot-lab/bin/status-board.sh
   ./ai-core/millionaire/agents/bot-lab/bin/open-dashboard.sh --print
@@ -26,6 +27,7 @@ Local project root:
 
 ## Current recommended sequence
 
+  ./ai-core/millionaire/agents/bot-lab/bin/briefing.sh
   ./ai-core/millionaire/agents/bot-lab/bin/refresh-approval-preflight.sh
 
 Then, only if Yuji explicitly approves the scoped refresh:

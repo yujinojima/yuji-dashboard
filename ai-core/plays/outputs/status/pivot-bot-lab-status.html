@@ -29,7 +29,7 @@ code { color:#b8e1ff; }
 <body>
 <main>
 <h1>Pivot Bot Lab Status</h1>
-<div class="sub">Generated UTC: <code>2026-05-22T10:11:07Z</code> · local inspection only · no trading/network/keys/containers</div>
+<div class="sub">Generated UTC: <code>2026-05-22T10:24:18Z</code> · local inspection only · no trading/network/keys/containers</div>
 
 <div class="grid">
   <section class="card"><h2>Health</h2><span class="badge ok">✅ Doctor</span><span class="badge block">🛑 Paper readiness</span></section>
@@ -39,17 +39,18 @@ code { color:#b8e1ff; }
 
 <section class="card"><h2>Confluence snapshot</h2><table><thead><tr><th>pair</th><th>latest_candle_utc</th><th>candle_age_days</th><th>stale_data</th><th>classification</th><th>confluence_score</th><th>caution_score</th><th>rsi14</th><th>volume_ratio</th><th>adx14</th><th>fib_zone</th><th>proxy_confirmation_count</th><th>proxy_filter_count</th></tr></thead><tbody><tr class="stale"><td>BTC/USDT</td><td>2026-04-08T16:00:00Z</td><td>43.74967725788195</td><td>True</td><td>C_mixed</td><td>6</td><td>3</td><td>66.3828715936074</td><td>0.7488802257526002</td><td>35.86719566314798</td><td>upper_breakout_zone</td><td>0</td><td>3</td></tr><tr class="stale"><td>ETH/USDT</td><td>2026-04-08T16:00:00Z</td><td>43.74967740668981</td><td>True</td><td>B_watch</td><td>8</td><td>1</td><td>63.23793104241387</td><td>0.8221126895121718</td><td>29.002038299715093</td><td>upper_breakout_zone</td><td>0</td><td>3</td></tr><tr class="stale"><td>SOL/USDT</td><td>2026-04-21T04:00:00Z</td><td>31.249677555914353</td><td>True</td><td>C_mixed</td><td>5</td><td>4</td><td>49.822800511926204</td><td>0.8661544577390544</td><td>14.87757228077601</td><td>golden_upper_zone</td><td>0</td><td>3</td></tr></tbody></table></section>
 
-<section class="card"><h2>Safe commands</h2><pre>./ai-core/millionaire/agents/bot-lab/bin/refresh-approval-preflight.sh
+<section class="card"><h2>Safe commands</h2><pre>./ai-core/millionaire/agents/bot-lab/bin/briefing.sh
+./ai-core/millionaire/agents/bot-lab/bin/refresh-approval-preflight.sh
 ./ai-core/tradepractice/tools/pivot_binance_4h_data_refresh.sh --dry-run
 ./ai-core/tradepractice/tools/pivot_post_refresh_pipeline.sh --dry-run
 ./ai-core/millionaire/agents/bot-lab/bin/status-board.sh</pre></section>
 
-<section class="card"><h2>Latest commits</h2><pre>fe53358f feat(data): add refresh approval preflight
+<section class="card"><h2>Latest commits</h2><pre>76b088d2 feat(agents): add pivot agent briefing
+ae6bb29a docs(agents): add pivot command index
+990fdd0e feat(agents): surface refresh preflight
+fe53358f feat(data): add refresh approval preflight
 94645149 docs(agents): add pivot bot lab handoff
-d9e68d9b feat(agents): add pivot dashboard launcher
-4709dc69 feat(agents): integrate pivot dashboard status
-42a5ff97 feat(agents): render pivot status dashboard
-24165a0f feat(agents): add pivot status board</pre></section>
+d9e68d9b feat(agents): add pivot dashboard launcher</pre></section>
 
 <section class="card"><h2>Readiness gate output</h2><pre>PivotBreakout paper-readiness gate
 root: /home/yuji/Desktop/YujiProject
