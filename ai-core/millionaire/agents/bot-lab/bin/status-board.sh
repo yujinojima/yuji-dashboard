@@ -5,6 +5,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../../.." && pwd)"
 DOCTOR="$ROOT/ai-core/millionaire/agents/bot-lab/bin/doctor.sh"
 GATE="$ROOT/ai-core/millionaire/agents/bot-lab/bin/paper-readiness-gate.sh"
+AUDIT_SCRIPTS="$ROOT/ai-core/millionaire/agents/bot-lab/bin/audit-scripts.sh"
 CONFLUENCE_MD="$ROOT/ai-core/plays/outputs/strategy-check/pivot-indicator-orderflow-confluence.md"
 CONFLUENCE_CSV="$ROOT/ai-core/plays/outputs/strategy-check/pivot-indicator-orderflow-confluence.csv"
 REFRESH_WRAPPER="$ROOT/ai-core/tradepractice/tools/pivot_binance_4h_data_refresh.sh"
@@ -64,6 +65,7 @@ printf '\n'
 
 printf '## Health gates\n\n'
 run_status "Doctor passes" "$DOCTOR"
+run_status "Script safety audit" "$AUDIT_SCRIPTS"
 run_status "Paper-readiness gate" "$GATE"
 printf '\n'
 
@@ -105,6 +107,7 @@ fi
 
 printf '## Safe commands\n\n'
 printf 'Agent briefing:\n\n```bash\n%s\n```\n\n' "${BRIEFING#$ROOT/}"
+printf 'Script safety audit:\n\n```bash\n%s\n```\n\n' "${AUDIT_SCRIPTS#$ROOT/}"
 printf 'Refresh approval preflight:\n\n```bash\n%s\n```\n\n' "${REFRESH_PREFLIGHT#$ROOT/}"
 printf 'Dry-run refresh command preview:\n\n```bash\n%s --dry-run\n```\n\n' "${REFRESH_WRAPPER#$ROOT/}"
 printf 'Post-refresh local pipeline preview:\n\n```bash\n%s --dry-run\n```\n\n' "${POST_REFRESH#$ROOT/}"

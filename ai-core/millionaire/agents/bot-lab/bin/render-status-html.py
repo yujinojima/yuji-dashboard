@@ -67,6 +67,7 @@ def render(out: Path) -> None:
     rows = read_confluence()
     stale = is_stale(rows)
     doctor_rc, _ = run(["./ai-core/millionaire/agents/bot-lab/bin/doctor.sh"])
+    audit_rc, _ = run(["./ai-core/millionaire/agents/bot-lab/bin/audit-scripts.sh"])
     gate_rc, gate_out = run(["./ai-core/millionaire/agents/bot-lab/bin/paper-readiness-gate.sh"])
     generated = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
     blocker = "Stale local OHLCV/confluence data blocks current-market paper readiness." if stale else "No stale confluence blocker detected."
@@ -104,7 +105,7 @@ code {{ color:#b8e1ff; }}
 <div class="sub">Generated UTC: <code>{generated}</code> · local inspection only · no trading/network/keys/containers</div>
 
 <div class="grid">
-  <section class="card"><h2>Health</h2>{status_badge('Doctor', doctor_rc == 0)}{status_badge('Paper readiness', gate_rc == 0)}</section>
+  <section class="card"><h2>Health</h2>{status_badge('Doctor', doctor_rc == 0)}{status_badge('Script audit', audit_rc == 0)}{status_badge('Paper readiness', gate_rc == 0)}</section>
   <section class="card"><h2>Current blocker</h2><p class="{'block-text' if stale else ''}">{html.escape(blocker)}</p></section>
   <section class="card"><h2>Recommended next move</h2><p>{'Run refresh approval preflight, approve scoped Binance 4h data refresh if desired, then run post-refresh pipeline.' if stale else 'Prepare explicit paper dry-run approval packet.'}</p></section>
 </div>
@@ -112,6 +113,7 @@ code {{ color:#b8e1ff; }}
 <section class="card"><h2>Confluence snapshot</h2>{confluence_table(rows)}</section>
 
 <section class="card"><h2>Safe commands</h2><pre>./ai-core/millionaire/agents/bot-lab/bin/briefing.sh
+./ai-core/millionaire/agents/bot-lab/bin/audit-scripts.sh
 ./ai-core/millionaire/agents/bot-lab/bin/refresh-approval-preflight.sh
 ./ai-core/tradepractice/tools/pivot_binance_4h_data_refresh.sh --dry-run
 ./ai-core/tradepractice/tools/pivot_post_refresh_pipeline.sh --dry-run
