@@ -15,7 +15,7 @@ TARGET_FILES=(
 
 # Files that are allowed to mention approval-gated execution/network commands
 # because their purpose is to print or guard those commands.
-ALLOW_RISK_RE='(pivot_binance_4h_data_refresh\.sh|refresh-approval-preflight\.sh|approval-packet\.sh|commands\.sh|status-board\.sh|render-status-html\.py|pivot_post_refresh_pipeline\.sh|audit-scripts\.sh|doctor\.sh)'
+ALLOW_RISK_RE='(pivot_binance_4h_data_refresh\.sh|refresh-approval-preflight\.sh|approval-packet\.sh|handoff\.sh|commands\.sh|status-board\.sh|render-status-html\.py|pivot_post_refresh_pipeline\.sh|audit-scripts\.sh|doctor\.sh)'
 
 # Operationally risky command tokens. Avoid generic words like "secret" in
 # comments/negative safety text; those are checked separately by reviewers.

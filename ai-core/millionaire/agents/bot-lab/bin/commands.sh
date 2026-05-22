@@ -17,6 +17,7 @@ Local project root:
   ./ai-core/millionaire/agents/bot-lab/bin/doctor.sh
   ./ai-core/millionaire/agents/bot-lab/bin/audit-scripts.sh
   ./ai-core/millionaire/agents/bot-lab/bin/smoke.sh
+  ./ai-core/millionaire/agents/bot-lab/bin/handoff.sh
   ./ai-core/millionaire/agents/bot-lab/bin/status-board.sh
   ./ai-core/millionaire/agents/bot-lab/bin/approval-packet.sh
   ./ai-core/millionaire/agents/bot-lab/bin/open-dashboard.sh --print
@@ -32,6 +33,7 @@ Local project root:
 
   ./ai-core/millionaire/agents/bot-lab/bin/briefing.sh
   ./ai-core/millionaire/agents/bot-lab/bin/approval-packet.sh
+  ./ai-core/millionaire/agents/bot-lab/bin/handoff.sh
   ./ai-core/millionaire/agents/bot-lab/bin/refresh-approval-preflight.sh
 
 Then, only if Yuji explicitly approves the scoped refresh:

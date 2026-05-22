@@ -50,6 +50,7 @@ run_capture 'doctor passes' /tmp/pivot-smoke-doctor.txt ./ai-core/millionaire/ag
 run_capture 'status JSON writes' /tmp/pivot-smoke-status-json.txt python3 ./ai-core/millionaire/agents/bot-lab/bin/write-status-json.py || true
 run_capture 'briefing renders' /tmp/pivot-smoke-briefing.txt ./ai-core/millionaire/agents/bot-lab/bin/briefing.sh || true
 run_capture 'approval packet renders' /tmp/pivot-smoke-approval-packet.txt ./ai-core/millionaire/agents/bot-lab/bin/approval-packet.sh || true
+run_capture 'handoff renders' /tmp/pivot-smoke-handoff.txt ./ai-core/millionaire/agents/bot-lab/bin/handoff.sh || true
 run_capture 'status board renders' /tmp/pivot-smoke-status-board.txt ./ai-core/millionaire/agents/bot-lab/bin/status-board.sh || true
 run_capture 'dashboard renders' /tmp/pivot-smoke-dashboard.txt python3 ./ai-core/millionaire/agents/bot-lab/bin/render-status-html.py || true
 
@@ -97,10 +98,12 @@ else
   bad 'approval packet missing exact approval text'
 fi
 
-if [ -n "$TASK_ID" ]; then
-  ./ai-core/millionaire/agents/bot-lab/bin/task.sh status "$TASK_ID" review >/tmp/pivot-smoke-task-status.txt 2>&1 \
-    && ok "task moved to review: $TASK_ID" \
-    || bad "task status update failed: $TASK_ID"
+if grep -q 'Pivot Bot Lab handoff' /tmp/pivot-smoke-handoff.txt \
+  && grep -q 'stale_local_ohlcv_confluence' /tmp/pivot-smoke-handoff.txt \
+  && grep -q 'quality tiers are observation/context labels only' ai-core/plays/outputs/status/pivot-bot-lab-handoff.md; then
+  ok 'handoff includes blocker and boundaries'
+else
+  bad 'handoff missing blocker/boundaries'
 fi
 
 printf '\nSummary: pass=%d warn=%d fail=%d\n' "$pass" "$warn" "$fail"
@@ -108,6 +111,12 @@ printf '\nSummary: pass=%d warn=%d fail=%d\n' "$pass" "$warn" "$fail"
 if [ "$fail" -gt 0 ]; then
   printf 'Verdict: FAIL\n'
   exit 1
+fi
+
+if [ -n "$TASK_ID" ]; then
+  ./ai-core/millionaire/agents/bot-lab/bin/task.sh status "$TASK_ID" review >/tmp/pivot-smoke-task-status.txt 2>&1 \
+    && ok "task moved to review: $TASK_ID" \
+    || bad "task status update failed: $TASK_ID"
 fi
 
 printf 'Verdict: PASS\n'
