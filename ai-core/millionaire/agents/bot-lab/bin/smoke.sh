@@ -51,6 +51,7 @@ run_capture 'status JSON writes' /tmp/pivot-smoke-status-json.txt python3 ./ai-c
 run_capture 'briefing renders' /tmp/pivot-smoke-briefing.txt ./ai-core/millionaire/agents/bot-lab/bin/briefing.sh || true
 run_capture 'next action renders' /tmp/pivot-smoke-next-action.txt ./ai-core/millionaire/agents/bot-lab/bin/next-action.sh || true
 run_capture 'status snapshot renders' /tmp/pivot-smoke-snapshot.txt ./ai-core/millionaire/agents/bot-lab/bin/snapshot-status.sh /tmp/pivot-smoke-snapshots || true
+run_capture 'snapshot index renders' /tmp/pivot-smoke-snapshot-index.txt ./ai-core/millionaire/agents/bot-lab/bin/snapshot-index.sh /tmp/pivot-smoke-snapshots /tmp/pivot-smoke-snapshots/index.md || true
 run_capture 'approval packet renders' /tmp/pivot-smoke-approval-packet.txt ./ai-core/millionaire/agents/bot-lab/bin/approval-packet.sh || true
 run_capture 'handoff renders' /tmp/pivot-smoke-handoff.txt ./ai-core/millionaire/agents/bot-lab/bin/handoff.sh || true
 run_capture 'changelog renders' /tmp/pivot-smoke-changelog.txt ./ai-core/millionaire/agents/bot-lab/bin/changelog.sh || true
@@ -130,6 +131,14 @@ if grep -q 'Wrote JSON:' /tmp/pivot-smoke-snapshot.txt \
   ok 'status snapshot writes timestamped and latest JSON/Markdown'
 else
   bad 'status snapshot missing timestamped/latest JSON/Markdown output'
+fi
+
+if grep -q 'Pivot Bot Lab snapshot index' /tmp/pivot-smoke-snapshot-index.txt \
+  && grep -q 'Recent snapshots' /tmp/pivot-smoke-snapshots/index.md \
+  && grep -q 'stale_local_ohlcv_confluence' /tmp/pivot-smoke-snapshots/index.md; then
+  ok 'snapshot index includes recent blocked snapshot'
+else
+  bad 'snapshot index missing expected snapshot summary'
 fi
 
 if grep -q 'Exact approval text' /tmp/pivot-smoke-approval-packet.txt \

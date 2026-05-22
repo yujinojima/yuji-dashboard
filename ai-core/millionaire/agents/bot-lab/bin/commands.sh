@@ -16,6 +16,7 @@ Local project root:
   ./ai-core/millionaire/agents/bot-lab/bin/briefing.sh
   ./ai-core/millionaire/agents/bot-lab/bin/next-action.sh
   ./ai-core/millionaire/agents/bot-lab/bin/snapshot-status.sh
+  ./ai-core/millionaire/agents/bot-lab/bin/snapshot-index.sh
   ./ai-core/millionaire/agents/bot-lab/bin/doctor.sh
   ./ai-core/millionaire/agents/bot-lab/bin/audit-scripts.sh
   ./ai-core/millionaire/agents/bot-lab/bin/smoke.sh
