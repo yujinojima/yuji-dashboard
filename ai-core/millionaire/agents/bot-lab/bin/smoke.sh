@@ -102,10 +102,10 @@ else
   bad 'status JSON validation failed'
 fi
 
-if grep -q 'approval-packet.sh' "$DASHBOARD" && grep -q 'Status JSON' "$DASHBOARD" && grep -q 'Status warnings' "$DASHBOARD"; then
-  ok 'dashboard includes approval packet, status JSON, and warnings'
+if grep -q 'approval-packet.sh' "$DASHBOARD" && grep -q 'Status JSON' "$DASHBOARD" && grep -q 'Status warnings' "$DASHBOARD" && grep -q 'Snapshot archive' "$DASHBOARD"; then
+  ok 'dashboard includes approval packet, status JSON, warnings, and snapshots'
 else
-  bad 'dashboard missing approval packet/status JSON/warnings references'
+  bad 'dashboard missing approval packet/status JSON/warnings/snapshot references'
 fi
 
 if grep -q 'warnings: `git_maintenance_warn`' /tmp/pivot-smoke-status-board.txt; then
@@ -151,16 +151,18 @@ fi
 
 if grep -q 'Pivot Bot Lab handoff' /tmp/pivot-smoke-handoff.txt \
   && grep -q 'stale_local_ohlcv_confluence' /tmp/pivot-smoke-handoff.txt \
-  && grep -q 'quality tiers are observation/context labels only' ai-core/plays/outputs/status/pivot-bot-lab-handoff.md; then
-  ok 'handoff includes blocker and boundaries'
+  && grep -q 'quality tiers are observation/context labels only' ai-core/plays/outputs/status/pivot-bot-lab-handoff.md \
+  && grep -q 'snapshot index' ai-core/plays/outputs/status/pivot-bot-lab-handoff.md; then
+  ok 'handoff includes blocker, boundaries, and snapshots'
 else
-  bad 'handoff missing blocker/boundaries'
+  bad 'handoff missing blocker/boundaries/snapshots'
 fi
 
 if grep -q 'Pivot Bot Lab changelog' /tmp/pivot-smoke-changelog.txt \
   && grep -q 'Current shared state' ai-core/plays/outputs/status/pivot-bot-lab-changelog.md \
+  && grep -q 'Snapshot archive' ai-core/plays/outputs/status/pivot-bot-lab-changelog.md \
   && grep -q 'Useful commands' ai-core/plays/outputs/status/pivot-bot-lab-changelog.md; then
-  ok 'changelog includes state and commands'
+  ok 'changelog includes state, snapshots, and commands'
 else
   bad 'changelog missing expected sections'
 fi

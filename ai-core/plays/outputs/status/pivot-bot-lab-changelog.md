@@ -1,7 +1,7 @@
 # Pivot Bot Lab changelog
 
-Generated UTC: 2026-05-22T11:24:34Z
-Git HEAD: `f5592006`
+Generated UTC: 2026-05-22T12:04:32Z
+Git HEAD: `f6fc9871`
 Since: `2026-05-22 20:00`
 
 ## Current shared state
@@ -17,6 +17,12 @@ Since: `2026-05-22 20:00`
 
 ## Features
 
+- `f6fc9871` feat(agents): add pivot snapshot index
+- `532de95e` feat(agents): add latest pivot snapshot pointers
+- `0556814f` feat(agents): add pivot status snapshots
+- `409249bb` feat(agents): add pivot next-action command
+- `0ac507a0` feat(agents): surface pivot status warnings
+- `2487bd24` feat(agents): include git health in pivot status
 - `d3108438` feat(agents): add pivot handoff command
 - `9c90e853` feat(agents): surface approval packet in status
 - `9ee89bd6` feat(agents): add pivot refresh approval packet
@@ -50,11 +56,19 @@ Since: `2026-05-22 20:00`
 - Refresh requires Yuji's exact scoped approval text from `approval-packet.sh`.
 - No live/paper launch, keys, active config edits, containers, or network refresh are included in this changelog generation.
 
+## Snapshot archive
+
+- snapshot index: `ai-core/plays/outputs/status/snapshots/index.md`
+- latest snapshot JSON: `ai-core/plays/outputs/status/snapshots/latest.json`
+- latest snapshot Markdown: `ai-core/plays/outputs/status/snapshots/latest.md`
+
 ## Useful commands
 
 ```bash
 ./ai-core/millionaire/agents/bot-lab/bin/smoke.sh
 ./ai-core/millionaire/agents/bot-lab/bin/handoff.sh
+./ai-core/millionaire/agents/bot-lab/bin/snapshot-status.sh
+./ai-core/millionaire/agents/bot-lab/bin/snapshot-index.sh
 ./ai-core/millionaire/agents/bot-lab/bin/approval-packet.sh
 ./ai-core/millionaire/agents/bot-lab/bin/status-board.sh
 ```

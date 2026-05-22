@@ -19,6 +19,9 @@ DEFAULT_OUT = REPO_ROOT / "ai-core/plays/outputs/status/pivot-bot-lab-status.htm
 CONFLUENCE_CSV = REPO_ROOT / "ai-core/plays/outputs/strategy-check/pivot-indicator-orderflow-confluence.csv"
 CONFLUENCE_MD = REPO_ROOT / "ai-core/plays/outputs/strategy-check/pivot-indicator-orderflow-confluence.md"
 RUNBOOK = REPO_ROOT / "ai-core/plays/notes/2026-05-22-pivot-data-refresh-approval-runbook.md"
+SNAPSHOT_INDEX = REPO_ROOT / "ai-core/plays/outputs/status/snapshots/index.md"
+SNAPSHOT_LATEST_JSON = REPO_ROOT / "ai-core/plays/outputs/status/snapshots/latest.json"
+SNAPSHOT_LATEST_MD = REPO_ROOT / "ai-core/plays/outputs/status/snapshots/latest.md"
 REFRESH_PREFLIGHT = REPO_ROOT / "ai-core/millionaire/agents/bot-lab/bin/refresh-approval-preflight.sh"
 BRIEFING = REPO_ROOT / "ai-core/millionaire/agents/bot-lab/bin/briefing.sh"
 STATUS_JSON_WRITER = REPO_ROOT / "ai-core/millionaire/agents/bot-lab/bin/write-status-json.py"
@@ -145,6 +148,9 @@ code {{ color:#b8e1ff; }}
 ./ai-core/tradepractice/tools/pivot_binance_4h_data_refresh.sh --dry-run
 ./ai-core/tradepractice/tools/pivot_post_refresh_pipeline.sh --dry-run
 ./ai-core/millionaire/agents/bot-lab/bin/status-board.sh</pre></section>
+
+<section class="card"><h2>Snapshot archive</h2><ul><li>Index: <code>{html.escape(str(SNAPSHOT_INDEX.relative_to(REPO_ROOT)))}</code></li><li>Latest JSON: <code>{html.escape(str(SNAPSHOT_LATEST_JSON.relative_to(REPO_ROOT)))}</code></li><li>Latest Markdown: <code>{html.escape(str(SNAPSHOT_LATEST_MD.relative_to(REPO_ROOT)))}</code></li></ul><pre>./ai-core/millionaire/agents/bot-lab/bin/snapshot-status.sh
+./ai-core/millionaire/agents/bot-lab/bin/snapshot-index.sh</pre></section>
 
 <section class="card"><h2>Latest commits</h2><pre>{html.escape(latest_commits())}</pre></section>
 

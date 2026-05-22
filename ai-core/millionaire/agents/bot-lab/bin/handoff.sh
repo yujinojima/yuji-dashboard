@@ -97,6 +97,9 @@ cd /home/yuji/Desktop/YujiProject
 
 - status JSON: `ai-core/millionaire/state/bot-lab/status.json`
 - dashboard: `ai-core/plays/outputs/status/pivot-bot-lab-status.html`
+- snapshot index: `ai-core/plays/outputs/status/snapshots/index.md`
+- latest snapshot JSON: `ai-core/plays/outputs/status/snapshots/latest.json`
+- latest snapshot Markdown: `ai-core/plays/outputs/status/snapshots/latest.md`
 - approval runbook: `ai-core/plays/notes/2026-05-22-pivot-data-refresh-approval-runbook.md`
 """
 out.write_text(text, encoding="utf-8")

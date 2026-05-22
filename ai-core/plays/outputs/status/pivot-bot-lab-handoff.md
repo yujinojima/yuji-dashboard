@@ -1,7 +1,7 @@
 # Pivot Bot Lab handoff
 
-Generated UTC: 2026-05-22T11:24:33Z
-Git HEAD: f5592006
+Generated UTC: 2026-05-22T12:04:31Z
+Git HEAD: f6fc9871
 
 ## Current state
 
@@ -60,4 +60,7 @@ cd /home/yuji/Desktop/YujiProject
 
 - status JSON: `ai-core/millionaire/state/bot-lab/status.json`
 - dashboard: `ai-core/plays/outputs/status/pivot-bot-lab-status.html`
+- snapshot index: `ai-core/plays/outputs/status/snapshots/index.md`
+- latest snapshot JSON: `ai-core/plays/outputs/status/snapshots/latest.json`
+- latest snapshot Markdown: `ai-core/plays/outputs/status/snapshots/latest.md`
 - approval runbook: `ai-core/plays/notes/2026-05-22-pivot-data-refresh-approval-runbook.md`

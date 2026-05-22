@@ -86,11 +86,19 @@ Since: `{since}`
 - Refresh requires Yuji's exact scoped approval text from `approval-packet.sh`.
 - No live/paper launch, keys, active config edits, containers, or network refresh are included in this changelog generation.
 
+## Snapshot archive
+
+- snapshot index: `ai-core/plays/outputs/status/snapshots/index.md`
+- latest snapshot JSON: `ai-core/plays/outputs/status/snapshots/latest.json`
+- latest snapshot Markdown: `ai-core/plays/outputs/status/snapshots/latest.md`
+
 ## Useful commands
 
 ```bash
 ./ai-core/millionaire/agents/bot-lab/bin/smoke.sh
 ./ai-core/millionaire/agents/bot-lab/bin/handoff.sh
+./ai-core/millionaire/agents/bot-lab/bin/snapshot-status.sh
+./ai-core/millionaire/agents/bot-lab/bin/snapshot-index.sh
 ./ai-core/millionaire/agents/bot-lab/bin/approval-packet.sh
 ./ai-core/millionaire/agents/bot-lab/bin/status-board.sh
 ```
