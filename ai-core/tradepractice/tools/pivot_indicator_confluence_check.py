@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import csv
 import math
+from datetime import datetime, timezone
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -244,7 +245,15 @@ def classify(score: int, caution: int) -> str:
     return "D_weak"
 
 
-def analyze_pair(pair: str, data_dir: Path, proxy_map: dict[tuple[str, str], dict[str, Any]]) -> dict[str, Any]:
+def candle_age_days(candle_ts: str) -> float | None:
+    try:
+        parsed = datetime.fromisoformat(candle_ts.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return (datetime.now(timezone.utc) - parsed).total_seconds() / 86400
+
+
+def analyze_pair(pair: str, data_dir: Path, proxy_map: dict[tuple[str, str], dict[str, Any]], stale_days: float) -> dict[str, Any]:
     path = data_dir / pair_to_file(pair)
     if not path.exists():
         raise FileNotFoundError(path)
@@ -256,11 +265,18 @@ def analyze_pair(pair: str, data_dir: Path, proxy_map: dict[tuple[str, str], dic
     proxy = proxy_map.get((pair, ts), {"confirmation_count": 0, "filter_count": 0, "feature_count": 0})
     fib = fib_context(df)
     score, caution, reasons, cautions = indicator_votes(row, fib, proxy)
+    age_days = candle_age_days(ts)
+    stale = age_days is None or age_days > stale_days
+    if stale:
+        cautions.append(f"Local OHLCV stale: {age_days:.1f}d old" if age_days is not None else "Local OHLCV timestamp invalid")
     return {
         "pair": pair,
         "timeframe": "4h",
         "latest_candle_utc": ts,
         "close": safe_float(row["close"]),
+        "candle_age_days": age_days,
+        "stale_data": stale,
+        "stale_threshold_days": stale_days,
         "confluence_score": score,
         "caution_score": caution,
         "classification": classify(score, caution),
@@ -308,14 +324,20 @@ def write_md(path: Path, rows: list[dict[str, Any]]) -> None:
         "",
         "## Summary",
         "",
-        "| Pair | Candle UTC | Class | Score | Caution | RSI | MACD hist | Vol ratio | ATR % | ADX | Fib zone | Proxy + / - |",
-        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---|---:|",
+        "| Pair | Candle UTC | Age d | Stale? | Class | Score | Caution | RSI | MACD hist | Vol ratio | ATR % | ADX | Fib zone | Proxy + / - |",
+        "|---|---|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---|---:|",
     ]
     for r in rows:
         lines.append(
-            f"| {r['pair']} | {r['latest_candle_utc']} | {r['classification']} | {r['confluence_score']} | {r['caution_score']} | "
+            f"| {r['pair']} | {r['latest_candle_utc']} | {r['candle_age_days']:.1f} | {r['stale_data']} | {r['classification']} | {r['confluence_score']} | {r['caution_score']} | "
             f"{r['rsi14']:.2f} | {r['macd_hist']:.4f} | {r['volume_ratio']:.2f} | {100*r['atr_pct']:.2f}% | {r['adx14']:.2f} | {r['fib_zone']} | {r['proxy_confirmation_count']} / {r['proxy_filter_count']} |"
         )
+    lines.extend(["", "## Freshness warning", ""])
+    stale_rows = [r for r in rows if r.get("stale_data")]
+    if stale_rows:
+        lines.append("- ⚠️ One or more local OHLCV candles are stale. Treat this as historical/context research, not current-market evidence.")
+    else:
+        lines.append("- ✅ Local OHLCV candles are within the configured freshness threshold.")
     lines.extend(["", "## Pair notes", ""])
     for r in rows:
         lines.extend([
@@ -324,6 +346,7 @@ def write_md(path: Path, rows: list[dict[str, Any]]) -> None:
             f"- Classification: `{r['classification']}`",
             f"- Bullish/confluence reasons: {r['reasons'] or 'none'}",
             f"- Cautions: {r['cautions'] or 'none'}",
+            f"- Candle age: `{r['candle_age_days']:.1f} days` (stale threshold `{r['stale_threshold_days']}` days; stale=`{r['stale_data']}`)",
             f"- Proxy boundary: `{r['proxy_boundary']}`",
             "",
         ])
@@ -346,10 +369,11 @@ def main() -> int:
     parser.add_argument("--proxy", type=Path, default=DEFAULT_PROXY)
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     parser.add_argument("--pairs", nargs="+", default=PAIRS)
+    parser.add_argument("--stale-days", type=float, default=2.0, help="Warn when latest local candle is older than this many days.")
     args = parser.parse_args()
 
     proxy = load_proxy(args.proxy)
-    rows = [analyze_pair(pair, args.data_dir, proxy) for pair in args.pairs]
+    rows = [analyze_pair(pair, args.data_dir, proxy, args.stale_days) for pair in args.pairs]
     csv_path = args.out_dir / "pivot-indicator-orderflow-confluence.csv"
     md_path = args.out_dir / "pivot-indicator-orderflow-confluence.md"
     write_csv(csv_path, rows)
