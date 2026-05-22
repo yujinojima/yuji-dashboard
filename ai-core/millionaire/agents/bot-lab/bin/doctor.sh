@@ -10,6 +10,8 @@ CONFIG="$ROOT/freqtrade/user_data/config-pivot-paper-draft.json"
 LOG_TOOL="$ROOT/ai-core/tradepractice/tools/pivot_paper_observation_log.py"
 REPORT_TOOL="$ROOT/ai-core/tradepractice/tools/pivot_paper_observation_report.py"
 WORKFLOW="$ROOT/ai-core/tradepractice/tools/pivot_paper_observation_workflow.sh"
+CONFLUENCE_REPORT="$ROOT/ai-core/plays/outputs/strategy-check/pivot-indicator-orderflow-confluence.md"
+REFRESH_RUNBOOK="$ROOT/ai-core/plays/notes/2026-05-22-pivot-data-refresh-approval-runbook.md"
 TASK_TOOL="$ROOT/ai-core/millionaire/agents/bot-lab/bin/task.sh"
 
 ok=0
@@ -34,6 +36,8 @@ check_file "$LOG_TOOL" "observation logger"
 check_file "$REPORT_TOOL" "observation reporter"
 check_file "$WORKFLOW" "observation workflow"
 check_file "$TASK_TOOL" "task helper"
+[ -f "$CONFLUENCE_REPORT" ] && pass "confluence report exists: ${CONFLUENCE_REPORT#$ROOT/}" || note "confluence report missing: ${CONFLUENCE_REPORT#$ROOT/}"
+[ -f "$REFRESH_RUNBOOK" ] && pass "data refresh approval runbook exists: ${REFRESH_RUNBOOK#$ROOT/}" || note "data refresh approval runbook missing: ${REFRESH_RUNBOOK#$ROOT/}"
 
 printf '\nStrategy metadata:\n'
 if python3 - <<'PY' "$STRATEGY"
@@ -98,6 +102,17 @@ else
   bad "report profile extraction failed"
 fi
 rm -rf "$tmpdir"
+
+printf '\nConfluence freshness:\n'
+if [ -f "$CONFLUENCE_REPORT" ]; then
+  if grep -q 'stale=`True`\|Stale? |.*True\|OHLCV candles are stale' "$CONFLUENCE_REPORT"; then
+    note "confluence report contains stale-data warning; refresh requires explicit approval"
+  else
+    pass "confluence report does not flag stale local data"
+  fi
+else
+  note "confluence freshness unavailable"
+fi
 
 printf '\nBot Lab tmux:\n'
 if command -v tmux >/dev/null 2>&1; then
