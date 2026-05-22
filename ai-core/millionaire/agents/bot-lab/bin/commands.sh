@@ -14,6 +14,7 @@ Local project root:
 ## Daily safe status commands
 
   ./ai-core/millionaire/agents/bot-lab/bin/briefing.sh
+  ./ai-core/millionaire/agents/bot-lab/bin/next-action.sh
   ./ai-core/millionaire/agents/bot-lab/bin/doctor.sh
   ./ai-core/millionaire/agents/bot-lab/bin/audit-scripts.sh
   ./ai-core/millionaire/agents/bot-lab/bin/smoke.sh
@@ -34,6 +35,7 @@ Local project root:
 ## Current recommended sequence
 
   ./ai-core/millionaire/agents/bot-lab/bin/briefing.sh
+  ./ai-core/millionaire/agents/bot-lab/bin/next-action.sh
   ./ai-core/millionaire/agents/bot-lab/bin/approval-packet.sh
   ./ai-core/millionaire/agents/bot-lab/bin/handoff.sh
   ./ai-core/millionaire/agents/bot-lab/bin/refresh-approval-preflight.sh

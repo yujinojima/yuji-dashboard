@@ -49,6 +49,7 @@ run_capture 'script safety audit passes' /tmp/pivot-smoke-audit.txt ./ai-core/mi
 run_capture 'doctor passes' /tmp/pivot-smoke-doctor.txt ./ai-core/millionaire/agents/bot-lab/bin/doctor.sh || true
 run_capture 'status JSON writes' /tmp/pivot-smoke-status-json.txt python3 ./ai-core/millionaire/agents/bot-lab/bin/write-status-json.py || true
 run_capture 'briefing renders' /tmp/pivot-smoke-briefing.txt ./ai-core/millionaire/agents/bot-lab/bin/briefing.sh || true
+run_capture 'next action renders' /tmp/pivot-smoke-next-action.txt ./ai-core/millionaire/agents/bot-lab/bin/next-action.sh || true
 run_capture 'approval packet renders' /tmp/pivot-smoke-approval-packet.txt ./ai-core/millionaire/agents/bot-lab/bin/approval-packet.sh || true
 run_capture 'handoff renders' /tmp/pivot-smoke-handoff.txt ./ai-core/millionaire/agents/bot-lab/bin/handoff.sh || true
 run_capture 'changelog renders' /tmp/pivot-smoke-changelog.txt ./ai-core/millionaire/agents/bot-lab/bin/changelog.sh || true
@@ -109,6 +110,14 @@ if grep -q 'warnings: `git_maintenance_warn`' /tmp/pivot-smoke-status-board.txt;
   ok 'status board surfaces git maintenance warning'
 else
   bad 'status board missing git maintenance warning'
+fi
+
+if grep -q 'Pivot Bot Lab next action' /tmp/pivot-smoke-next-action.txt \
+  && grep -q 'stale_local_ohlcv_confluence' /tmp/pivot-smoke-next-action.txt \
+  && grep -q 'git_maintenance_warn' /tmp/pivot-smoke-next-action.txt; then
+  ok 'next action includes blocker and warning'
+else
+  bad 'next action missing blocker/warning'
 fi
 
 if grep -q 'Exact approval text' /tmp/pivot-smoke-approval-packet.txt \

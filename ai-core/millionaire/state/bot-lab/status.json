@@ -16,8 +16,8 @@
       "stderr_tail": [],
       "stdout_tail": [
         "\u26a0\ufe0f expected guarded risk mentions: ai-core/millionaire/agents/bot-lab/bin/status-board.sh",
-        "   120:   \\`./ai-core/tradepractice/tools/pivot_binance_4h_data_refresh.sh --execute\\`",
-        "   122:   \\`./ai-core/tradepractice/tools/pivot_post_refresh_pipeline.sh --execute\\`",
+        "   121:   \\`./ai-core/tradepractice/tools/pivot_binance_4h_data_refresh.sh --execute\\`",
+        "   123:   \\`./ai-core/tradepractice/tools/pivot_post_refresh_pipeline.sh --execute\\`",
         "\u26a0\ufe0f expected guarded risk mentions: ai-core/tradepractice/tools/pivot_binance_4h_data_refresh.sh",
         "   3:# Default is dry-run. --execute performs a network download-data action.",
         "   16:Usage: ai-core/tradepractice/tools/pivot_binance_4h_data_refresh.sh [--dry-run|--execute] [--timerange YYYYMMDD-] [--help]",
@@ -88,7 +88,7 @@
         "",
         "Detected recurring issue: too many unreachable loose objects.",
         "",
-        "Loose object count estimate: `20027`",
+        "Loose object count estimate: `20046`",
         "",
         "Verdict: WARN.",
         "Recommended human-approved maintenance later:",
@@ -165,8 +165,8 @@
     ],
     "stale": true
   },
-  "generated_at_utc": "2026-05-22T11:39:28Z",
-  "git_head": "2487bd24",
+  "generated_at_utc": "2026-05-22T11:44:33Z",
+  "git_head": "0ac507a0",
   "next_action": "Run refresh approval preflight; if Yuji approves, refresh Binance 4h BTC/ETH/SOL and run post-refresh pipeline.",
   "repo_root": "/home/yuji/Desktop/YujiProject",
   "safety_boundary": {
