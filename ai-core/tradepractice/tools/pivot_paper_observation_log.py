@@ -105,7 +105,8 @@ def apply_setters(entry: dict[str, Any], setters: list[str]) -> None:
 def normalize_entry(entry: dict[str, Any]) -> dict[str, Any]:
     normalized = dict(entry)
     normalized.setdefault("schema_version", "pivot_paper_manual_observation.v1")
-    normalized.setdefault("observed_at_utc", utc_now())
+    if not normalized.get("observed_at_utc"):
+        normalized["observed_at_utc"] = utc_now()
     normalized.setdefault("signal_source", "manual_tradingview_observation")
     normalized.setdefault("timeframe", "4h")
     normalized["research_only"] = True

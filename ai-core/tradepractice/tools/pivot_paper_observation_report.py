@@ -25,6 +25,21 @@ def utc_now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
+def parse_utc(value: Any) -> datetime | None:
+    if not value:
+        return None
+    text = str(value)
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    try:
+        parsed = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
 def read_jsonl(path: Path) -> list[dict[str, Any]]:
     if not path.exists():
         return []
@@ -115,16 +130,38 @@ def write_csv(path: Path, summary: dict[str, dict[str, Any]]) -> None:
             writer.writerow({field: summary[tier].get(field, "") for field in fields})
 
 
-def markdown(rows: list[dict[str, Any]], summary: dict[str, dict[str, Any]]) -> str:
+def freshness(rows: list[dict[str, Any]], stale_hours: float) -> dict[str, Any]:
+    now = datetime.now(timezone.utc)
+    parsed = [parse_utc(r.get("observed_at_utc")) for r in rows]
+    valid = [ts for ts in parsed if ts is not None]
+    missing = len(rows) - len(valid)
+    stale = sum(1 for ts in valid if (now - ts).total_seconds() > stale_hours * 3600)
+    latest_dt = max(valid) if valid else None
+    latest = latest_dt.isoformat().replace("+00:00", "Z") if latest_dt else "n/a"
+    return {
+        "missing_or_invalid": missing,
+        "stale": stale,
+        "stale_hours": stale_hours,
+        "latest": latest,
+    }
+
+
+def markdown(rows: list[dict[str, Any]], summary: dict[str, dict[str, Any]], stale_hours: float) -> str:
     total = len(rows)
-    latest = max((str(r.get("observed_at_utc") or "") for r in rows), default="n/a")
+    fresh = freshness(rows, stale_hours)
     lines = [
         "# PivotBreakout paper observation review",
         "",
         f"- Generated UTC: `{utc_now()}`",
         f"- Source rows: `{total}`",
-        f"- Latest observed_at_utc: `{latest}`",
+        f"- Latest observed_at_utc: `{fresh['latest']}`",
+        f"- Missing/invalid timestamps: `{fresh['missing_or_invalid']}`",
+        f"- Stale observations > {fresh['stale_hours']:.1f}h: `{fresh['stale']}`",
         "- Scope: research-only observation report; no paper/live launch; no exchange/API keys.",
+        "",
+        "## Freshness check",
+        "",
+        ("- ✅ Observation timestamps look usable." if fresh["missing_or_invalid"] == 0 and fresh["stale"] == 0 else "- ⚠️ Review timestamp freshness before using this as paper-readiness evidence."),
         "",
         "## Tier summary",
         "",
@@ -171,6 +208,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--markdown", type=Path, default=DEFAULT_MD, help="Output markdown report.")
     parser.add_argument("--csv", type=Path, default=DEFAULT_CSV, help="Output tier summary CSV.")
     parser.add_argument("--print", action="store_true", help="Print markdown report to stdout too.")
+    parser.add_argument("--stale-hours", type=float, default=24.0, help="Warn when observations are older than this many hours.")
     return parser
 
 
@@ -179,7 +217,7 @@ def main(argv: list[str] | None = None) -> int:
     rows = read_jsonl(args.jsonl)
     summary = summarize(rows)
     args.markdown.parent.mkdir(parents=True, exist_ok=True)
-    args.markdown.write_text(markdown(rows, summary) + "\n", encoding="utf-8")
+    args.markdown.write_text(markdown(rows, summary, args.stale_hours) + "\n", encoding="utf-8")
     write_csv(args.csv, summary)
     if args.print:
         print(args.markdown.read_text(encoding="utf-8"))
