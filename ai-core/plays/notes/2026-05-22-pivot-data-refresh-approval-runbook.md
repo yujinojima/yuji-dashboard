@@ -39,11 +39,19 @@ Still prohibited unless Yuji explicitly approves:
 
 ## Existing safe tooling
 
-Backfill command planner:
+Scoped Binance 4h Pivot refresh wrapper:
+
+```text
+ai-core/tradepractice/tools/pivot_binance_4h_data_refresh.sh
+```
+
+Broader backfill command planner:
 
 ```text
 ai-core/tradepractice/tools/freqtrade_data_backfill.sh
 ```
+
+Prefer the scoped wrapper for this Pivot refresh so Kraken data is not downloaded under a Binance-only approval.
 
 Freshness report:
 
@@ -95,26 +103,21 @@ Run before any approved refresh:
 cd /home/yuji/Desktop/YujiProject
 ./ai-core/millionaire/agents/bot-lab/bin/doctor.sh
 python3 ai-core/tradepractice/tools/freqtrade_data_report.py --output ai-core/plays/notes/2026-05-22-data-freshness-before-refresh.md
-./ai-core/tradepractice/tools/freqtrade_data_backfill.sh --dry-run
+./ai-core/tradepractice/tools/pivot_binance_4h_data_refresh.sh --dry-run
 ```
 
-The dry-run prints commands only and does not download data.
+The dry-run prints the exact Binance-only command and does not download data.
 
 ## Candidate refresh command — only after approval
 
-Use the existing tool, but **only after** Yuji approves the refresh scope above:
+Use the scoped Binance-only wrapper, but **only after** Yuji approves the refresh scope above:
 
 ```bash
 cd /home/yuji/Desktop/YujiProject
-./ai-core/tradepractice/tools/freqtrade_data_backfill.sh --execute
+./ai-core/tradepractice/tools/pivot_binance_4h_data_refresh.sh --execute
 ```
 
-Important: current `freqtrade_data_backfill.sh --execute` includes both:
-
-1. Kraken 1h USD group
-2. Binance 4h BTC/ETH/SOL USDT group
-
-If Yuji approves only Binance 4h, update the script or run only the printed Binance command manually after review. Do not over-execute the Kraken group under Binance-only approval.
+Do not use the broader `freqtrade_data_backfill.sh --execute` for this Pivot-only approval because that script also includes a Kraken 1h group.
 
 ## Post-refresh commands
 
