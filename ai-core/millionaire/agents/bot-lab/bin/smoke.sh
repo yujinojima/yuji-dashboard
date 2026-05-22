@@ -99,10 +99,16 @@ else
   bad 'status JSON validation failed'
 fi
 
-if grep -q 'approval-packet.sh' "$DASHBOARD" && grep -q 'Status JSON' "$DASHBOARD"; then
-  ok 'dashboard includes approval packet and status JSON'
+if grep -q 'approval-packet.sh' "$DASHBOARD" && grep -q 'Status JSON' "$DASHBOARD" && grep -q 'Status warnings' "$DASHBOARD"; then
+  ok 'dashboard includes approval packet, status JSON, and warnings'
 else
-  bad 'dashboard missing approval packet/status JSON references'
+  bad 'dashboard missing approval packet/status JSON/warnings references'
+fi
+
+if grep -q 'warnings: `git_maintenance_warn`' /tmp/pivot-smoke-status-board.txt; then
+  ok 'status board surfaces git maintenance warning'
+else
+  bad 'status board missing git maintenance warning'
 fi
 
 if grep -q 'Exact approval text' /tmp/pivot-smoke-approval-packet.txt \

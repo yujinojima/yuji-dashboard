@@ -16,6 +16,7 @@ h2 { margin-top:28px; }
 .badge { display:inline-block; padding:8px 12px; border-radius:999px; font-weight:700; margin:4px 8px 4px 0; }
 .badge.ok { background:rgba(49,208,125,.12); color:var(--ok); border:1px solid rgba(49,208,125,.35); }
 .badge.block { background:rgba(255,92,122,.12); color:var(--block); border:1px solid rgba(255,92,122,.35); }
+.badge.warn { background:rgba(255,209,102,.12); color:var(--warn); border:1px solid rgba(255,209,102,.35); }
 .warn { color:var(--warn); }
 .block-text { color:var(--block); font-weight:700; }
 pre { white-space:pre-wrap; overflow:auto; background:#070b16; border:1px solid var(--line); border-radius:12px; padding:14px; color:#dce8ff; }
@@ -29,11 +30,12 @@ code { color:#b8e1ff; }
 <body>
 <main>
 <h1>Pivot Bot Lab Status</h1>
-<div class="sub">Generated UTC: <code>2026-05-22T11:24:38Z</code> · local inspection only · no trading/network/keys/containers</div>
+<div class="sub">Generated UTC: <code>2026-05-22T11:39:28Z</code> · local inspection only · no trading/network/keys/containers</div>
 
 <div class="grid">
-  <section class="card"><h2>Health</h2><span class="badge ok">✅ Doctor</span><span class="badge ok">✅ Script audit</span><span class="badge block">🛑 Paper readiness</span></section>
+  <section class="card"><h2>Health</h2><span class="badge ok">✅ Doctor</span><span class="badge ok">✅ Script audit</span><span class="badge warn">⚠️ Git health</span><span class="badge block">🛑 Paper readiness</span></section>
   <section class="card"><h2>Current blocker</h2><p class="block-text">stale_local_ohlcv_confluence</p><p>Status JSON: <code>blocked</code></p></section>
+  <section class="card"><h2>Status warnings</h2><ul class="warn"><li><code>git_maintenance_warn</code></li></ul></section>
   <section class="card"><h2>Recommended next move</h2><p>Run refresh approval preflight; if Yuji approves, refresh Binance 4h BTC/ETH/SOL and run post-refresh pipeline.</p></section>
 </div>
 
@@ -47,12 +49,12 @@ code { color:#b8e1ff; }
 ./ai-core/tradepractice/tools/pivot_post_refresh_pipeline.sh --dry-run
 ./ai-core/millionaire/agents/bot-lab/bin/status-board.sh</pre></section>
 
-<section class="card"><h2>Latest commits</h2><pre>f5592006 chore(agents): add git maintenance health check
+<section class="card"><h2>Latest commits</h2><pre>2487bd24 feat(agents): include git health in pivot status
+f5592006 chore(agents): add git maintenance health check
 096be3a3 docs(agents): add pivot bot lab changelog
 d3108438 feat(agents): add pivot handoff command
 cfe04326 test(agents): add pivot bot lab smoke check
-9c90e853 feat(agents): surface approval packet in status
-9ee89bd6 feat(agents): add pivot refresh approval packet</pre></section>
+9c90e853 feat(agents): surface approval packet in status</pre></section>
 
 <section class="card"><h2>Readiness gate output</h2><pre>
 2) Draft config safety

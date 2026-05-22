@@ -60,6 +60,7 @@ from pathlib import Path
 d = json.loads(Path(sys.argv[1]).read_text())
 print(f"- status: `{d.get('status')}`")
 print(f"- blockers: `{', '.join(d.get('blockers') or ['none'])}`")
+print(f"- warnings: `{', '.join(d.get('warnings') or ['none'])}`")
 print(f"- next_action: {d.get('next_action')}")
 PY
     printf '\n'

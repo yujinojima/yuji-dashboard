@@ -46,10 +46,17 @@ def is_stale(rows: list[dict[str, str]]) -> bool:
     return any(str(row.get("stale_data", "")).lower() == "true" for row in rows)
 
 
-def status_badge(label: str, ok: bool) -> str:
-    cls = "ok" if ok else "block"
-    icon = "✅" if ok else "🛑"
+def status_badge(label: str, ok: bool, warn: bool = False) -> str:
+    cls = "warn" if warn else ("ok" if ok else "block")
+    icon = "⚠️" if warn else ("✅" if ok else "🛑")
     return f'<span class="badge {cls}">{icon} {html.escape(label)}</span>'
+
+
+def warning_list(warnings: list[str]) -> str:
+    if not warnings:
+        return '<p>none</p>'
+    items = ''.join(f'<li><code>{html.escape(w)}</code></li>' for w in warnings)
+    return f'<ul class="warn">{items}</ul>'
 
 
 def confluence_table(rows: list[dict[str, str]]) -> str:
@@ -81,6 +88,9 @@ def render(out: Path) -> None:
     doctor_rc = 0 if checks.get("doctor", {}).get("ok") else 1
     audit_rc = 0 if checks.get("audit", {}).get("ok") else 1
     gate_rc = 0 if checks.get("readiness", {}).get("ok") else 1
+    git_warn = bool(checks.get("git_health", {}).get("warn"))
+    git_ok = bool(checks.get("git_health", {}).get("ok"))
+    warnings = status_json.get("warnings") or []
     gate_out = "\n".join(checks.get("readiness", {}).get("stdout_tail", []))
     generated = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
     blocker = ", ".join(status_json.get("blockers") or []) or ("Stale local OHLCV/confluence data blocks current-market paper readiness." if stale else "No stale confluence blocker detected.")
@@ -103,6 +113,7 @@ h2 {{ margin-top:28px; }}
 .badge {{ display:inline-block; padding:8px 12px; border-radius:999px; font-weight:700; margin:4px 8px 4px 0; }}
 .badge.ok {{ background:rgba(49,208,125,.12); color:var(--ok); border:1px solid rgba(49,208,125,.35); }}
 .badge.block {{ background:rgba(255,92,122,.12); color:var(--block); border:1px solid rgba(255,92,122,.35); }}
+.badge.warn {{ background:rgba(255,209,102,.12); color:var(--warn); border:1px solid rgba(255,209,102,.35); }}
 .warn {{ color:var(--warn); }}
 .block-text {{ color:var(--block); font-weight:700; }}
 pre {{ white-space:pre-wrap; overflow:auto; background:#070b16; border:1px solid var(--line); border-radius:12px; padding:14px; color:#dce8ff; }}
@@ -119,8 +130,9 @@ code {{ color:#b8e1ff; }}
 <div class="sub">Generated UTC: <code>{generated}</code> · local inspection only · no trading/network/keys/containers</div>
 
 <div class="grid">
-  <section class="card"><h2>Health</h2>{status_badge('Doctor', doctor_rc == 0)}{status_badge('Script audit', audit_rc == 0)}{status_badge('Paper readiness', gate_rc == 0)}</section>
+  <section class="card"><h2>Health</h2>{status_badge('Doctor', doctor_rc == 0)}{status_badge('Script audit', audit_rc == 0)}{status_badge('Git health', git_ok, git_warn)}{status_badge('Paper readiness', gate_rc == 0)}</section>
   <section class="card"><h2>Current blocker</h2><p class="{'block-text' if status_json.get('status') == 'blocked' else ''}">{html.escape(blocker)}</p><p>Status JSON: <code>{html.escape(status_json.get('status', 'unknown'))}</code></p></section>
+  <section class="card"><h2>Status warnings</h2>{warning_list(warnings)}</section>
   <section class="card"><h2>Recommended next move</h2><p>{html.escape(next_action)}</p></section>
 </div>
 
