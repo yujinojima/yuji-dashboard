@@ -5,19 +5,37 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../../.." && pwd)"
 GATE="$ROOT/ai-core/millionaire/agents/bot-lab/bin/paper-readiness-gate.sh"
 STATUS="$ROOT/ai-core/millionaire/agents/bot-lab/bin/status-board.sh"
+STATUS_JSON_WRITER="$ROOT/ai-core/millionaire/agents/bot-lab/bin/write-status-json.py"
+STATUS_JSON="$ROOT/ai-core/millionaire/state/bot-lab/status.json"
 DASHBOARD="$ROOT/ai-core/plays/outputs/status/pivot-bot-lab-status.html"
 
 set +e
+python3 "$STATUS_JSON_WRITER" --output "$STATUS_JSON" >/tmp/pivot-briefing-status-json.log 2>&1
+STATUS_JSON_RC=$?
 GATE_OUT="$($GATE 2>&1)"
 GATE_RC=$?
 set -e
 
-if [ "$GATE_RC" -eq 0 ]; then
-  BLOCKER="none — paper-readiness gate currently passes"
-  NEXT="prepare explicit paper dry-run approval packet"
+if [ "$STATUS_JSON_RC" -eq 0 ] && [ -s "$STATUS_JSON" ]; then
+  eval "$(python3 - <<'PY' "$STATUS_JSON"
+import json, shlex, sys
+from pathlib import Path
+d = json.loads(Path(sys.argv[1]).read_text())
+blockers = d.get('blockers') or []
+print('JSON_STATUS=' + shlex.quote(str(d.get('status', 'unknown'))))
+print('BLOCKER=' + shlex.quote(', '.join(blockers) if blockers else 'none'))
+print('NEXT=' + shlex.quote(str(d.get('next_action', 'prepare explicit paper dry-run approval packet'))))
+PY
+)"
 else
-  BLOCKER="stale local Binance 4h OHLCV/confluence data"
-  NEXT="run refresh preflight, ask Yuji for scoped Binance 4h refresh approval, then post-refresh pipeline"
+  JSON_STATUS="unavailable"
+  if [ "$GATE_RC" -eq 0 ]; then
+    BLOCKER="none — paper-readiness gate currently passes"
+    NEXT="prepare explicit paper dry-run approval packet"
+  else
+    BLOCKER="stale local Binance 4h OHLCV/confluence data"
+    NEXT="run refresh preflight, ask Yuji for scoped Binance 4h refresh approval, then post-refresh pipeline"
+  fi
 fi
 
 cat <<EOF
@@ -28,6 +46,9 @@ Root:
 
 Mission:
   Build a safer, better PivotBreakout/Freqtrade research → paper → evidence system.
+
+Machine-readable status:
+  $JSON_STATUS
 
 Current blocker:
   $BLOCKER
@@ -60,11 +81,15 @@ Agent responsibilities now:
 Safe commands:
   ./ai-core/millionaire/agents/bot-lab/bin/commands.sh
   ./ai-core/millionaire/agents/bot-lab/bin/status-board.sh
+  ./ai-core/millionaire/agents/bot-lab/bin/write-status-json.py
   ./ai-core/millionaire/agents/bot-lab/bin/open-dashboard.sh --print
   ./ai-core/millionaire/agents/bot-lab/bin/refresh-approval-preflight.sh
 
 Dashboard:
   $DASHBOARD
+
+Status JSON:
+  $STATUS_JSON
 
 Readiness gate summary:
 EOF
