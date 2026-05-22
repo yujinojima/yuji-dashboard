@@ -10,6 +10,7 @@ CONFIG="$ROOT/freqtrade/user_data/config-pivot-paper-draft.json"
 LOG_TOOL="$ROOT/ai-core/tradepractice/tools/pivot_paper_observation_log.py"
 REPORT_TOOL="$ROOT/ai-core/tradepractice/tools/pivot_paper_observation_report.py"
 WORKFLOW="$ROOT/ai-core/tradepractice/tools/pivot_paper_observation_workflow.sh"
+REFRESH_WRAPPER="$ROOT/ai-core/tradepractice/tools/pivot_binance_4h_data_refresh.sh"
 CONFLUENCE_REPORT="$ROOT/ai-core/plays/outputs/strategy-check/pivot-indicator-orderflow-confluence.md"
 REFRESH_RUNBOOK="$ROOT/ai-core/plays/notes/2026-05-22-pivot-data-refresh-approval-runbook.md"
 TASK_TOOL="$ROOT/ai-core/millionaire/agents/bot-lab/bin/task.sh"
@@ -35,6 +36,7 @@ check_file "$CONFIG" "paper draft config"
 check_file "$LOG_TOOL" "observation logger"
 check_file "$REPORT_TOOL" "observation reporter"
 check_file "$WORKFLOW" "observation workflow"
+check_file "$REFRESH_WRAPPER" "scoped Binance refresh wrapper"
 check_file "$TASK_TOOL" "task helper"
 [ -f "$CONFLUENCE_REPORT" ] && pass "confluence report exists: ${CONFLUENCE_REPORT#$ROOT/}" || note "confluence report missing: ${CONFLUENCE_REPORT#$ROOT/}"
 [ -f "$REFRESH_RUNBOOK" ] && pass "data refresh approval runbook exists: ${REFRESH_RUNBOOK#$ROOT/}" || note "data refresh approval runbook missing: ${REFRESH_RUNBOOK#$ROOT/}"
@@ -84,8 +86,8 @@ then pass "paper draft config remains inert/dry-run"; else bad "paper draft conf
 
 printf '\nTool syntax/help:\n'
 if python3 -m py_compile "$LOG_TOOL" "$REPORT_TOOL"; then pass "Python tools compile"; else bad "Python tool compile failed"; fi
-if bash -n "$WORKFLOW" "$TASK_TOOL"; then pass "Shell helpers parse"; else bad "Shell helper parse failed"; fi
-if python3 "$LOG_TOOL" --help >/dev/null && python3 "$REPORT_TOOL" --help >/dev/null && "$WORKFLOW" help >/dev/null && "$TASK_TOOL" help >/dev/null; then
+if bash -n "$WORKFLOW" "$REFRESH_WRAPPER" "$TASK_TOOL"; then pass "Shell helpers parse"; else bad "Shell helper parse failed"; fi
+if python3 "$LOG_TOOL" --help >/dev/null && python3 "$REPORT_TOOL" --help >/dev/null && "$WORKFLOW" help >/dev/null && "$REFRESH_WRAPPER" --help >/dev/null && "$TASK_TOOL" help >/dev/null; then
   pass "Tool help commands work"
 else
   bad "One or more help commands failed"
@@ -102,6 +104,25 @@ else
   bad "report profile extraction failed"
 fi
 rm -rf "$tmpdir"
+
+printf '\nScoped refresh wrapper:\n'
+if [ -x "$REFRESH_WRAPPER" ]; then
+  refresh_tmp="$(mktemp)"
+  if "$REFRESH_WRAPPER" --dry-run > "$refresh_tmp" \
+    && grep -q -- '--exchange binance' "$refresh_tmp" \
+    && grep -q -- '--timeframes 4h' "$refresh_tmp" \
+    && grep -q 'BTC/USDT' "$refresh_tmp" \
+    && grep -q 'ETH/USDT' "$refresh_tmp" \
+    && grep -q 'SOL/USDT' "$refresh_tmp" \
+    && ! grep -qi 'kraken' "$refresh_tmp"; then
+    pass "scoped refresh dry-run is Binance 4h BTC/ETH/SOL only"
+  else
+    bad "scoped refresh dry-run scope check failed"
+  fi
+  rm -f "$refresh_tmp"
+else
+  bad "scoped refresh wrapper is not executable"
+fi
 
 printf '\nConfluence freshness:\n'
 if [ -f "$CONFLUENCE_REPORT" ]; then
