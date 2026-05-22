@@ -110,7 +110,8 @@ if python3 "$REPORT_TOOL" --jsonl "$tmpdir/obs.jsonl" --markdown "$tmpdir/report
 else
   bad "report profile extraction failed"
 fi
-rm -rf "$tmpdir"
+rm -f "$tmpdir/obs.jsonl" "$tmpdir/report.md" "$tmpdir/summary.csv"
+rmdir "$tmpdir" 2>/dev/null || true
 
 printf '\nRefresh approval preflight:\n'
 if [ -x "$REFRESH_PREFLIGHT" ]; then
