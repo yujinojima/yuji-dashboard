@@ -83,6 +83,7 @@ Safe commands:
   ./ai-core/millionaire/agents/bot-lab/bin/status-board.sh
   ./ai-core/millionaire/agents/bot-lab/bin/write-status-json.py
   ./ai-core/millionaire/agents/bot-lab/bin/open-dashboard.sh --print
+  ./ai-core/millionaire/agents/bot-lab/bin/approval-packet.sh
   ./ai-core/millionaire/agents/bot-lab/bin/refresh-approval-preflight.sh
 
 Dashboard:

@@ -31,7 +31,7 @@
         "   49:    --execute) MODE=\"execute\" ;;",
         "   98:# Run with --execute only after an approved data refresh has completed.",
         "",
-        "Summary: expected_guarded=7 unexpected=0",
+        "Summary: expected_guarded=8 unexpected=0",
         "",
         "Verdict: PASS.",
         "Only known guarded scripts mention approval-gated/network/operational tokens."
@@ -131,8 +131,8 @@
     ],
     "stale": true
   },
-  "generated_at_utc": "2026-05-22T10:48:55Z",
-  "git_head": "76e52850",
+  "generated_at_utc": "2026-05-22T10:54:26Z",
+  "git_head": "dc79bbfa",
   "next_action": "Run refresh approval preflight; if Yuji approves, refresh Binance 4h BTC/ETH/SOL and run post-refresh pipeline.",
   "repo_root": "/home/yuji/Desktop/YujiProject",
   "safety_boundary": {
