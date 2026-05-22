@@ -16,8 +16,8 @@
       "stderr_tail": [],
       "stdout_tail": [
         "\u26a0\ufe0f expected guarded risk mentions: ai-core/millionaire/agents/bot-lab/bin/status-board.sh",
-        "   91:   \\`./ai-core/tradepractice/tools/pivot_binance_4h_data_refresh.sh --execute\\`",
-        "   93:   \\`./ai-core/tradepractice/tools/pivot_post_refresh_pipeline.sh --execute\\`",
+        "   113:   \\`./ai-core/tradepractice/tools/pivot_binance_4h_data_refresh.sh --execute\\`",
+        "   115:   \\`./ai-core/tradepractice/tools/pivot_post_refresh_pipeline.sh --execute\\`",
         "\u26a0\ufe0f expected guarded risk mentions: ai-core/tradepractice/tools/pivot_binance_4h_data_refresh.sh",
         "   3:# Default is dry-run. --execute performs a network download-data action.",
         "   16:Usage: ai-core/tradepractice/tools/pivot_binance_4h_data_refresh.sh [--dry-run|--execute] [--timerange YYYYMMDD-] [--help]",
@@ -131,8 +131,8 @@
     ],
     "stale": true
   },
-  "generated_at_utc": "2026-05-22T10:39:24Z",
-  "git_head": "e1e08dcb",
+  "generated_at_utc": "2026-05-22T10:44:15Z",
+  "git_head": "26f87cf2",
   "next_action": "Run refresh approval preflight; if Yuji approves, refresh Binance 4h BTC/ETH/SOL and run post-refresh pipeline.",
   "repo_root": "/home/yuji/Desktop/YujiProject",
   "safety_boundary": {

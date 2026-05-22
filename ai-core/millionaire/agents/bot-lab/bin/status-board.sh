@@ -6,6 +6,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../../.." && pwd)"
 DOCTOR="$ROOT/ai-core/millionaire/agents/bot-lab/bin/doctor.sh"
 GATE="$ROOT/ai-core/millionaire/agents/bot-lab/bin/paper-readiness-gate.sh"
 AUDIT_SCRIPTS="$ROOT/ai-core/millionaire/agents/bot-lab/bin/audit-scripts.sh"
+STATUS_JSON_WRITER="$ROOT/ai-core/millionaire/agents/bot-lab/bin/write-status-json.py"
+STATUS_JSON="$ROOT/ai-core/millionaire/state/bot-lab/status.json"
 CONFLUENCE_MD="$ROOT/ai-core/plays/outputs/strategy-check/pivot-indicator-orderflow-confluence.md"
 CONFLUENCE_CSV="$ROOT/ai-core/plays/outputs/strategy-check/pivot-indicator-orderflow-confluence.csv"
 REFRESH_WRAPPER="$ROOT/ai-core/tradepractice/tools/pivot_binance_4h_data_refresh.sh"
@@ -42,6 +44,26 @@ printf '```\n\n'
 
 printf '## Start here\n\n'
 printf 'Agent briefing:\n\n```bash\n%s\n```\n\n' "${BRIEFING#$ROOT/}"
+
+printf '## Machine-readable status\n\n'
+if [ -x "$STATUS_JSON_WRITER" ]; then
+  if python3 "$STATUS_JSON_WRITER" --output "$STATUS_JSON" >/tmp/pivot-status-json-write.log 2>&1; then
+    printf '✅ Status JSON written: `%s`\n' "${STATUS_JSON#$ROOT/}"
+    python3 - <<'PY' "$STATUS_JSON"
+import json, sys
+from pathlib import Path
+d = json.loads(Path(sys.argv[1]).read_text())
+print(f"- status: `{d.get('status')}`")
+print(f"- blockers: `{', '.join(d.get('blockers') or ['none'])}`")
+print(f"- next_action: {d.get('next_action')}")
+PY
+    printf '\n'
+  else
+    printf '⚠️ Status JSON write failed; see `/tmp/pivot-status-json-write.log`\n\n'
+  fi
+else
+  printf '⚠️ Status JSON writer missing: `%s`\n\n' "${STATUS_JSON_WRITER#$ROOT/}"
+fi
 
 printf '## Dashboard\n\n'
 if [ -x "$DASHBOARD_RENDERER" ]; then

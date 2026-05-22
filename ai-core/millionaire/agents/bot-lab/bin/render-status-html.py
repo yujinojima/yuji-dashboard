@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import csv
 import html
+import json
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -20,6 +21,8 @@ CONFLUENCE_MD = REPO_ROOT / "ai-core/plays/outputs/strategy-check/pivot-indicato
 RUNBOOK = REPO_ROOT / "ai-core/plays/notes/2026-05-22-pivot-data-refresh-approval-runbook.md"
 REFRESH_PREFLIGHT = REPO_ROOT / "ai-core/millionaire/agents/bot-lab/bin/refresh-approval-preflight.sh"
 BRIEFING = REPO_ROOT / "ai-core/millionaire/agents/bot-lab/bin/briefing.sh"
+STATUS_JSON_WRITER = REPO_ROOT / "ai-core/millionaire/agents/bot-lab/bin/write-status-json.py"
+STATUS_JSON = REPO_ROOT / "ai-core/millionaire/state/bot-lab/status.json"
 
 
 def run(cmd: list[str]) -> tuple[int, str]:
@@ -63,14 +66,25 @@ def confluence_table(rows: list[dict[str, str]]) -> str:
     return f"<table><thead><tr>{head}</tr></thead><tbody>{''.join(body)}</tbody></table>"
 
 
+def read_status_json() -> dict[str, Any]:
+    run(["python3", str(STATUS_JSON_WRITER.relative_to(REPO_ROOT)), "--output", str(STATUS_JSON.relative_to(REPO_ROOT))])
+    if STATUS_JSON.exists():
+        return json.loads(STATUS_JSON.read_text(encoding="utf-8"))
+    return {}
+
+
 def render(out: Path) -> None:
+    status_json = read_status_json()
     rows = read_confluence()
     stale = is_stale(rows)
-    doctor_rc, _ = run(["./ai-core/millionaire/agents/bot-lab/bin/doctor.sh"])
-    audit_rc, _ = run(["./ai-core/millionaire/agents/bot-lab/bin/audit-scripts.sh"])
-    gate_rc, gate_out = run(["./ai-core/millionaire/agents/bot-lab/bin/paper-readiness-gate.sh"])
+    checks = status_json.get("checks", {})
+    doctor_rc = 0 if checks.get("doctor", {}).get("ok") else 1
+    audit_rc = 0 if checks.get("audit", {}).get("ok") else 1
+    gate_rc = 0 if checks.get("readiness", {}).get("ok") else 1
+    gate_out = "\n".join(checks.get("readiness", {}).get("stdout_tail", []))
     generated = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
-    blocker = "Stale local OHLCV/confluence data blocks current-market paper readiness." if stale else "No stale confluence blocker detected."
+    blocker = ", ".join(status_json.get("blockers") or []) or ("Stale local OHLCV/confluence data blocks current-market paper readiness." if stale else "No stale confluence blocker detected.")
+    next_action = status_json.get("next_action") or ('Run refresh approval preflight, approve scoped Binance 4h data refresh if desired, then run post-refresh pipeline.' if stale else 'Prepare explicit paper dry-run approval packet.')
     html_doc = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -106,8 +120,8 @@ code {{ color:#b8e1ff; }}
 
 <div class="grid">
   <section class="card"><h2>Health</h2>{status_badge('Doctor', doctor_rc == 0)}{status_badge('Script audit', audit_rc == 0)}{status_badge('Paper readiness', gate_rc == 0)}</section>
-  <section class="card"><h2>Current blocker</h2><p class="{'block-text' if stale else ''}">{html.escape(blocker)}</p></section>
-  <section class="card"><h2>Recommended next move</h2><p>{'Run refresh approval preflight, approve scoped Binance 4h data refresh if desired, then run post-refresh pipeline.' if stale else 'Prepare explicit paper dry-run approval packet.'}</p></section>
+  <section class="card"><h2>Current blocker</h2><p class="{'block-text' if status_json.get('status') == 'blocked' else ''}">{html.escape(blocker)}</p><p>Status JSON: <code>{html.escape(status_json.get('status', 'unknown'))}</code></p></section>
+  <section class="card"><h2>Recommended next move</h2><p>{html.escape(next_action)}</p></section>
 </div>
 
 <section class="card"><h2>Confluence snapshot</h2>{confluence_table(rows)}</section>
