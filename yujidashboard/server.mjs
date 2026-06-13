@@ -5,14 +5,68 @@
  */
 
 import { createServer } from 'node:http';
-import { readFileSync, writeFileSync, existsSync, statSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, statSync, readdirSync, unlinkSync } from 'node:fs';
 import { join, dirname, extname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { exec } from 'node:child_process';
 import { promisify } from 'node:util';
+import { computeReadiness } from '../ai-core/tools/user-behaviour-report.mjs';
 
 const execAsync = promisify(exec);
 const __dirname = dirname(fileURLToPath(import.meta.url));
+
+// Operator readiness cache — recompute every 5min (was 60s). computeReadiness
+// runs execSync('git log') across 9 projects and blocks the event loop for
+// several seconds. Extending TTL reduces how often browser loads are slow.
+let _readinessCache = { ts: 0, data: null };
+function getReadiness() {
+  const now = Date.now();
+  if (_readinessCache.data && now - _readinessCache.ts < 300_000) return _readinessCache.data;
+  try {
+    const data = computeReadiness({ since: '14d' });
+    _readinessCache = { ts: now, data };
+    return data;
+  } catch (err) {
+    return { error: String(err?.message || err) };
+  }
+}
+
+// Parse the YAML-ish behaviour-audits.log into structured entries (latest first).
+const BEHAVIOUR_AUDIT_LOG = join(__dirname, '..', 'ai-core', 'logs', 'behaviour-audits.log');
+function loadBehaviourAudits(limit = 5) {
+  try {
+    if (!existsSync(BEHAVIOUR_AUDIT_LOG)) return [];
+    const raw = readFileSync(BEHAVIOUR_AUDIT_LOG, 'utf8');
+    const blocks = raw.split(/^---\s*$/m).map(s => s.trim()).filter(Boolean);
+    const audits = blocks.map(block => {
+      const entry = { raw: block };
+      const scalarRx = /^(date|type|trigger|diagnosis|experiment):\s*(.*)$/gm;
+      let m;
+      while ((m = scalarRx.exec(block)) !== null) entry[m[1]] = m[2].trim();
+      const listSection = (label) => {
+        const rx = new RegExp('^' + label + ':\\s*$([\\s\\S]*?)(?=^\\S|\\Z)', 'm');
+        const mm = rx.exec(block);
+        if (!mm) return [];
+        return mm[1].split('\n')
+          .map(l => l.replace(/^\s*-\s*/, '').trim())
+          .filter(Boolean);
+      };
+      entry.signals = listSection('signals');
+      entry.prescription = listSection('prescription');
+      return entry;
+    });
+    audits.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    return audits.slice(0, limit);
+  } catch (err) {
+    return [{ error: String(err?.message || err) }];
+  }
+}
+
+function getBehaviourMonitor() {
+  const readiness = getReadiness();
+  const audits = loadBehaviourAudits(5);
+  return { readiness, audits };
+}
 
 // ── Load .env file if present ──
 try {
@@ -31,15 +85,21 @@ try {
 } catch {}
 
 const PORT = process.env.DASHBOARD_PORT || 3777;
-const WORKSPACE = process.env.HOME + '/Desktop/Yuji Project';
+// Derive the workspace root from this file's location (yujidashboard/ sits
+// directly under it). Hardcoding broke when the workspace dir was renamed
+// from "Yuji Project" to "YujiProject".
+const WORKSPACE = dirname(__dirname);
 const TODOS_FILE = join(__dirname, 'todos.json');
+const TIMERS_FILE = join(__dirname, 'timers.json');
 const PROJECT_GOALS_FILE = join(__dirname, 'project-goals.json');
 const TELEGRAM_DIR = join(WORKSPACE, 'ai-core/services/telegram');
-const ASSETS_DIR = join(WORKSPACE, 'yuji-assets');
+const ASSETS_DIR = join(WORKSPACE, 'yujiassets');
 const PROJECTS_JSON = join(WORKSPACE, 'ai-core/configs/projects.json');
 const NOTES_LOG = join(WORKSPACE, 'ai-core/logs/telegram-notes.log');
 const AGENTS_DIR = join(WORKSPACE, 'ai-core/agents');
 const SPOTIFY_FILE = join(__dirname, 'spotify-token.json');
+const CONFIG_FILE = join(__dirname, 'config.json');
+const GITHUB_TOKEN_FILE = join(__dirname, 'github-token.json');
 
 // ── Spotify config ──
 const SPOTIFY_CLIENT_ID = process.env.SPOTIFY_CLIENT_ID || '';
@@ -49,6 +109,7 @@ const HABITS_FILE = join(__dirname, 'habits.json');
 const STATE_FILE = join(__dirname, 'state.json');
 const DAY_PLANNER_FILE = join(__dirname, 'day-planner.json');
 const GCAL_TOKEN_FILE = join(__dirname, 'gcal-token.json');
+const LAYOUT_FILE = join(__dirname, 'layout.json');
 
 // ── Google Calendar config ──
 const GCAL_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '';
@@ -86,6 +147,182 @@ function loadTodos() {
 
 function saveTodos(todos) {
   writeFileSync(TODOS_FILE, JSON.stringify(todos, null, 2), 'utf8');
+}
+
+// ── Timers persistence ─────────────────────────────────
+
+const TIMERS_DEFAULT = {
+  pomodoro: {
+    mode: 'idle',
+    startedAt: null,
+    workMinutes: 25,
+    breakMinutes: 5,
+    longBreakMinutes: 15,
+    cyclesBeforeLongBreak: 4,
+    completedToday: 0,
+    dayKey: null,
+  },
+  stopwatch: {
+    running: false,
+    startedAt: null,
+    label: '',
+    project: '',
+  },
+  deadlines: [],
+  named: [],
+  log: [],
+};
+
+function loadTimers() {
+  try {
+    if (existsSync(TIMERS_FILE)) {
+      const parsed = JSON.parse(readFileSync(TIMERS_FILE, 'utf8'));
+      return { ...TIMERS_DEFAULT, ...parsed, pomodoro: { ...TIMERS_DEFAULT.pomodoro, ...(parsed.pomodoro || {}) }, stopwatch: { ...TIMERS_DEFAULT.stopwatch, ...(parsed.stopwatch || {}) } };
+    }
+  } catch {}
+  return JSON.parse(JSON.stringify(TIMERS_DEFAULT));
+}
+
+function saveTimers(state) {
+  writeFileSync(TIMERS_FILE, JSON.stringify(state, null, 2), 'utf8');
+}
+
+function todayKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function pushTimerLog(state, entry) {
+  state.log = state.log || [];
+  state.log.push({ ts: new Date().toISOString(), ...entry });
+  if (state.log.length > 500) state.log = state.log.slice(-500);
+}
+
+function randomId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+function resetPomodoroDailyCount(p) {
+  const k = todayKey();
+  if (p.dayKey !== k) {
+    p.dayKey = k;
+    p.completedToday = 0;
+  }
+}
+
+function pomodoroAction(state, action, body) {
+  const p = state.pomodoro;
+  resetPomodoroDailyCount(p);
+  const now = new Date().toISOString();
+  if (action === 'config') {
+    if (Number.isFinite(body.workMinutes)) p.workMinutes = Math.max(1, Math.min(120, body.workMinutes));
+    if (Number.isFinite(body.breakMinutes)) p.breakMinutes = Math.max(1, Math.min(60, body.breakMinutes));
+    return;
+  }
+  if (action === 'start') {
+    if (p.mode === 'idle') p.mode = 'work';
+    p.startedAt = now;
+    return;
+  }
+  if (action === 'pause') {
+    p.mode = 'idle';
+    p.startedAt = null;
+    return;
+  }
+  if (action === 'reset') {
+    p.mode = 'idle';
+    p.startedAt = null;
+    return;
+  }
+  if (action === 'complete') {
+    // client reports natural completion; flip mode
+    if (p.mode === 'work') {
+      p.completedToday = (p.completedToday || 0) + 1;
+      pushTimerLog(state, { kind: 'pomodoro', minutes: p.workMinutes, label: body.label || '' });
+      p.mode = 'break';
+      p.startedAt = now;
+    } else if (p.mode === 'break') {
+      p.mode = 'work';
+      p.startedAt = now;
+    }
+    return;
+  }
+  if (action === 'skip') {
+    p.mode = p.mode === 'work' ? 'break' : 'work';
+    p.startedAt = now;
+    return;
+  }
+}
+
+function stopwatchAction(state, action, body) {
+  const s = state.stopwatch;
+  if (action === 'start') {
+    s.running = true;
+    s.startedAt = new Date().toISOString();
+    s.label = (body.label || '').slice(0, 120);
+    s.project = (body.project || '').slice(0, 60);
+    return;
+  }
+  if (action === 'stop') {
+    if (s.running && s.startedAt) {
+      const minutes = Math.round((Date.now() - new Date(s.startedAt).getTime()) / 60000);
+      pushTimerLog(state, { kind: 'stopwatch', minutes, label: s.label, project: s.project });
+    }
+    s.running = false;
+    s.startedAt = null;
+    s.label = '';
+    s.project = '';
+    return;
+  }
+}
+
+function deadlinesAction(state, action, body) {
+  state.deadlines = state.deadlines || [];
+  if (action === 'add') {
+    if (!body.label || !body.targetAt) throw new Error('label and targetAt required');
+    state.deadlines.push({ id: randomId(), label: String(body.label).slice(0, 120), targetAt: body.targetAt, createdAt: new Date().toISOString() });
+    return;
+  }
+  if (action === 'remove') {
+    state.deadlines = state.deadlines.filter(d => d.id !== body.id);
+    return;
+  }
+}
+
+function namedAction(state, action, body) {
+  state.named = state.named || [];
+  if (action === 'add') {
+    if (!body.label) throw new Error('label required');
+    const durationSec = Number.isFinite(body.durationSec) && body.durationSec > 0 ? Math.floor(body.durationSec) : null;
+    state.named.push({
+      id: randomId(),
+      label: String(body.label).slice(0, 60),
+      mode: durationSec ? 'countdown' : 'stopwatch',
+      durationSec,
+      startedAt: null,
+      running: false,
+    });
+    return;
+  }
+  const t = state.named.find(x => x.id === body.id);
+  if (!t) throw new Error('timer not found');
+  if (action === 'start') {
+    t.running = true;
+    t.startedAt = new Date().toISOString();
+    return;
+  }
+  if (action === 'stop') {
+    if (t.running && t.startedAt) {
+      const minutes = Math.round((Date.now() - new Date(t.startedAt).getTime()) / 60000);
+      pushTimerLog(state, { kind: 'named', label: t.label, minutes });
+    }
+    t.running = false;
+    t.startedAt = null;
+    return;
+  }
+  if (action === 'remove') {
+    state.named = state.named.filter(x => x.id !== body.id);
+    return;
+  }
 }
 
 // ── Project goals persistence ──────────────────────────
@@ -209,6 +446,33 @@ function saveState(data) {
   writeFileSync(STATE_FILE, JSON.stringify(data, null, 2), 'utf8');
 }
 
+// ── Layout persistence ─────────────────────────────────
+
+function loadLayout() {
+  try {
+    if (existsSync(LAYOUT_FILE)) {
+      return JSON.parse(readFileSync(LAYOUT_FILE, 'utf8'));
+    }
+  } catch {}
+  return { current: null, defaults: null };
+}
+
+function saveLayout(data) {
+  writeFileSync(LAYOUT_FILE, JSON.stringify(data, null, 2), 'utf8');
+}
+
+function isValidLayoutMap(m) {
+  if (!m || typeof m !== 'object') return false;
+  for (const key of Object.keys(m)) {
+    const v = m[key];
+    if (!v || typeof v !== 'object') return false;
+    for (const f of ['x', 'y', 'w', 'h']) {
+      if (!Number.isInteger(v[f]) || v[f] < 1 || v[f] > 200) return false;
+    }
+  }
+  return true;
+}
+
 // ── Overview helpers ───────────────────────────────────
 
 function ensureTodayHabits(habits) {
@@ -241,9 +505,9 @@ function archiveStateIfNeeded(state) {
   return state;
 }
 
-function getLast7Days() {
+function getLastNDays(n) {
   const days = [];
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < n; i++) {
     const d = new Date();
     d.setDate(d.getDate() - i);
     days.push(d.toLocaleDateString('en-CA', { timeZone: 'Australia/Melbourne' }));
@@ -251,20 +515,24 @@ function getLast7Days() {
   return days;
 }
 
+function getLast7Days() { return getLastNDays(7); }
+
 function computeTrends(habits, state) {
-  const days = getLast7Days();
+  const historyDays = getLastNDays(30);
+  const weekDays = historyDays.slice(0, 7);
   const totalHabits = habits.definitions.length;
 
-  // Habit consistency per day
-  const habitConsistency = days.map((date) => {
+  // Habit consistency — full 30 days so the frontend can show as many as
+  // fit in the card; oldest bars simply render with 0% when empty
+  const habitConsistency = historyDays.map((date) => {
     const dayLog = habits.log[date];
     if (!dayLog) return { date, completed: 0, total: totalHabits, pct: 0 };
     const completed = Object.values(dayLog).filter(Boolean).length;
     return { date, completed, total: totalHabits, pct: Math.round((completed / totalHabits) * 100) };
   });
 
-  // State averages from history (last 7 days)
-  const stateEntries = state.history.filter((h) => days.includes(h.date));
+  // State averages from history (last 7 days only)
+  const stateEntries = state.history.filter((h) => weekDays.includes(h.date));
   const stateAvg = { energy: 0, mood: 0, sleep: 0, recovery: 0 };
   if (stateEntries.length > 0) {
     for (const entry of stateEntries) {
@@ -280,10 +548,10 @@ function computeTrends(habits, state) {
     stateAvg.recovery = Math.round((stateAvg.recovery / n) * 10) / 10;
   }
 
-  // Weekly habit rate
+  // Weekly habit rate — first 7 entries of habitConsistency
   let totalCompleted = 0;
   let totalPossible = 0;
-  for (const day of habitConsistency) {
+  for (const day of habitConsistency.slice(0, 7)) {
     totalCompleted += day.completed;
     totalPossible += day.total;
   }
@@ -366,16 +634,112 @@ async function checkPort(port) {
   }
 }
 
+// ── User config (logo, GitHub prefs, etc.) ─────────────
+
+const DEFAULT_CONFIG = {
+  logo: {
+    full: '/assets/logos/logo_full_yujinojima.png',
+    short: '/assets/logos/logo_parrallax_short.svg',
+  },
+  github: {
+    username: null,
+    tracked_repos: [], // empty = show top 5 most recently updated owned repos
+  },
+};
+
+function loadConfig() {
+  try {
+    if (existsSync(CONFIG_FILE)) {
+      const raw = JSON.parse(readFileSync(CONFIG_FILE, 'utf8'));
+      return {
+        logo: { ...DEFAULT_CONFIG.logo, ...(raw.logo || {}) },
+        github: { ...DEFAULT_CONFIG.github, ...(raw.github || {}) },
+      };
+    }
+  } catch {}
+  return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+}
+
+function saveConfig(data) {
+  writeFileSync(CONFIG_FILE, JSON.stringify(data, null, 2), 'utf8');
+}
+
+function deepMerge(target, patch) {
+  if (!patch || typeof patch !== 'object') return target;
+  const out = { ...target };
+  for (const key of Object.keys(patch)) {
+    if (patch[key] && typeof patch[key] === 'object' && !Array.isArray(patch[key])) {
+      out[key] = deepMerge(target[key] || {}, patch[key]);
+    } else {
+      out[key] = patch[key];
+    }
+  }
+  return out;
+}
+
+// ── User-uploaded logos (live in dashboard dir, gitignored) ──
+
+const USER_LOGO_EXTS = ['png', 'svg', 'jpg', 'jpeg', 'webp', 'gif'];
+
+function findUserLogo(slot) {
+  for (const ext of USER_LOGO_EXTS) {
+    const p = join(__dirname, `user-logo-${slot}.${ext}`);
+    if (existsSync(p)) return p;
+  }
+  return null;
+}
+
+function deleteUserLogoFiles(slot) {
+  for (const ext of USER_LOGO_EXTS) {
+    const p = join(__dirname, `user-logo-${slot}.${ext}`);
+    try { if (existsSync(p)) unlinkSync(p); } catch {}
+  }
+}
+
+// ── GitHub personal access token ──
+
+function loadGithubToken() {
+  try {
+    if (existsSync(GITHUB_TOKEN_FILE)) return JSON.parse(readFileSync(GITHUB_TOKEN_FILE, 'utf8'));
+  } catch {}
+  return null;
+}
+
+function saveGithubToken(data) {
+  writeFileSync(GITHUB_TOKEN_FILE, JSON.stringify(data, null, 2), 'utf8');
+}
+
+function deleteGithubToken() {
+  try { if (existsSync(GITHUB_TOKEN_FILE)) unlinkSync(GITHUB_TOKEN_FILE); } catch {}
+}
+
+async function githubGet(endpoint, token) {
+  const res = await fetch('https://api.github.com' + endpoint, {
+    headers: {
+      'Authorization': 'Bearer ' + token,
+      'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      'User-Agent': 'yuji-dashboard',
+    },
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error('GitHub ' + res.status + ': ' + text.slice(0, 200));
+  }
+  return res.json();
+}
+
 // ── Port inventory ──────────────────────────────────────
 
 // Only workspace services that matter for Yuji Project work.
 // To start tracking a new service, add a line here.
 const KNOWN_PORTS = {
-  3000: { name: 'ALLOK8R Frontend',    short: 'ALLOK8R',   description: 'Next.js dev server' },
-  3001: { name: 'The Life Experiment', short: 'Life Exp',  description: 'Nuxt dev server' },
-  3777: { name: 'Yuji Dashboard',      short: 'Dashboard', description: 'This dashboard (Node)' },
-  5432: { name: 'Supabase / Postgres', short: 'Postgres',  description: 'PostgreSQL database' },
-  8080: { name: 'Freqtrade API',       short: 'Freqtrade', description: 'Trading bot HTTP API' },
+  3000: { name: 'ALLOK8R Frontend',    short: 'ALLOK8R',   icon: 'monitor',  protocol: 'HTTP',  description: 'Next.js dev server' },
+  3001: { name: 'The Life Experiment', short: 'Life Exp',  icon: 'monitor',  protocol: 'HTTP',  description: 'Nuxt dev server' },
+  3777: { name: 'Yuji Dashboard',      short: 'Dashboard', icon: 'terminal', protocol: 'HTTP',  description: 'This dashboard (Node)' },
+  5432: { name: 'Supabase / Postgres', short: 'Postgres',  icon: 'database', protocol: 'PGSQL', description: 'PostgreSQL database' },
+  8080: { name: 'Freqtrade API',       short: 'Freqtrade', icon: 'gear',     protocol: 'HTTP',  description: 'Trading bot HTTP API' },
 };
 
 // "Other listeners" noise filter — OS / IDE / desktop-app ports you don't care about.
@@ -453,6 +817,8 @@ async function getPortsStatus() {
       port,
       name: meta.name,
       short: meta.short || meta.name,
+      icon: meta.icon || 'gear',
+      protocol: meta.protocol || 'TCP',
       description: meta.description,
       active: !!live,
       process: live?.process || null,
@@ -623,7 +989,7 @@ function readLastLines(filePath, n) {
   }
 }
 
-function getProjects() {
+function getLocalProjects() {
   try {
     if (!existsSync(PROJECTS_JSON)) return [];
     const data = JSON.parse(readFileSync(PROJECTS_JSON, 'utf8'));
@@ -649,6 +1015,59 @@ function getProjects() {
   } catch {
     return [];
   }
+}
+
+async function getGithubProjects(tok, trackedRepos) {
+  const results = await Promise.all(trackedRepos.map(async (fullName) => {
+    try {
+      const r = await githubGet('/repos/' + fullName, tok.token);
+      return {
+        id: r.full_name,
+        name: r.name,
+        type: 'github',
+        framework: r.language || 'GitHub',
+        path: r.html_url,
+        ralph_enabled: false,
+        exists: true,
+        storyProgress: r.open_issues_count != null ? `${r.open_issues_count} open` : null,
+        lastProgress: [r.description || '(no description)'],
+        notes: null,
+        github: {
+          default_branch: r.default_branch,
+          stars: r.stargazers_count,
+          updated_at: r.updated_at,
+          private: r.private,
+        },
+      };
+    } catch { return null; }
+  }));
+  return results.filter(Boolean);
+}
+
+// Cache getProjects() for 5min — GitHub metadata doesn't change second-to-second,
+// and serial HTTP calls were making page loads take 20-30s on cold cache.
+let _projectsCache = { ts: 0, data: null };
+const PROJECTS_CACHE_TTL_MS = 300_000;
+async function getProjects() {
+  const now = Date.now();
+  if (_projectsCache.data && now - _projectsCache.ts < PROJECTS_CACHE_TTL_MS) return _projectsCache.data;
+  const cfg = loadConfig();
+  const tok = loadGithubToken();
+  const tracked = (cfg.github && Array.isArray(cfg.github.tracked_repos)) ? cfg.github.tracked_repos : [];
+  let data;
+  if (tok && tracked.length > 0) {
+    try {
+      data = await getGithubProjects(tok, tracked);
+      // If all 3 failed (empty array), fall back to local projects so the UI still renders
+      if (!data || data.length === 0) data = getLocalProjects();
+    } catch {
+      data = getLocalProjects();
+    }
+  } else {
+    data = getLocalProjects();
+  }
+  _projectsCache = { ts: now, data };
+  return data;
 }
 
 // ── Activity endpoint ───────────────────────────────────
@@ -978,6 +1397,15 @@ async function getSpotifyToken() {
 
 // ── Claude usage tracking ──
 
+// Claude rate-limit window + context window config.
+// Default cap of 2000 matches empirically what Claude Max (20x) reports;
+// real cap varies by plan. Override via CLAUDE_WINDOW_CAP env var to match
+// exactly what Claude Code's own "Current session XX% used" display shows.
+const CLAUDE_WINDOW_HOURS = 5;
+const CLAUDE_WINDOW_CAP = Number(process.env.CLAUDE_WINDOW_CAP || 2000);
+// Most Claude Code sessions here run on opus-4-7 1M. Override via env.
+const CLAUDE_CONTEXT_LIMIT = Number(process.env.CLAUDE_CONTEXT_LIMIT || 1_000_000);
+
 async function getClaudeUsage() {
   const claudeDir = join(process.env.HOME, '.claude');
   const projectsDir = join(claudeDir, 'projects');
@@ -1056,6 +1484,109 @@ async function getClaudeUsage() {
       .slice(0, 7)
       .map(([date, data]) => ({ date, ...data }));
 
+    // ── Current session & 5-hour rate-limit window ──
+    // "Current" is hard to pin down: subagent processes write their own
+    // jsonl files, so picking by mtime alone can accidentally select a
+    // short-lived sonnet subagent that wrote 5 turns in the last minute
+    // instead of the long-running opus session the user is actively in.
+    //
+    // Heuristic: among files modified in the last RECENT_WINDOW_MS, pick the
+    // one with the highest message count. That favours the long-running
+    // interactive session over transient subagent sessions.
+    const RECENT_WINDOW_MS = 15 * 60_000; // 15 min
+    const nowMs = Date.now();
+    const candidates = [];
+    const allTurns = [];
+    for (const pd of projectDirs) {
+      const pdPath = join(projectsDir, pd);
+      const files = readdirSync(pdPath).filter(f => f.endsWith('.jsonl'));
+      for (const file of files) {
+        try {
+          const fp = join(pdPath, file);
+          const stat = statSync(fp);
+          const content = readFileSync(fp, 'utf8');
+          const lines = content.split('\n').filter(Boolean);
+          let sessionContextTokens = 0;
+          let sessionMessages = 0;
+          let sessionLastTs = null;
+          let sessionModel = null;
+          let sessionId = file.replace('.jsonl', '');
+          for (const line of lines) {
+            try {
+              const entry = JSON.parse(line);
+              if (entry.isSidechain) continue;
+              const msg = entry.message || entry;
+              const u = msg.usage;
+              if (!u) continue;
+              const input = (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0);
+              const output = u.output_tokens || 0;
+              if (input === 0 && output === 0) continue;
+              sessionMessages++;
+              sessionContextTokens = input + output;
+              sessionLastTs = entry.timestamp || sessionLastTs;
+              if (msg.model) sessionModel = msg.model;
+              if (entry.timestamp) allTurns.push({ ts: entry.timestamp });
+            } catch {}
+          }
+          if (sessionMessages > 0) {
+            candidates.push({
+              sessionId,
+              model: sessionModel,
+              messages: sessionMessages,
+              contextTokens: sessionContextTokens,
+              lastActivity: sessionLastTs,
+              mtimeMs: stat.mtimeMs,
+              recentlyActive: (nowMs - stat.mtimeMs) <= RECENT_WINDOW_MS,
+            });
+          }
+        } catch {}
+      }
+    }
+    // Prefer: recently-active with the most messages.
+    // Fall back: most-recently-active overall if nothing's been active lately.
+    let latestTurn = null;
+    const recent = candidates.filter(c => c.recentlyActive);
+    if (recent.length > 0) {
+      recent.sort((a, b) => b.messages - a.messages || b.mtimeMs - a.mtimeMs);
+      latestTurn = recent[0];
+    } else if (candidates.length > 0) {
+      candidates.sort((a, b) => b.mtimeMs - a.mtimeMs);
+      latestTurn = candidates[0];
+    }
+
+    if (latestTurn) {
+      const limit = CLAUDE_CONTEXT_LIMIT;
+      results.session = {
+        sessionId: latestTurn.sessionId,
+        model: latestTurn.model,
+        messages: latestTurn.messages,
+        contextTokens: latestTurn.contextTokens,
+        contextLimit: limit,
+        contextPct: Math.round((latestTurn.contextTokens / limit) * 100),
+        lastActivity: latestTurn.ts,
+      };
+    }
+
+    // Rolling 5h window — count requests whose ts >= now - 5h
+    const now = Date.now();
+    const windowMs = CLAUDE_WINDOW_HOURS * 3600_000;
+    const windowStartMs = now - windowMs;
+    const inWindow = allTurns
+      .map(t => new Date(t.ts).getTime())
+      .filter(ms => Number.isFinite(ms) && ms >= windowStartMs)
+      .sort((a, b) => a - b);
+    const oldestInWindow = inWindow[0] || null;
+    const resetAtMs = oldestInWindow ? oldestInWindow + windowMs : now + windowMs;
+    results.window = {
+      hours: CLAUDE_WINDOW_HOURS,
+      cap: CLAUDE_WINDOW_CAP,
+      requests: inWindow.length,
+      pct: Math.min(100, Math.round((inWindow.length / CLAUDE_WINDOW_CAP) * 100)),
+      firstRequestAt: oldestInWindow ? new Date(oldestInWindow).toISOString() : null,
+      resetAt: new Date(resetAtMs).toISOString(),
+      minutesRemaining: Math.max(0, Math.round((resetAtMs - now) / 60000)),
+    };
+
   } catch {}
   return results;
 }
@@ -1123,6 +1654,153 @@ const server = createServer(async (req, res) => {
     return sendJson(res, ports);
   }
 
+  // ── User config ──
+  if (path === '/api/config' && req.method === 'GET') {
+    return sendJson(res, loadConfig());
+  }
+
+  if (path === '/api/config' && req.method === 'PUT') {
+    const body = await readBody(req);
+    if (!body) return sendJson(res, { error: 'body required' }, 400);
+    const merged = deepMerge(loadConfig(), body);
+    saveConfig(merged);
+    return sendJson(res, merged);
+  }
+
+  // ── Logo upload (data URL → file on disk) ──
+  if (path === '/api/config/logo' && req.method === 'POST') {
+    const body = await readBody(req);
+    if (!body?.slot || !body?.dataUrl) return sendJson(res, { error: 'slot and dataUrl required' }, 400);
+    if (!['full', 'short'].includes(body.slot)) return sendJson(res, { error: 'invalid slot' }, 400);
+    const m = String(body.dataUrl).match(/^data:(image\/[a-zA-Z+.-]+);base64,(.+)$/);
+    if (!m) return sendJson(res, { error: 'invalid data URL' }, 400);
+    const mime = m[1];
+    const buffer = Buffer.from(m[2], 'base64');
+    if (buffer.length > 2 * 1024 * 1024) return sendJson(res, { error: 'file exceeds 2MB' }, 400);
+    const extMap = { 'image/png': 'png', 'image/svg+xml': 'svg', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' };
+    const ext = extMap[mime];
+    if (!ext) return sendJson(res, { error: 'unsupported image type: ' + mime }, 400);
+    deleteUserLogoFiles(body.slot);
+    writeFileSync(join(__dirname, `user-logo-${body.slot}.${ext}`), buffer);
+    const cfg = loadConfig();
+    cfg.logo[body.slot] = `/user-logo/${body.slot}?v=${Date.now()}`;
+    saveConfig(cfg);
+    return sendJson(res, { ok: true, config: cfg });
+  }
+
+  // ── Serve user-uploaded logo ──
+  if (path.startsWith('/user-logo/') && req.method === 'GET') {
+    const slot = path.slice('/user-logo/'.length);
+    if (!['full', 'short'].includes(slot)) { res.writeHead(404); return res.end('Not found'); }
+    const filePath = findUserLogo(slot);
+    if (!filePath) { res.writeHead(404); return res.end('No custom logo'); }
+    const ext = extname(filePath).toLowerCase();
+    const mime = MIME_TYPES[ext] || 'application/octet-stream';
+    res.writeHead(200, { 'Content-Type': mime, 'Cache-Control': 'no-cache' });
+    return res.end(readFileSync(filePath));
+  }
+
+  // ── Habits: view / edit any day ──
+  if (path === '/api/habits/day' && req.method === 'GET') {
+    const date = url.searchParams.get('date') || getMelbourneDate();
+    const habits = ensureTodayHabits(loadHabits());
+    if (!habits.log[date]) {
+      const defaults = {};
+      for (const def of habits.definitions) defaults[def.id] = false;
+      habits.log[date] = defaults;
+    }
+    return sendJson(res, { date, definitions: habits.definitions, log: habits.log[date] });
+  }
+
+  // ── GitHub integration ──
+  if (path === '/api/github/status' && req.method === 'GET') {
+    const tok = loadGithubToken();
+    if (!tok) return sendJson(res, { linked: false });
+    return sendJson(res, { linked: true, username: tok.username });
+  }
+
+  if (path === '/api/github/link' && req.method === 'POST') {
+    const body = await readBody(req);
+    if (!body?.token) return sendJson(res, { error: 'token required' }, 400);
+    try {
+      const me = await githubGet('/user', body.token);
+      saveGithubToken({ token: body.token, username: me.login, linked_at: new Date().toISOString() });
+      const cfg = loadConfig();
+      cfg.github.username = me.login;
+      saveConfig(cfg);
+      return sendJson(res, { linked: true, username: me.login });
+    } catch (err) {
+      return sendJson(res, { error: 'Token validation failed: ' + err.message }, 400);
+    }
+  }
+
+  if (path === '/api/github/unlink' && req.method === 'POST') {
+    deleteGithubToken();
+    const cfg = loadConfig();
+    cfg.github.username = null;
+    cfg.github.tracked_repos = [];
+    saveConfig(cfg);
+    return sendJson(res, { linked: false });
+  }
+
+  if (path === '/api/github/repos' && req.method === 'GET') {
+    const tok = loadGithubToken();
+    if (!tok) return sendJson(res, { error: 'Not linked', repos: [] }, 401);
+    try {
+      const repos = await githubGet('/user/repos?per_page=100&sort=updated&affiliation=owner', tok.token);
+      return sendJson(res, {
+        repos: repos.map((r) => ({
+          full_name: r.full_name,
+          name: r.name,
+          description: r.description,
+          updated_at: r.updated_at,
+          private: r.private,
+          language: r.language,
+        })),
+      });
+    } catch (err) {
+      return sendJson(res, { error: err.message, repos: [] }, 500);
+    }
+  }
+
+  // ── Google Calendar unlink ──
+  if (path === '/api/gcal/unlink' && req.method === 'POST') {
+    try { if (existsSync(GCAL_TOKEN_FILE)) unlinkSync(GCAL_TOKEN_FILE); } catch {}
+    return sendJson(res, { connected: false });
+  }
+
+  if (path === '/api/operator-readiness' && req.method === 'GET') {
+    return sendJson(res, getReadiness());
+  }
+
+  if (path === '/api/behaviour-monitor' && req.method === 'GET') {
+    return sendJson(res, getBehaviourMonitor());
+  }
+
+  if (path === '/api/timers' && req.method === 'GET') {
+    const state = loadTimers();
+    if (state.pomodoro) resetPomodoroDailyCount(state.pomodoro);
+    return sendJson(res, state);
+  }
+
+  if (path === '/api/timers' && req.method === 'POST') {
+    try {
+      const body = await readBody(req);
+      const area = String(body.area || '');
+      const action = String(body.action || '');
+      const state = loadTimers();
+      if (area === 'pomodoro') pomodoroAction(state, action, body);
+      else if (area === 'stopwatch') stopwatchAction(state, action, body);
+      else if (area === 'deadlines') deadlinesAction(state, action, body);
+      else if (area === 'named') namedAction(state, action, body);
+      else return sendJson(res, { error: 'unknown area' }, 400);
+      saveTimers(state);
+      return sendJson(res, state);
+    } catch (err) {
+      return sendJson(res, { error: String(err?.message || err) }, 400);
+    }
+  }
+
   if (path === '/api/todos' && req.method === 'GET') {
     return sendJson(res, loadTodos());
   }
@@ -1134,6 +1812,7 @@ const server = createServer(async (req, res) => {
     const todo = {
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       text: body.text,
+      due: body.due || null, // ISO date string YYYY-MM-DD or null
       done: false,
       created: new Date().toISOString(),
     };
@@ -1150,6 +1829,7 @@ const server = createServer(async (req, res) => {
     if (idx === -1) return sendJson(res, { error: 'not found' }, 404);
     if (body.text !== undefined) todos[idx].text = body.text;
     if (body.done !== undefined) todos[idx].done = body.done;
+    if (body.due !== undefined) todos[idx].due = body.due || null;
     saveTodos(todos);
     return sendJson(res, todos[idx]);
   }
@@ -1208,7 +1888,7 @@ const server = createServer(async (req, res) => {
   }
 
   if (path === '/api/projects' && req.method === 'GET') {
-    return sendJson(res, getProjects());
+    return sendJson(res, await getProjects());
   }
 
   if (path === '/api/activity' && req.method === 'GET') {
@@ -1658,13 +2338,18 @@ const server = createServer(async (req, res) => {
     const body = await readBody(req);
     if (!body?.habit) return sendJson(res, { error: 'habit required' }, 400);
     const habits = ensureTodayHabits(loadHabits());
-    const today = getMelbourneDate();
-    if (habits.log[today][body.habit] === undefined) {
+    const date = body.date || getMelbourneDate();
+    if (!habits.log[date]) {
+      const defaults = {};
+      for (const def of habits.definitions) defaults[def.id] = false;
+      habits.log[date] = defaults;
+    }
+    if (habits.log[date][body.habit] === undefined) {
       return sendJson(res, { error: `Unknown habit: ${body.habit}` }, 400);
     }
-    habits.log[today][body.habit] = !habits.log[today][body.habit];
+    habits.log[date][body.habit] = !habits.log[date][body.habit];
     saveHabits(habits);
-    return sendJson(res, habits.log[today]);
+    return sendJson(res, habits.log[date]);
   }
 
   // ── State routes ──
@@ -1703,13 +2388,47 @@ const server = createServer(async (req, res) => {
     return sendJson(res, state.current);
   }
 
+  // ── Layout routes ──
+  if (path === '/api/layout' && req.method === 'GET') {
+    return sendJson(res, loadLayout());
+  }
+
+  if (path === '/api/layout' && req.method === 'POST') {
+    const body = await readBody(req);
+    if (!body || typeof body !== 'object') {
+      console.log(`[layout-POST] 400 — no body. raw body:`, body);
+      return sendJson(res, { error: 'body required' }, 400);
+    }
+    const stored = loadLayout();
+    if (body.current !== undefined) {
+      if (body.current !== null && !isValidLayoutMap(body.current)) {
+        console.log(`[layout-POST] 400 — invalid current. body.current:`, JSON.stringify(body.current));
+        return sendJson(res, { error: 'invalid current layout' }, 400);
+      }
+      stored.current = body.current;
+    }
+    if (body.defaults !== undefined) {
+      if (body.defaults !== null && !isValidLayoutMap(body.defaults)) {
+        console.log(`[layout-POST] 400 — invalid defaults. body.defaults:`, JSON.stringify(body.defaults));
+        return sendJson(res, { error: 'invalid defaults layout' }, 400);
+      }
+      stored.defaults = body.defaults;
+    }
+    stored.updated = new Date().toISOString();
+    saveLayout(stored);
+    const keys = body.current ? Object.keys(body.current).length : 0;
+    const dkeys = body.defaults ? Object.keys(body.defaults).length : 0;
+    console.log(`[layout-POST] 200 — saved (current=${keys} keys, defaults=${dkeys} keys)`);
+    return sendJson(res, stored);
+  }
+
   // ── Overview route ──
   if (path === '/api/overview' && req.method === 'GET') {
     const habits = ensureTodayHabits(loadHabits());
     const state = archiveStateIfNeeded(loadState());
     const today = getMelbourneDate();
 
-    const projects = getProjects().map((p) => ({
+    const projects = (await getProjects()).map((p) => ({
       id: p.id,
       name: p.name,
       framework: p.framework,
@@ -1748,6 +2467,15 @@ const server = createServer(async (req, res) => {
 
 server.listen(PORT, () => {
   console.log(`Dashboard running at http://localhost:${PORT}`);
+  // Pre-warm expensive caches so the first browser request doesn't block on
+  // execSync(git log) + GitHub fetches. These run non-blockingly after listen()
+  // resolves; if they throw we ignore (real requests will retry).
+  setImmediate(async () => {
+    const t0 = Date.now();
+    try { getReadiness(); } catch {}
+    try { await getProjects(); } catch {}
+    console.log(`[warmup] readiness + projects cached in ${Date.now() - t0}ms`);
+  });
   // Auto-open browser
   const cmd =
     process.platform === 'darwin'
