@@ -110,16 +110,18 @@ fi
 
 if grep -q 'warnings: `git_maintenance_warn`' /tmp/pivot-smoke-status-board.txt; then
   ok 'status board surfaces git maintenance warning'
+elif grep -q 'warnings: `none`' /tmp/pivot-smoke-status-board.txt; then
+  ok 'status board surfaces no-warning state'
 else
-  bad 'status board missing git maintenance warning'
+  bad 'status board missing warning/no-warning state'
 fi
 
 if grep -q 'Pivot Bot Lab next action' /tmp/pivot-smoke-next-action.txt \
   && grep -q 'stale_local_ohlcv_confluence' /tmp/pivot-smoke-next-action.txt \
-  && grep -q 'git_maintenance_warn' /tmp/pivot-smoke-next-action.txt; then
-  ok 'next action includes blocker and warning'
+  && { grep -q 'warnings: git_maintenance_warn' /tmp/pivot-smoke-next-action.txt || grep -q 'warnings: none' /tmp/pivot-smoke-next-action.txt; }; then
+  ok 'next action includes blocker and warning/no-warning state'
 else
-  bad 'next action missing blocker/warning'
+  bad 'next action missing blocker/warning state'
 fi
 
 if grep -q 'Wrote JSON:' /tmp/pivot-smoke-snapshot.txt \

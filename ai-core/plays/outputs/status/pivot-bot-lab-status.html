@@ -30,12 +30,12 @@ code { color:#b8e1ff; }
 <body>
 <main>
 <h1>Pivot Bot Lab Status</h1>
-<div class="sub">Generated UTC: <code>2026-05-22T12:04:36Z</code> · local inspection only · no trading/network/keys/containers</div>
+<div class="sub">Generated UTC: <code>2026-06-14T15:58:23Z</code> · local inspection only · no trading/network/keys/containers</div>
 
 <div class="grid">
-  <section class="card"><h2>Health</h2><span class="badge ok">✅ Doctor</span><span class="badge ok">✅ Script audit</span><span class="badge warn">⚠️ Git health</span><span class="badge block">🛑 Paper readiness</span></section>
+  <section class="card"><h2>Health</h2><span class="badge ok">✅ Doctor</span><span class="badge ok">✅ Script audit</span><span class="badge ok">✅ Git health</span><span class="badge block">🛑 Paper readiness</span></section>
   <section class="card"><h2>Current blocker</h2><p class="block-text">stale_local_ohlcv_confluence</p><p>Status JSON: <code>blocked</code></p></section>
-  <section class="card"><h2>Status warnings</h2><ul class="warn"><li><code>git_maintenance_warn</code></li></ul></section>
+  <section class="card"><h2>Status warnings</h2><p>none</p></section>
   <section class="card"><h2>Recommended next move</h2><p>Run refresh approval preflight; if Yuji approves, refresh Binance 4h BTC/ETH/SOL and run post-refresh pipeline.</p></section>
 </div>
 
@@ -52,12 +52,12 @@ code { color:#b8e1ff; }
 <section class="card"><h2>Snapshot archive</h2><ul><li>Index: <code>ai-core/plays/outputs/status/snapshots/index.md</code></li><li>Latest JSON: <code>ai-core/plays/outputs/status/snapshots/latest.json</code></li><li>Latest Markdown: <code>ai-core/plays/outputs/status/snapshots/latest.md</code></li></ul><pre>./ai-core/millionaire/agents/bot-lab/bin/snapshot-status.sh
 ./ai-core/millionaire/agents/bot-lab/bin/snapshot-index.sh</pre></section>
 
-<section class="card"><h2>Latest commits</h2><pre>f6fc9871 feat(agents): add pivot snapshot index
-532de95e feat(agents): add latest pivot snapshot pointers
-0556814f feat(agents): add pivot status snapshots
-409249bb feat(agents): add pivot next-action command
-0ac507a0 feat(agents): surface pivot status warnings
-2487bd24 feat(agents): include git health in pivot status</pre></section>
+<section class="card"><h2>Latest commits</h2><pre>33f4c89e feat: pause hourly Telegram trade checkpoints via flag-file guard
+59d48594 fix(dashboard): track real dashboard, fix workspace path, repair logos
+9825d9f0 feat(scripts): add perfect continue tapper
+a6c10df4 chore(workspace): register parallax-studios in projects.json
+3c16b908 feat(agents): surface pivot snapshot archive
+f6fc9871 feat(agents): add pivot snapshot index</pre></section>
 
 <section class="card"><h2>Readiness gate output</h2><pre>
 2) Draft config safety

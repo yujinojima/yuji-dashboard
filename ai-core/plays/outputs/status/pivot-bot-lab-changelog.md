@@ -1,22 +1,23 @@
 # Pivot Bot Lab changelog
 
-Generated UTC: 2026-05-22T12:04:32Z
-Git HEAD: `f6fc9871`
+Generated UTC: 2026-06-14T15:58:20Z
+Git HEAD: `33f4c89e`
 Since: `2026-05-22 20:00`
 
 ## Current shared state
 
 - status: `blocked`
 - blockers: `stale_local_ohlcv_confluence`
-- warnings: `git_maintenance_warn`
+- warnings: `none`
 - next action: Run refresh approval preflight; if Yuji approves, refresh Binance 4h BTC/ETH/SOL and run post-refresh pipeline.
 - doctor: `pass`
 - script audit: `pass`
-- git health: `warn`
+- git health: `pass`
 - paper readiness: `blocked`
 
 ## Features
 
+- `3c16b908` feat(agents): surface pivot snapshot archive
 - `f6fc9871` feat(agents): add pivot snapshot index
 - `532de95e` feat(agents): add latest pivot snapshot pointers
 - `0556814f` feat(agents): add pivot status snapshots
