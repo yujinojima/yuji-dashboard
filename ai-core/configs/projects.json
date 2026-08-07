@@ -1,64 +1,57 @@
 {
   "projects": {
     "allok8r": {
-      "path": "/home/yuji/Desktop/Yuji Project/ALLOK8R",
+      "path": "/home/yuji/Desktop/YujiProject/ALLOK8R",
       "type": "web-app",
+      "category": "web-app",
       "stack": "Next.js 15 + TypeScript + Tailwind + Supabase + Drizzle ORM",
       "ralph_enabled": true,
       "notes": "Team/event management SaaS. Source of truth is ALLOK8R.html. Uses Ralph agent loop."
     },
     "the_life_experiment": {
-      "path": "/home/yuji/Desktop/Yuji Project/The-Life-Experiment",
+      "path": "/home/yuji/Desktop/YujiProject/The-Life-Experiment",
       "type": "web-app",
+      "category": "web-app",
       "stack": "Nuxt 4 + Vue 3 + TypeScript + Tailwind + Drizzle ORM + PWA",
       "ralph_enabled": true,
       "notes": "AI-powered fitness/training coach platform. Uses Ralph agent loop."
     },
     "yujielectron": {
-      "path": "/home/yuji/Desktop/Yuji Project/YujiElectron",
+      "path": "/home/yuji/Desktop/YujiProject/YujiElectron",
       "type": "desktop-app",
+      "category": "dormant",
       "stack": "Electron 29 + Electron Forge",
       "ralph_enabled": false,
-      "notes": "Minimal desktop app wrapper. No Claude/agent setup. Possibly dormant."
-    },
-    "ralph": {
-      "path": "/home/yuji/Desktop/Yuji Project/ralph",
-      "type": "automation-framework",
-      "stack": "Bash + Claude Code/Amp",
-      "ralph_enabled": false,
-      "notes": "The Ralph meta-framework itself. Defines the autonomous agent loop pattern used by other projects."
-    },
-    "everything_claude_code": {
-      "path": "/home/yuji/Desktop/Yuji Project/everything-claude-code",
-      "type": "agent-framework-resource",
-      "stack": "Node.js 18+ (CommonJS) + Markdown",
-      "ralph_enabled": false,
-      "notes": "Production library: 36 agents, 150 skills, 68 commands, hooks, scripts. Primary source of reusable Claude resources."
+      "notes": "Minimal desktop app wrapper. No Claude/agent setup. Dormant."
     },
     "polymarket_bot": {
-      "path": "/home/yuji/Desktop/Yuji Project/polymarket-bot",
+      "path": "/home/yuji/Desktop/YujiProject/polymarket-bot",
       "type": "trading-bot",
+      "category": "trading-bot",
       "stack": "Python 3.10 + py-clob-client + httpx + websockets",
       "ralph_enabled": false,
       "notes": "Polymarket prediction market trading bot. Arb + spread strategies. Dry-run by default."
     },
     "freqtrade": {
-      "path": "/home/yuji/Desktop/Yuji Project/freqtrade",
+      "path": "/home/yuji/Desktop/YujiProject/freqtrade",
       "type": "trading-bot",
+      "category": "trading-bot",
       "stack": "Python + Freqtrade + Docker",
       "ralph_enabled": false,
-      "notes": "Freqtrade crypto trading bot. Docker-based. Strategies in user_data/strategies/. Config in user_data/config.json."
+      "notes": "Freqtrade crypto trading bot. Docker-based. Strategies in user_data/strategies/. Config in user_data/config.json. Canonical OHLCV data lives in user_data/data — see _archive/2026-08-07-cleanup/README.md for a pending duplicate-data reconciliation task."
     },
-    "lldashboard": {
-      "path": "/home/yuji/Desktop/Yuji Project/yujidashboard",
+    "yujidashboard": {
+      "path": "/home/yuji/Desktop/YujiProject/yujidashboard",
       "type": "web-app",
+      "category": "web-app",
       "stack": "Node.js + Vanilla HTML/CSS/JS",
       "ralph_enabled": false,
-      "notes": "Personal ops dashboard. Habits, state tracking, project overview, team management, todo list."
+      "notes": "Personal ops dashboard. Habits, state tracking, project overview, team management, todo list. Launched via root start.sh -> yujidashboard/launch-dashboard.sh (single source of truth for its data files)."
     },
     "social_media_manager": {
-      "path": "/home/yuji/Desktop/Yuji Project/social-media-manager",
+      "path": "/home/yuji/Desktop/YujiProject/social-media-manager",
       "type": "toolkit",
+      "category": "content-toolkit",
       "stack": "Node.js 20+ (ES modules) + Express + SQLite",
       "ralph_enabled": false,
       "notes": "Social media automation toolkit. Independent tools: ig-dm-bot, link-tracker, story-reply-bot, lead-crm, analytics-dashboard, content-scheduler."
@@ -66,6 +59,7 @@
     "yujinojimasite": {
       "path": "/home/yuji/Desktop/YujiProject/yujinojimasite",
       "type": "web-app",
+      "category": "web-app",
       "stack": "Next.js 15 + TypeScript + Tailwind v4 + Supabase + Drizzle ORM + Resend",
       "ralph_enabled": true,
       "notes": "Personal-brand lead-gen site for Yuji Nojima (yujinojima.com). PT + behaviour change coaching funnel. V1: landing + form + Calendly. V2: behaviour diagnostic + account claim. V3: programs/cohorts (may migrate cohort layer to parallax-studios). Mandatory skills: frontend-design, design-system, brand-voice, content-engine."
@@ -73,12 +67,61 @@
     "parallax_studios": {
       "path": "/home/yuji/Desktop/YujiProject/parallax-studios",
       "type": "web-app",
+      "category": "web-app",
       "stack": "Nuxt 3 + Vue 3 + TypeScript + Tailwind v4 + Neon Postgres + Drizzle ORM + Anthropic Claude SDK + PWA",
       "ralph_enabled": true,
       "branch": "feat/v5-rebuild",
       "notes": "Dependency-graph productivity + AI training app (Focus OS / Life OS tiers). PRD: prd.json. Sprint-11 = Beta Billing (Stripe + Apple Pay + 30-day public beta trial, revenue-DIRECT, <30d). Pricing UI exists in pages/pricing.vue; useTier composable wired; checkout/webhook layer pending. Beta scope: public — any signup gets 30-day trial.",
       "revenue_tag": "REVENUE-DIRECT",
       "time_to_revenue": "<30d"
+    },
+    "millionaire": {
+      "path": "/home/yuji/Desktop/YujiProject/ai-core/millionaire",
+      "type": "agent-subsystem",
+      "category": "agent-subsystem",
+      "stack": "Bash + Claude Code/Codex agent loop (scout/conductor/worker) + cron",
+      "ralph_enabled": false,
+      "notes": "Autonomous crypto/trading research and decision loop, nested inside ai-core rather than a standalone checkout. Orchestrates TradingView scouting, Freqtrade validation, and weighted primitive scoring/promotion. See ai-core/millionaire/RESTRUCTURE-NOTES.md and EXECUTION-WIRING.md for its own operating model."
+    },
+    "project_crypto_automation": {
+      "path": "/home/yuji/Desktop/YujiProject/project-crypto-automation",
+      "type": "trading-bot",
+      "category": "trading-bot",
+      "stack": "Node.js monorepo (apps/cockpit) + Freqtrade integration",
+      "ralph_enabled": false,
+      "notes": "Freqtrade/TradingView optimization automation with a cockpit app. See docs/freqtrade-tradingview-optimization.md."
+    },
+    "project_yula": {
+      "path": "/home/yuji/Desktop/YujiProject/project-yula",
+      "type": "trading-bot",
+      "category": "trading-bot",
+      "stack": "Node.js/TypeScript monorepo (apps/ + packages/)",
+      "ralph_enabled": false,
+      "notes": "Crypto regime-detection and backtesting research monorepo: HMM trainer/replay, backtest-fit/state, liquidations-ws, market-ticks-backfill, kill-switch, paper trading, falsification/trust packages."
+    },
+    "monash_research": {
+      "path": "/home/yuji/Desktop/YujiProject/monash-research",
+      "type": "research",
+      "category": "research",
+      "stack": "Markdown + Claude agents (research/writing pipeline)",
+      "ralph_enabled": false,
+      "notes": "Coordinates research and writing for the Monash EDF5614 Research Project. Master draft: MASTER_ASSIGNMENT.md. See CLAUDE_PROJECT_BRIEF.md."
+    },
+    "obsidian_trade_journals": {
+      "path": "/home/yuji/Desktop/YujiProject/obsidian_trade_journals",
+      "type": "knowledge-base",
+      "category": "research",
+      "stack": "Obsidian vault (Markdown)",
+      "ralph_enabled": false,
+      "notes": "Trade journaling vault."
+    },
+    "ynojima_mk5": {
+      "path": "/home/yuji/Desktop/YujiProject/ynojima-mk5",
+      "type": "web-app",
+      "category": "dormant",
+      "stack": "React (Create React App + craco) + Material UI",
+      "ralph_enabled": false,
+      "notes": "Earlier iteration of Yuji's personal site, superseded by yujinojimasite. Kept for reference; not actively developed."
     }
   }
 }

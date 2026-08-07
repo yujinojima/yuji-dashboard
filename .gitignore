@@ -3,6 +3,10 @@
 .env.*
 !.env.example
 
+# Cleanup archive and personal files — not project source, kept out of git history
+/_archive/
+/personal/
+
 todos.json
 priorities.json
 habits.json
