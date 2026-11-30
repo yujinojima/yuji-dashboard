@@ -1,0 +1,123 @@
+#!/usr/bin/env bash
+# Test runner for ai-core/harness. Bash 3.2 compatible.
+# Usage: bash ai-core/harness/tests/run.sh [test_name_filter]
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+H="$(cd "$HERE/.." && pwd)"   # harness dir under test
+PASSED=0
+FAILED=0
+FILTER="${1:-}"
+
+# ---------- helpers ----------
+
+new_root() {
+  # Creates a fixture harness root (with a space in its path) and echoes it.
+  local tmp
+  tmp="$(mktemp -d)"
+  mkdir -p "$tmp/Yuji Root/agents" "$tmp/Yuji Root/skills"
+  printf '%s' "$tmp/Yuji Root"
+}
+
+mk_agent() { # root name [frontmatter-name]
+  local n="${3:-$2}"
+  printf -- '---\nname: %s\ndescription: test agent %s\n---\nbody\n' "$n" "$2" > "$1/agents/$2.md"
+}
+
+mk_skill() { # root name [body]
+  mkdir -p "$1/skills/$2"
+  printf -- '---\nname: %s\ndescription: test skill %s\n---\n%s\n' "$2" "$2" "${3:-body}" > "$1/skills/$2/SKILL.md"
+}
+
+tree_sum() { # dir -> checksum of all paths, link targets and file contents
+  ( cd "$1" 2>/dev/null || exit 0
+    find . -print | LC_ALL=C sort | while IFS= read -r p; do
+      if [ -L "$p" ]; then printf 'L %s %s\n' "$p" "$(readlink "$p")"
+      elif [ -f "$p" ]; then printf 'F %s %s\n' "$p" "$(shasum -a 256 < "$p" | cut -d' ' -f1)"
+      else printf 'D %s\n' "$p"; fi
+    done ) | shasum -a 256 | cut -d' ' -f1
+}
+
+flag() { echo x >> "$FAILFLAG"; return 1; }
+assert_eq() { [ "$1" = "$2" ] || { flag; echo "    expected: [$2]"; echo "    actual:   [$1]"; return 1; }; }
+assert_contains() { case "$1" in *"$2"*) return 0;; esac; flag; echo "    missing: [$2]"; echo "    in: [$1]"; return 1; }
+assert_link_to() { [ -L "$1" ] && [ "$(readlink "$1")" = "$2" ] || { flag; echo "    $1 is not a link to $2 (got: $(readlink "$1" 2>/dev/null))"; return 1; }; }
+
+run_test() {
+  local name="$1"
+  [ -n "$FILTER" ] && case "$name" in *"$FILTER"*) ;; *) return;; esac
+  local out rc=0
+  FAILFLAG="$(mktemp)"; export FAILFLAG
+  out="$( ( "$name" ) 2>&1 )" || rc=$?
+  if [ "$rc" -eq 0 ] && [ ! -s "$FAILFLAG" ]; then
+    PASSED=$((PASSED + 1)); echo "PASS $name"
+  else
+    FAILED=$((FAILED + 1)); echo "FAIL $name"; [ -n "$out" ] && echo "$out" | sed 's/^/  /'
+  fi
+}
+
+# ---------- Task 1: manifest / lib / check ----------
+
+test_manifest_entries_filters_by_machine() {
+  local r; r="$(new_root)"
+  printf 'agent a linux,mac\nskill s mac\n' > "$r/manifest.txt"
+  local lin mac
+  lin="$(HARNESS_ROOT="$r" bash -c '. "$1/lib.sh"; manifest_entries linux' _ "$H")"
+  mac="$(HARNESS_ROOT="$r" bash -c '. "$1/lib.sh"; manifest_entries mac' _ "$H")"
+  assert_eq "$lin" "$(printf 'agent\ta')"
+  assert_eq "$mac" "$(printf 'agent\ta\nskill\ts')"
+}
+
+test_check_missing_source_fails() {
+  local r; r="$(new_root)"
+  printf 'agent ghost linux\n' > "$r/manifest.txt"
+  local out rc=0
+  out="$(HARNESS_ROOT="$r" bash "$H/check.sh")" || rc=$?
+  assert_eq "$rc" 1
+  assert_contains "$out" "FAIL: agent ghost: missing agents/ghost.md"
+}
+
+test_check_frontmatter_name_mismatch_fails() {
+  local r; r="$(new_root)"
+  mk_agent "$r" a b
+  printf 'agent a linux\n' > "$r/manifest.txt"
+  local out rc=0
+  out="$(HARNESS_ROOT="$r" bash "$H/check.sh")" || rc=$?
+  assert_eq "$rc" 1
+  assert_contains "$out" "FAIL: agent a: frontmatter name is 'b'"
+}
+
+test_check_bad_target_fails() {
+  local r; r="$(new_root)"
+  mk_agent "$r" a
+  printf 'agent a windows\n' > "$r/manifest.txt"
+  local out rc=0
+  out="$(HARNESS_ROOT="$r" bash "$H/check.sh")" || rc=$?
+  assert_eq "$rc" 1
+  assert_contains "$out" "FAIL: bad target 'windows'"
+}
+
+test_check_dangling_skill_ref_fails() {
+  local r; r="$(new_root)"
+  mk_skill "$r" s 'Read ~/.claude/skills/other/agents/x.md and follow it.'
+  mk_skill "$r" other
+  printf 'skill s mac\nskill other linux\n' > "$r/manifest.txt"
+  local out rc=0
+  out="$(HARNESS_ROOT="$r" bash "$H/check.sh")" || rc=$?
+  assert_eq "$rc" 1
+  assert_contains "$out" "FAIL: skill s references ~/.claude/skills/other (not installed on mac)"
+}
+
+test_check_clean_fixture_passes() {
+  local r; r="$(new_root)"
+  mk_agent "$r" a
+  mk_skill "$r" s 'Read ~/.claude/skills/s/agents/x.md'
+  printf '# comment\nagent a linux,mac\n\nskill s mac\nretire agent old mac\n' > "$r/manifest.txt"
+  HARNESS_ROOT="$r" bash "$H/check.sh" >/dev/null
+}
+
+# ---------- run ----------
+
+for t in $(declare -F | awk '{print $3}' | grep '^test_'); do run_test "$t"; done
+echo "---"
+echo "passed: $PASSED  failed: $FAILED"
+[ "$FAILED" -eq 0 ]

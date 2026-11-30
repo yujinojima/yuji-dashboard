@@ -1,0 +1,45 @@
+# AI harness manifest — Linux ai-core is the source of truth.
+# kind    name                      targets      (agent -> agents/<name>.md, skill -> skills/<name>/)
+# retire  <kind> <name>             targets      (move an existing install to backups)
+# Edit here, then: bash ai-core/harness/check.sh && bash ai-core/harness/install.sh linux && bash ai-core/harness/sync-mac.sh
+
+# --- shared workers (Linux + Mac light) ---
+agent     code-reviewer             linux,mac
+agent     tdd-guide                 linux,mac
+agent     build-error-resolver      linux,mac
+agent     security-reviewer         linux,mac
+agent     epistem                   linux,mac
+agent     debugger                  linux,mac
+
+# --- process skills ---
+skill     conductor                 linux,mac
+skill     goal-orchestrator         linux,mac
+skill     day-manager               mac
+
+# --- Linux-only workspace agents (Tron is a system prompt, see tron/, not an agent) ---
+agent     architect                 linux
+agent     backend-builder           linux
+agent     behaviour-manager         linux
+agent     content-strategist        linux
+agent     copywriter                linux
+agent     dashboard-designer        linux
+agent     database-reviewer         linux
+agent     director                  linux
+agent     doc-updater               linux
+agent     e2e-runner                linux
+agent     fitness-coach             linux
+agent     frontend-builder          linux
+agent     ideator                   linux
+agent     money-maker               linux
+agent     performance-optimizer     linux
+agent     planner                   linux
+agent     refactor-cleaner          linux
+agent     researcher                linux
+agent     social-media-manager      linux
+agent     typescript-reviewer       linux
+agent     ux-researcher             linux
+agent     video-producer            linux
+
+# --- retired on Mac (replaced by epistem / tdd-guide) ---
+retire    agent explainer             mac
+retire    agent test-writer           mac
