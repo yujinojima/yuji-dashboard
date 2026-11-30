@@ -15,3 +15,6 @@ spotify-token.json
 project-goals.json
 day-planner.json
 gcal-token.json
+
+# harness: per-machine agent symlinks (ai-core/harness/install.sh linux)
+.claude/agents/
