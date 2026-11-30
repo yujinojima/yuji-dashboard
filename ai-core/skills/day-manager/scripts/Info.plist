@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleExecutable</key>
+	<string>cal</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.yujinojima.day-manager.cal</string>
+	<key>CFBundleName</key>
+	<string>day-manager-cal</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>day-manager reads your calendar to plan your day and adds focus blocks you approve.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>day-manager reads your calendar to plan your day.</string>
+</dict>
+</plist>

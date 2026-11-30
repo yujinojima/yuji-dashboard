@@ -1,0 +1,18 @@
+#!/bin/zsh
+# Runs the calendar helper as a small app bundle (DayManagerCal.app) so macOS
+# attributes calendar permission to it and can show the access prompt.
+# Builds the bundle on first run, or after cal.swift / Info.plist change.
+dir="${0:A:h}"
+app="$dir/DayManagerCal.app"
+bin="$app/Contents/MacOS/cal"
+if [[ ! -x "$bin" || "$dir/cal.swift" -nt "$bin" || "$dir/Info.plist" -nt "$bin" ]]; then
+  mkdir -p "$app/Contents/MacOS"
+  cp "$dir/Info.plist" "$app/Contents/Info.plist"
+  swiftc -O "$dir/cal.swift" -o "$bin" 2>&1 || exit 1
+  codesign -s - -f "$app" 2>/dev/null
+fi
+tmp=$(mktemp -d)
+open -n -W -a "$app" --stdout "$tmp/out" --stderr "$tmp/err" --args "$@"
+cat "$tmp/out"; cat "$tmp/err" >&2
+[[ -s "$tmp/err" ]] && { rm -rf "$tmp"; exit 1; }
+rm -rf "$tmp"
