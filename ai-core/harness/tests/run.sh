@@ -298,6 +298,13 @@ test_sync_drift_detects_new_file() {
   assert_eq "$(cat "$t/skills/s/notes.md" 2>/dev/null)" "new on mac"
 }
 
+test_sync_clean_resync_reports_no_drift() {
+  local r t; r="$(sync_fixture)"; t="$r/../mh/.yuji-ai"; mkdir -p "$r/../mh"
+  syn "$r" "$t" >/dev/null
+  assert_eq "$(syn "$r" "$t" --diff)" "No Mac-side edits."
+  syn "$r" "$t" >/dev/null
+}
+
 # ---------- run ----------
 
 for t in $(declare -F | awk '{print $3}' | grep '^test_'); do run_test "$t"; done

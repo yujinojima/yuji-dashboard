@@ -73,8 +73,9 @@ while IFS="$(printf '\t')" read -r kind name; do
 done <<EOF
 $(manifest_entries mac)
 EOF
-( cd "$STAGE" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256 > "$STAGE/.sync-manifest.tmp" ) \
-  && mv "$STAGE/.sync-manifest.tmp" "$STAGE/.sync-manifest"
+SUMS="$(mktemp)"   # outside STAGE so the list never includes itself
+( cd "$STAGE" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256 > "$SUMS" ) \
+  && mv "$SUMS" "$STAGE/.sync-manifest" || die "could not checksum the bundle"
 
 # 4. Upload to <root>.incoming, then swap atomically (old tree kept as .prev until the swap succeeds).
 remote 'rm -rf "$R.incoming" && mkdir -p "$R.incoming"' || die "could not prepare $ROOT.incoming on the Mac"
