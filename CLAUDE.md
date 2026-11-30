@@ -88,6 +88,15 @@ Full registry: `ai-core/docs/agent-registry.md`
 - Workspace skills: `ai-core/skills/` (ralph, prd, and others)
 - ECC skills library: installed globally (150 skills), invoke by name via the Skill tool
 
+## Shared AI Harness (Linux ↔ MacBook)
+
+`ai-core/harness/manifest.txt` decides which agents and skills each machine gets. Linux `ai-core` is the source of truth; the MacBook gets a light mirror (Tron light profile, conductor, goal-orchestrator, day-manager, six worker agents) at `~/.yuji-ai`.
+
+- Edit agents, skills and Tron here, never on the Mac. Tron = `ai-core/tron/core.md` + `profiles/<machine>.md`, built by `ai-core/harness/build-tron.sh`.
+- After editing: `bash ai-core/harness/check.sh && bash ai-core/harness/install.sh linux && bash ai-core/harness/sync-mac.sh`.
+- `sync-mac.sh` refuses to overwrite Mac-side edits (`--diff` to inspect, `--force` to discard).
+- Tests: `bash ai-core/harness/tests/run.sh`.
+
 ## Ralph Pattern
 
 ALLOK8R and The-Life-Experiment use the Ralph autonomous agent loop:
