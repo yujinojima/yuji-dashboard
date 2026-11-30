@@ -115,6 +115,85 @@ test_check_clean_fixture_passes() {
   HARNESS_ROOT="$r" bash "$H/check.sh" >/dev/null
 }
 
+# ---------- Task 3: install.sh ----------
+
+install_fixture() { # echoes root; creates agents a,b skill s; HOME + workspace siblings
+  local r; r="$(new_root)"
+  mk_agent "$r" a; mk_agent "$r" b; mk_skill "$r" s
+  printf 'agent a linux,mac\nagent b linux,mac\nskill s linux,mac\nretire agent explainer mac\n' > "$r/manifest.txt"
+  mkdir -p "$r/../home" "$r/../ws"
+  printf '%s' "$r"
+}
+inst() { # root machine [args...]
+  local r="$1" m="$2"; shift 2
+  HOME="$r/../home" YUJI_WORKSPACE="$r/../ws" HARNESS_ROOT="$r" bash "$H/install.sh" "$m" "$@"
+}
+
+test_install_links_entries() {
+  local r; r="$(install_fixture)"
+  inst "$r" mac >/dev/null
+  assert_link_to "$r/../home/.claude/agents/a.md" "$r/agents/a.md"
+  assert_link_to "$r/../home/.claude/skills/s" "$r/skills/s"
+}
+
+test_install_linux_agents_go_to_workspace() {
+  local r; r="$(install_fixture)"
+  inst "$r" linux >/dev/null
+  assert_link_to "$r/../ws/.claude/agents/a.md" "$r/agents/a.md"
+  assert_eq "$([ -e "$r/../home/.claude/agents/a.md" ] && echo exists || echo absent)" absent
+  assert_link_to "$r/../home/.claude/skills/s" "$r/skills/s"
+}
+
+test_install_backs_up_real_files() {
+  local r; r="$(install_fixture)"
+  mkdir -p "$r/../home/.claude/skills/s"; echo keep > "$r/../home/.claude/skills/s/x"
+  inst "$r" mac >/dev/null
+  assert_link_to "$r/../home/.claude/skills/s" "$r/skills/s"
+  local found; found="$(ls "$r"/../home/.claude/backups/harness-*/skills/s/x 2>/dev/null | head -1)"
+  assert_eq "$(cat "$found" 2>/dev/null)" keep
+}
+
+test_install_idempotent() {
+  local r; r="$(install_fixture)"
+  inst "$r" mac >/dev/null
+  local out; out="$(inst "$r" mac)"
+  assert_contains "$out" "ok "
+  assert_eq "$(echo "$out" | grep -v '^ok ' | grep -c .)" 0
+  assert_link_to "$r/../home/.claude/agents/a.md" "$r/agents/a.md"
+  assert_eq "$(ls -d "$r"/../home/.claude/backups/harness-* 2>/dev/null | grep -c .)" 0
+}
+
+test_install_prunes_stale_links() {
+  local r; r="$(install_fixture)"
+  inst "$r" mac >/dev/null
+  ln -s /tmp/foreign-target "$r/../home/.claude/agents/foreign.md"
+  printf 'agent a linux,mac\nskill s linux,mac\n' > "$r/manifest.txt"
+  inst "$r" mac >/dev/null
+  assert_eq "$([ -L "$r/../home/.claude/agents/b.md" ] && echo present || echo pruned)" pruned
+  assert_link_to "$r/../home/.claude/agents/foreign.md" /tmp/foreign-target
+  assert_link_to "$r/../home/.claude/agents/a.md" "$r/agents/a.md"
+}
+
+test_install_retire_moves_to_backup() {
+  local r; r="$(install_fixture)"
+  mkdir -p "$r/../home/.claude/agents"; echo old > "$r/../home/.claude/agents/explainer.md"
+  inst "$r" mac >/dev/null
+  assert_eq "$([ -e "$r/../home/.claude/agents/explainer.md" ] && echo present || echo gone)" gone
+  assert_eq "$(cat "$r"/../home/.claude/backups/harness-*/agents/explainer.md 2>/dev/null)" old
+}
+
+test_install_dry_run_changes_nothing() {
+  local r; r="$(install_fixture)"
+  mkdir -p "$r/../home/.claude/skills/s"; echo keep > "$r/../home/.claude/skills/s/x"
+  local before after out
+  before="$(tree_sum "$r/../home")"
+  out="$(inst "$r" mac --dry-run)"
+  after="$(tree_sum "$r/../home")"
+  assert_eq "$after" "$before"
+  assert_contains "$out" "backup "
+  assert_contains "$out" "link "
+}
+
 # ---------- run ----------
 
 for t in $(declare -F | awk '{print $3}' | grep '^test_'); do run_test "$t"; done
