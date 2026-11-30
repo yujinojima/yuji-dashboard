@@ -223,6 +223,81 @@ test_build_tron_check_detects_stale() {
   assert_contains "$out" "FAIL: tron/build/tron-linux.md is stale"
 }
 
+# ---------- Task 6: sync-mac.sh ----------
+
+sync_fixture() { # root with mac agent 'debugger', linux-only agent 'director', mac skill s, tron build
+  local r; r="$(new_root)"
+  mk_agent "$r" debugger; mk_agent "$r" director; mk_skill "$r" s
+  mkdir -p "$r/tron/build"; printf 'TRON MAC\n' > "$r/tron/build/tron-mac.md"
+  printf 'agent debugger linux,mac\nagent director linux\nskill s mac\n' > "$r/manifest.txt"
+  printf '%s' "$r"
+}
+syn() { # root target [args...]
+  local r="$1" t="$2"; shift 2
+  HARNESS_ROOT="$r" SYNC_LOCAL_TARGET="$t" bash "$H/sync-mac.sh" --no-install "$@"
+}
+
+test_sync_copies_only_mac_entries() {
+  local r t; r="$(sync_fixture)"; t="$r/../mac home/.yuji-ai"
+  mkdir -p "$r/../mac home"
+  syn "$r" "$t" >/dev/null
+  assert_eq "$(cat "$t/agents/debugger.md" | head -2 | tail -1)" "name: debugger"
+  assert_eq "$([ -e "$t/agents/director.md" ] && echo present || echo absent)" absent
+  assert_eq "$(cat "$t/tron/build/tron-mac.md")" "TRON MAC"
+  assert_eq "$([ -f "$t/harness/install.sh" ] && [ -f "$t/harness/manifest.txt" ] && echo yes)" yes
+  assert_eq "$([ -f "$t/skills/s/SKILL.md" ] && echo yes)" yes
+}
+
+test_sync_unreachable_leaves_target() {
+  local r t; r="$(sync_fixture)"; t="$r/../mh/.yuji-ai"
+  mkdir -p "$t"; echo existing > "$t/keep"
+  local before rc=0 err
+  before="$(tree_sum "$r/../mh")"
+  err="$(SYNC_FAKE_UNREACHABLE=1 syn "$r" "$t" 2>&1 >/dev/null)" || rc=$?
+  assert_eq "$rc" 1
+  assert_contains "$err" "ERROR: Mac unreachable"
+  assert_eq "$(tree_sum "$r/../mh")" "$before"
+}
+
+test_sync_drift_aborts() {
+  local r t; r="$(sync_fixture)"; t="$r/../mh/.yuji-ai"; mkdir -p "$r/../mh"
+  syn "$r" "$t" >/dev/null
+  echo "mac edit" >> "$t/skills/s/SKILL.md"
+  local out rc=0
+  out="$(syn "$r" "$t" 2>&1)" || rc=$?
+  assert_eq "$rc" 1
+  assert_contains "$out" "skills/s/SKILL.md"
+  assert_contains "$(cat "$t/skills/s/SKILL.md")" "mac edit"
+}
+
+test_sync_force_overwrites_drift() {
+  local r t; r="$(sync_fixture)"; t="$r/../mh/.yuji-ai"; mkdir -p "$r/../mh"
+  syn "$r" "$t" >/dev/null
+  echo "mac edit" >> "$t/skills/s/SKILL.md"
+  syn "$r" "$t" --force >/dev/null
+  assert_eq "$(cat "$t/skills/s/SKILL.md")" "$(cat "$r/skills/s/SKILL.md")"
+}
+
+test_sync_atomic_swap() {
+  local r t; r="$(sync_fixture)"; t="$r/../mh/.yuji-ai"; mkdir -p "$r/../mh"
+  syn "$r" "$t" >/dev/null
+  mk_agent "$r" debugger   # unchanged content, re-sync
+  syn "$r" "$t" >/dev/null
+  assert_eq "$([ -e "$t.incoming" ] || [ -e "$t.prev" ] && echo leftover || echo clean)" clean
+  assert_eq "$([ -f "$t/.sync-manifest" ] && echo yes)" yes
+}
+
+test_sync_drift_detects_new_file() {
+  local r t; r="$(sync_fixture)"; t="$r/../mh/.yuji-ai"; mkdir -p "$r/../mh"
+  syn "$r" "$t" >/dev/null
+  echo "new on mac" > "$t/skills/s/notes.md"
+  local out rc=0
+  out="$(syn "$r" "$t" 2>&1)" || rc=$?
+  assert_eq "$rc" 1
+  assert_contains "$out" "skills/s/notes.md: NEW"
+  assert_eq "$(cat "$t/skills/s/notes.md" 2>/dev/null)" "new on mac"
+}
+
 # ---------- run ----------
 
 for t in $(declare -F | awk '{print $3}' | grep '^test_'); do run_test "$t"; done
