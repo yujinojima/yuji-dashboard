@@ -194,6 +194,35 @@ test_install_dry_run_changes_nothing() {
   assert_contains "$out" "link "
 }
 
+# ---------- Task 4: build-tron.sh ----------
+
+tron_fixture() {
+  local r; r="$(new_root)"
+  mkdir -p "$r/tron/profiles"
+  printf 'C\n' > "$r/tron/core.md"
+  printf 'P\n' > "$r/tron/profiles/linux.md"
+  printf 'M\n' > "$r/tron/profiles/mac.md"
+  printf '%s' "$r"
+}
+
+test_build_tron_concatenates() {
+  local r; r="$(tron_fixture)"
+  HARNESS_ROOT="$r" bash "$H/build-tron.sh"
+  assert_eq "$(cat "$r/tron/build/tron-linux.md")" "$(printf 'C\n\nP')"
+  assert_eq "$(cat "$r/tron/build/tron-mac.md")" "$(printf 'C\n\nM')"
+}
+
+test_build_tron_check_detects_stale() {
+  local r; r="$(tron_fixture)"
+  HARNESS_ROOT="$r" bash "$H/build-tron.sh"
+  HARNESS_ROOT="$r" bash "$H/build-tron.sh" --check >/dev/null
+  printf 'C2\n' > "$r/tron/core.md"
+  local out rc=0
+  out="$(HARNESS_ROOT="$r" bash "$H/build-tron.sh" --check)" || rc=$?
+  assert_eq "$rc" 1
+  assert_contains "$out" "FAIL: tron/build/tron-linux.md is stale"
+}
+
 # ---------- run ----------
 
 for t in $(declare -F | awk '{print $3}' | grep '^test_'); do run_test "$t"; done
