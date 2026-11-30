@@ -16,6 +16,10 @@ for a in "$@"; do
   esac
 done
 
+# 0. Never push a bundle that fails validation (bad manifest, stale Tron build).
+export HARNESS_ROOT
+bash "$_HARNESS_LIB_DIR/check.sh" >&2 || die "check.sh failed; fix the harness before syncing"
+
 MAC_SSH="${MAC_SSH:-${MAC_HOST:-yujis-macbook-pro}}"
 if [ -n "${SYNC_LOCAL_TARGET:-}" ]; then ROOT="$SYNC_LOCAL_TARGET"; else ROOT="${MAC_ROOT:-.yuji-ai}"; fi
 QROOT="$(printf '%q' "$ROOT")"
@@ -42,10 +46,11 @@ if [ -z "${SYNC_LOCAL_TARGET:-}" ]; then
 fi
 
 # 2. Drift guard: files on the Mac that differ from what the last sync wrote.
+[ "${SYNC_FAKE_DRIFT_FAIL:-0}" = 1 ] && die "could not read drift state on the Mac (ssh failed); nothing changed"
 DRIFT="$(remote 'cd "$R" 2>/dev/null && [ -f .sync-manifest ] || exit 0
   shasum -a 256 -c .sync-manifest 2>/dev/null | grep -v ": OK$"
   find . -type f ! -name .sync-manifest | awk '"'"'NR == FNR { sub(/^[0-9a-f]+  /, ""); seen[$0] = 1; next } !($0 in seen) { print $0 ": NEW" }'"'"' .sync-manifest -
-' || true)"
+' )" || die "could not read drift state on the Mac (ssh failed); nothing changed"
 if [ "$DIFF" -eq 1 ]; then
   if [ -n "$DRIFT" ]; then echo "Edited on the Mac since last sync:"; echo "$DRIFT"; else echo "No Mac-side edits."; fi
   exit 0
@@ -60,16 +65,16 @@ fi
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 mkdir -p "$STAGE/agents" "$STAGE/skills" "$STAGE/tron/build"
-cp -R "$_HARNESS_LIB_DIR" "$STAGE/harness"
-cp "$(manifest_file)" "$STAGE/harness/manifest.txt"
+cp -Rp "$_HARNESS_LIB_DIR" "$STAGE/harness"   # -p: keep mtimes (day-manager rebuilds if cal.swift looks newer than its binary)
+cp -p "$(manifest_file)" "$STAGE/harness/manifest.txt"
 TRON_MAC="$HARNESS_ROOT/tron/build/tron-mac.md"
 [ -f "$TRON_MAC" ] || die "missing $TRON_MAC (run harness/build-tron.sh)"
-cp "$TRON_MAC" "$STAGE/tron/build/"
+cp -p "$TRON_MAC" "$STAGE/tron/build/"
 while IFS="$(printf '\t')" read -r kind name; do
   [ -z "$kind" ] && continue
   src="$(entry_source "$kind" "$name")"
   [ -e "$src" ] || die "source missing for $kind $name: $src"
-  if [ "$kind" = agent ]; then cp "$src" "$STAGE/agents/"; else cp -R "$src" "$STAGE/skills/"; fi
+  if [ "$kind" = agent ]; then cp -p "$src" "$STAGE/agents/"; else cp -Rp "$src" "$STAGE/skills/"; fi
 done <<EOF
 $(manifest_entries mac)
 EOF

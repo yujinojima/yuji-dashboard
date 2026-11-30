@@ -305,6 +305,47 @@ test_sync_clean_resync_reports_no_drift() {
   syn "$r" "$t" >/dev/null
 }
 
+# ---------- Final review fixes ----------
+
+test_install_failed_backup_dies() {
+  local r; r="$(install_fixture)"
+  mkdir -p "$r/../home/.claude/skills/s"; echo keep > "$r/../home/.claude/skills/s/x"
+  echo "not a dir" > "$r/../home/.claude/backups"     # mkdir of backup dir will fail
+  local rc=0; inst "$r" mac >/dev/null 2>&1 || rc=$?
+  assert_eq "$rc" 1
+  assert_eq "$([ -e "$r/../home/.claude/skills/s/s" ] && echo nested || echo clean)" clean
+  assert_eq "$(cat "$r/../home/.claude/skills/s/x")" keep
+}
+
+test_sync_preserves_mtimes() {
+  local r t; r="$(sync_fixture)"; t="$r/../mh/.yuji-ai"; mkdir -p "$r/../mh"
+  touch -t 202001010101 "$r/skills/s/SKILL.md"
+  syn "$r" "$t" >/dev/null
+  assert_eq "$(date -r "$t/skills/s/SKILL.md" +%Y%m%d%H%M)" 202001010101
+}
+
+test_sync_drift_read_failure_dies() {
+  local r t; r="$(sync_fixture)"; t="$r/../mh/.yuji-ai"; mkdir -p "$r/../mh"
+  syn "$r" "$t" >/dev/null
+  echo "mac edit" >> "$t/skills/s/SKILL.md"
+  local out rc=0
+  out="$(SYNC_FAKE_DRIFT_FAIL=1 syn "$r" "$t" 2>&1)" || rc=$?
+  assert_eq "$rc" 1
+  assert_contains "$out" "could not read drift state"
+  assert_contains "$(cat "$t/skills/s/SKILL.md")" "mac edit"
+}
+
+test_sync_runs_check_first() {
+  local r t; r="$(sync_fixture)"; t="$r/../mh/.yuji-ai"; mkdir -p "$r/../mh/.yuji-ai"
+  printf 'agent debugger linux,mac\nagent ghost mac\nskill s mac\n' > "$r/manifest.txt"
+  local before out rc=0
+  before="$(tree_sum "$r/../mh")"
+  out="$(syn "$r" "$t" 2>&1)" || rc=$?
+  assert_eq "$rc" 1
+  assert_contains "$out" "check.sh failed"
+  assert_eq "$(tree_sum "$r/../mh")" "$before"
+}
+
 # ---------- run ----------
 
 for t in $(declare -F | awk '{print $3}' | grep '^test_'); do run_test "$t"; done

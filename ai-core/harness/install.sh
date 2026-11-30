@@ -30,8 +30,8 @@ target_for() { # kind name
 # backup <target> <kind-subdir>: move a real file/dir (or foreign link) into this run's backup dir.
 backup() {
   act "backup $1 -> $BACKUP_DIR/$2/"
-  run mkdir -p "$BACKUP_DIR/$2"
-  run mv "$1" "$BACKUP_DIR/$2/"
+  run mkdir -p "$BACKUP_DIR/$2" || die "backup failed: could not create $BACKUP_DIR/$2 (left $1 untouched)"
+  run mv "$1" "$BACKUP_DIR/$2/" || die "backup failed: could not move $1"
 }
 
 subdir_for() { if [ "$1" = agent ]; then echo agents; else echo skills; fi; }
@@ -48,17 +48,17 @@ $tgt"
   if [ -L "$tgt" ] && [ "$(readlink "$tgt")" = "$src" ]; then
     act "ok $tgt"; continue
   fi
-  run mkdir -p "$(dirname "$tgt")"
+  run mkdir -p "$(dirname "$tgt")" || die "could not create $(dirname "$tgt")"
   if [ -L "$tgt" ]; then
     case "$(readlink "$tgt")" in
-      "$HARNESS_ROOT"/*) run rm "$tgt" ;;           # our own stale link: replace
+      "$HARNESS_ROOT"/*) run rm "$tgt" || die "could not remove stale link $tgt" ;;           # our own stale link: replace
       *) backup "$tgt" "$(subdir_for "$kind")" ;;   # someone else's link: keep a copy
     esac
   elif [ -e "$tgt" ]; then
     backup "$tgt" "$(subdir_for "$kind")"
   fi
   act "link $tgt -> $src"
-  run ln -s "$src" "$tgt"
+  run ln -s "$src" "$tgt" || die "could not link $tgt"
 done <<EOF
 $(manifest_entries "$MACHINE")
 EOF
@@ -83,7 +83,7 @@ for dir in "$AGENTS_DIR" "$SKILLS_DIR"; do
     case "$(readlink "$tgt")" in "$HARNESS_ROOT"/*) ;; *) continue;; esac
     if ! printf '%s\n' "$WANTED" | grep -qxF "$tgt"; then
       act "prune $tgt"
-      run rm "$tgt"
+      run rm "$tgt" || die "could not prune $tgt"
     fi
   done
 done

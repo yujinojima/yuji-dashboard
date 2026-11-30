@@ -16,13 +16,13 @@
 
 Two process skills sit above the agent flows. Check these rules first; if none fires, use the table.
 
-1. **Product direction → `/conductor`.** The request is about which features a single product should have, in what order, or how in-flight feature branches fit together ("what should we build next for X", "plan the roadmap", "coordinate the runs"), **or** the target repo already has `product/roadmap.md`. This takes priority over the `ideate` and `plan` rows. Director is consulted only for cross-project trade-offs (e.g. "parallax or ALLOK8R first?"), not single-product roadmaps.
+1. **Product direction → `/conductor`.** The request is about which features a single product should have, in what order, or how in-flight feature branches fit together ("what should we build next for X", "plan the roadmap", "coordinate the runs"), **or** the target repo already has `product/roadmap.md` and the request is a plan / ideate / run-status request (a request to build one specific feature is rule 2, not this rule). This takes priority over the `ideate` and `plan` rows. Director is consulted only for cross-project trade-offs (e.g. "parallax or ALLOK8R first?"), not single-product roadmaps.
 2. **Feature build → `/goal-orchestrator`.** All of these hold:
    - Done can be stated as observable, measurable pass/fail checks.
    - It is more than a typo, rename, copy tweak or one-screen change.
    - The product is past MVP for this area (the target is known).
    - The project is **not** `ralph_enabled: true` in `ai-core/configs/projects.json`.
-3. **Ralph exception.** For a Ralph-enabled project (currently ALLOK8R, The-Life-Experiment, yujinojimasite and parallax-studios — re-check the registry, it is the source of truth), keep the Ralph / `tdd-guide` + builder flow. Use `/goal-orchestrator` there only when the user names it explicitly. goal-orchestrator overrides repo task loops, so starting it on a Ralph project unasked would fork the project's `prd.json`/`progress.txt` state.
+3. **Ralph exception.** For a Ralph-enabled project (currently ALLOK8R, The-Life-Experiment, yujinojimasite and parallax-studios — re-check the registry, it is the source of truth), keep the Ralph / `tdd-guide` + builder flow. Use `/goal-orchestrator` there only when the user names it explicitly. goal-orchestrator overrides repo task loops, so starting it on a Ralph project unasked would fork the project's `prd.json`/`progress.txt` state. This also binds conductor: on a Ralph project conductor may plan and write briefs, but must not start `/goal-orchestrator` runs unless the user names goal-orchestrator.
 4. **Too small for either** (fails the triage in rule 2) → the normal `feature`/`bugfix` row.
 
 ## Request-type table
