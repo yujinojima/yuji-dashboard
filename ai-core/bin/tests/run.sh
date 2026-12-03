@@ -436,6 +436,105 @@ test_dispatch_without_session_exits_clearly() {
   assert_contains "$out" "yuji-session ensure"
 }
 
+# ---------- Task 5: tron-status ----------
+
+ts() { YUJI_WORKSPACE="$ROOT" YUJI_TMUX_SOCKET="$SOCK" PATH="$STUB:$PATH" "$B/tron-status" "$@" 2>&1; }
+
+git_init_at() { # dir branch
+  ( cd "$1" && git init -q -b "$2" . \
+    && git -c user.email=t@t -c user.name=t commit -q --allow-empty -m init ) >/dev/null 2>&1
+}
+
+mk_conductor() { # dir json
+  mkdir -p "$1/product"; printf '%s' "$2" > "$1/product/conductor.json"
+}
+
+test_status_lists_live_pane_with_branch() {
+  local out; dispatch_env; trap 'tmux -L "$SOCK" kill-server 2>/dev/null' EXIT
+  git_init_at "$ROOT/alpha" feat-billing
+  td alpha "work" >/dev/null; sleep 1
+  out="$(ts)"
+  assert_contains "$out" "feat-billing"
+  assert_contains "$out" "live"
+}
+
+test_status_marks_dead_pane_idle() {
+  local out; dispatch_env; trap 'tmux -L "$SOCK" kill-server 2>/dev/null' EXIT
+  git_init_at "$ROOT/alpha" main
+  mk_conductor "$ROOT/alpha" '{"milestone":"M1","phase":"executing"}'
+  td alpha "work" >/dev/null; sleep 1
+  tmux -L "$SOCK" kill-pane -t "$(tmux -L "$SOCK" list-panes -t yuji:floor -F '#{pane_id} #{@project}' | grep ' alpha$' | cut -d' ' -f1)" 2>/dev/null
+  sleep 1
+  out="$(ts alpha)"
+  assert_contains "$out" "idle"
+}
+
+test_status_reads_conductor_milestone() {
+  local out; dispatch_env; trap 'tmux -L "$SOCK" kill-server 2>/dev/null' EXIT
+  git_init_at "$ROOT/alpha" main
+  mk_conductor "$ROOT/alpha" '{"milestone":"M1","phase":"executing"}'
+  out="$(ts alpha)"
+  assert_contains "$out" "M1"
+  assert_contains "$out" "executing"
+}
+
+test_status_counts_open_feature_states() {
+  local out; dispatch_env; trap 'tmux -L "$SOCK" kill-server 2>/dev/null' EXIT
+  git_init_at "$ROOT/alpha" main
+  mkdir -p "$ROOT/alpha/features/a" "$ROOT/alpha/features/b"
+  printf '{"slug":"a","status":"done"}'     > "$ROOT/alpha/features/a/state.json"
+  printf '{"slug":"b","status":"building"}' > "$ROOT/alpha/features/b/state.json"
+  td alpha "work" >/dev/null; sleep 1
+  out="$(ts alpha)"
+  assert_contains "$out" "1 open"   # not bare "1": digits appear in error text too
+}
+
+test_status_narrow_mode_one_line_per_project() {
+  local out; dispatch_env; trap 'tmux -L "$SOCK" kill-server 2>/dev/null' EXIT
+  git_init_at "$ROOT/alpha" main
+  mk_conductor "$ROOT/alpha" '{"milestone":"M1","phase":"executing"}'
+  out="$(COLUMNS=50 ts alpha)"
+  assert_not_contains "$out" "PROJECT"
+  assert_contains "$out" "alpha"
+}
+
+test_status_single_project_arg_filters() {
+  local out; dispatch_env; trap 'tmux -L "$SOCK" kill-server 2>/dev/null' EXIT
+  git_init_at "$ROOT/alpha" main; git_init_at "$ROOT/a space/beta" main
+  mk_conductor "$ROOT/alpha" '{"milestone":"M1","phase":"executing"}'
+  mk_conductor "$ROOT/a space/beta" '{"milestone":"M9","phase":"planning"}'
+  out="$(ts alpha)"
+  assert_contains "$out" "alpha"
+  assert_not_contains "$out" "M9"
+}
+
+test_status_no_panes_prints_empty_message() {
+  local out; dispatch_env; trap 'tmux -L "$SOCK" kill-server 2>/dev/null' EXIT
+  out="$(ts)"
+  assert_contains "$out" "no agents on floor"
+}
+
+test_status_reports_attached_clients() {
+  local out; dispatch_env; trap 'tmux -L "$SOCK" kill-server 2>/dev/null' EXIT
+  YUJI_TMUX_SOCKET="$SOCK" YUJI_ATTACH_DRY_RUN=1 "$B/yuji-attach" desk  >/dev/null 2>&1
+  YUJI_TMUX_SOCKET="$SOCK" YUJI_ATTACH_DRY_RUN=1 "$B/yuji-attach" phone >/dev/null 2>&1
+  out="$(ts)"
+  assert_contains "$out" "desk"
+  assert_contains "$out" "phone"
+}
+
+test_status_skips_unreadable_worktree_path() {
+  local out rc=0; dispatch_env; trap 'tmux -L "$SOCK" kill-server 2>/dev/null' EXIT
+  git_init_at "$ROOT/alpha" main
+  mk_conductor "$ROOT/alpha" \
+    '{"milestone":"M3","phase":"executing","worktree":"/Users/yujinojima/Developer/nope"}'
+  out="$(ts alpha)" || rc=$?
+  assert_eq "$rc" 0
+  assert_contains "$out" "alpha"
+  assert_contains "$out" "M3"
+  assert_contains "$out" "worktree missing"
+}
+
 # ---------- run ----------
 
 for t in $(declare -F | awk '{print $3}' | grep '^test_'); do run_test "$t"; done

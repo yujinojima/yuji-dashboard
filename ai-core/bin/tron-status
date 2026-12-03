@@ -1,0 +1,131 @@
+#!/usr/bin/env bash
+# Cross-project status, read from state files on disk.
+#
+#   tron-status            every project with a floor pane or a conductor.json
+#   tron-status <project>  just that one
+#
+# This is how Tron answers "what's the state of X". It never reads a transcript
+# and never captures pane output: everything here comes from git, the project's
+# own state files, and the tmux pane list. That is what keeps a status question
+# cheap instead of filling Tron's context with relay chatter.
+#
+# Every file read is optional. A missing or malformed file degrades its own
+# cell, never the whole report — a stale worktree path in someone's
+# conductor.json must not take the report down.
+HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/lib.sh"
+
+SESSION=yuji
+FLOOR="$SESSION:floor"
+ROOT="$(yuji_root)"
+only="${1:-}"
+
+cols="${COLUMNS:-}"
+[ -z "$cols" ] && cols="$(tput cols 2>/dev/null)"
+case "$cols" in ''|*[!0-9]*) cols=80 ;; esac
+
+# --- floor panes: project -> "index state" -------------------------------
+panes=""
+if yt has-session -t "$SESSION" 2>/dev/null; then
+  panes="$(yt list-panes -t "$FLOOR" -F '#{@project} #{pane_index} #{pane_current_command}' 2>/dev/null)"
+fi
+
+pane_for() { # project -> "index|state", empty when it has no pane
+  local p i c
+  while IFS=' ' read -r p i c; do
+    [ "$p" = "$1" ] || continue
+    case "$c" in claude|node) printf '%s|live' "$i" ;; *) printf '%s|idle' "$i" ;; esac
+    return
+  done <<EOF
+$panes
+EOF
+}
+
+# --- one row per project -------------------------------------------------
+rows=""
+nrows=0
+
+while IFS= read -r name; do
+  [ -n "$name" ] || continue
+  [ -n "$only" ] && [ "$name" != "$only" ] && continue
+
+  path="$(project_field "$name" path)"
+  [ -n "$path" ] || continue
+
+  pane_info="$(pane_for "$name")"
+  conductor="$path/product/conductor.json"
+  has_conductor=""
+  [ -f "$conductor" ] && has_conductor=1
+
+  # Only projects that are actually in play.
+  [ -z "$pane_info" ] && [ -z "$has_conductor" ] && continue
+
+  pane="${pane_info%%|*}"; state="${pane_info##*|}"
+  [ -z "$pane_info" ] && { pane="-"; state="idle"; }
+
+  branch="-"
+  if [ -d "$path/.git" ] || [ -f "$path/.git" ]; then
+    branch="$(git -C "$path" rev-parse --abbrev-ref HEAD 2>/dev/null || echo '-')"
+  fi
+
+  note=""
+  if [ -n "$has_conductor" ]; then
+    ms="$(jq -r '.milestone // ""' "$conductor" 2>/dev/null)"
+    ph="$(jq -r '.phase // ""'     "$conductor" 2>/dev/null)"
+    note="$(printf '%s %s' "$ms" "$ph")"
+    wt="$(jq -r '.worktree // ""' "$conductor" 2>/dev/null)"
+    if [ -n "$wt" ] && [ ! -d "$wt" ]; then
+      note="$note (worktree missing: $wt)"
+    fi
+  else
+    open=0
+    for sf in "$path"/features/*/state.json; do
+      [ -f "$sf" ] || continue
+      [ "$(jq -r '.status // ""' "$sf" 2>/dev/null)" = "done" ] || open=$((open + 1))
+    done
+    if [ "$open" -gt 0 ]; then
+      note="$open open"
+    else
+      dirty="$(git -C "$path" status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
+      note="${dirty:-0} dirty"
+    fi
+  fi
+
+  rows="$rows$name|$branch|$pane|$state|$note
+"
+  nrows=$((nrows + 1))
+done <<EOF
+$(project_names)
+EOF
+
+# --- render --------------------------------------------------------------
+if [ "$nrows" -eq 0 ]; then
+  echo "no agents on floor"
+elif [ "$cols" -lt 60 ]; then
+  # Narrow: one line per project, no header — this is the phone's view.
+  printf '%s' "$rows" | while IFS='|' read -r n b p s note; do
+    [ -n "$n" ] || continue
+    printf '%s %s %s\n' "$n" "$s" "$note"
+  done
+else
+  { printf 'PROJECT|BRANCH|PANE|STATE|NOTE\n'; printf '%s' "$rows"; } \
+    | column -t -s '|'
+fi
+
+# --- which device is looking at what ------------------------------------
+if yt has-session -t "$SESSION" 2>/dev/null; then
+  views=""
+  while IFS=' ' read -r sname sgroup swin sattached; do
+    [ -n "$sname" ] || continue
+    [ "$sgroup" = "$SESSION" ] || continue  # device views only — not unrelated sessions
+    [ "$sname" = "$SESSION" ] && continue   # the host session, not a device view
+    mark=""
+    [ "$sattached" = "1" ] && mark=" (attached)"
+    views="$views, $sname→$swin$mark"
+  done <<EOF
+$(yt list-sessions -F '#{session_name} #{session_group} #{window_name} #{session_attached}' 2>/dev/null)
+EOF
+  if [ -n "$views" ]; then echo "views: ${views#, }"; fi
+fi
+
+exit 0
