@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Launch Claude in the workspace root with Tron as the persona.
+# Auto-mounts the MacBook project folder and grants access to it when reachable.
+#
+# usage: tron                                  (interactive)
+#        tron "what's blocked across projects?"
+#        TRON_DRY_RUN=1 tron ...               (print the command, run nothing)
+#
+# This is the single launcher: the ~/.bashrc `tron` function, systemd, and
+# tron-dispatch all go through this file.
+HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/lib.sh"
+
+ROOT="$(yuji_root)"
+PROMPT="$ROOT/ai-core/tron/build/tron-linux.md"
+: "${MAC_MOUNT:=$HOME/mnt/macbook}"
+
+cd "$ROOT" || exit 1
+
+# Prefer mac-mount from PATH (installed), fall back to the sibling in this
+# directory (pre-install, and under systemd's minimal PATH).
+MM="$(command -v mac-mount 2>/dev/null)"
+if [ -z "$MM" ] && [ -x "$HERE/mac-mount" ]; then MM="$HERE/mac-mount"; fi
+
+# --add-dir is variadic, so it has to come last.
+if [ -n "$MM" ] && "$MM"; then
+  set -- claude --append-system-prompt-file "$PROMPT" "$@" --add-dir "$MAC_MOUNT"
+else
+  echo "tron: starting without MacBook access" >&2
+  set -- claude --append-system-prompt-file "$PROMPT" "$@"
+fi
+
+if [ -n "${TRON_DRY_RUN:-}" ]; then
+  printf '%s\n' "$@"
+  exit 0
+fi
+
+exec "$@"

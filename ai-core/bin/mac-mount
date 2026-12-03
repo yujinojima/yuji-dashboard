@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Mount the MacBook's project folder over Tailscale via sshfs. Idempotent.
+#
+# Extracted verbatim in behaviour from the ~/.bashrc function so that scripts
+# and systemd units can call it — a shell function is reachable only from an
+# interactive shell. The .bashrc entry is now a passthrough to this file.
+#
+# Defaults are set here rather than relying on exported shell variables,
+# because systemd starts this with a minimal environment.
+: "${MAC_HOST:=yujis-macbook-pro}"
+: "${MAC_PROJECT_DIR:=/Users/yujinojima/Developer}"
+: "${MAC_MOUNT:=$HOME/mnt/macbook}"
+: "${MAC_TAILNET_IP:=100.64.115.31}"
+
+if mountpoint -q "$MAC_MOUNT"; then
+  timeout 3 ls "$MAC_MOUNT" >/dev/null 2>&1 && exit 0
+  fusermount -uz "$MAC_MOUNT" 2>/dev/null   # stale mount left from a sleep — drop it and retry
+fi
+
+timeout 3 bash -c "</dev/tcp/$MAC_TAILNET_IP/22" 2>/dev/null \
+  || { echo "mac-mount: MacBook not reachable over Tailscale (offline or Remote Login off)" >&2; exit 1; }
+
+mkdir -p "$MAC_MOUNT"
+sshfs -o reconnect,ServerAliveInterval=15,ServerAliveCountMax=3,BatchMode=yes \
+  "$MAC_HOST:$MAC_PROJECT_DIR" "$MAC_MOUNT" \
+  && echo "mac-mount: $MAC_PROJECT_DIR -> $MAC_MOUNT" >&2

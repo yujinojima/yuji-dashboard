@@ -128,6 +128,55 @@ test_project_field_absent_is_empty() {
   assert_eq "$(lib "$r" project_field alpha branch)" ""
 }
 
+# ---------- Task 2: the tron launcher ----------
+
+# A bin dir holding real lib.sh + tron and a stub mac-mount, so mount discovery
+# can be tested without touching the MacBook or the network.
+mk_bindir() { # succeed|fail -> echoes the dir
+  local d; d="$(mktemp -d)/a space/bin"; mkdir -p "$d"
+  cp "$B/lib.sh" "$B/tron" "$d/" 2>/dev/null
+  if [ "$1" = "succeed" ]; then
+    printf '#!/usr/bin/env bash\nexit 0\n' > "$d/mac-mount"
+  else
+    printf '#!/usr/bin/env bash\nexit 1\n' > "$d/mac-mount"
+  fi
+  chmod +x "$d/mac-mount" "$d/tron" 2>/dev/null
+  printf '%s' "$d"
+}
+
+test_tron_dry_run_prints_claude_with_prompt_file() {
+  local out; out="$(TRON_DRY_RUN=1 "$B/tron" 2>&1)"
+  assert_contains "$out" "--append-system-prompt-file"
+  assert_contains "$out" "tron-linux.md"
+}
+
+test_tron_dry_run_passes_through_argv() {
+  local out; out="$(TRON_DRY_RUN=1 "$B/tron" "what is blocked" 2>/dev/null)"
+  assert_contains "$out" "what is blocked"
+}
+
+test_tron_dry_run_without_mac_omits_add_dir() {
+  local d out; d="$(mk_bindir fail)"
+  out="$(TRON_DRY_RUN=1 PATH="/usr/bin:/bin" "$d/tron" 2>/dev/null)"
+  assert_contains "$out" "claude"          # the command was produced at all
+  assert_not_contains "$out" "--add-dir"   # ...and carries no mount
+}
+
+test_tron_add_dir_is_last_argument() {
+  local d out last; d="$(mk_bindir succeed)"
+  out="$(TRON_DRY_RUN=1 MAC_MOUNT="/tmp/fakemount" PATH="$d:/usr/bin:/bin" "$d/tron" hello 2>/dev/null)"
+  assert_contains "$out" "--add-dir"
+  # --add-dir must follow the prompt file and the user's argv
+  last="$(printf '%s' "$out" | tail -2 | head -1)"
+  assert_eq "$last" "--add-dir"
+}
+
+test_tron_finds_sibling_mac_mount_when_not_on_path() {
+  local d out; d="$(mk_bindir succeed)"
+  out="$(TRON_DRY_RUN=1 MAC_MOUNT="/tmp/fakemount" PATH="/usr/bin:/bin" "$d/tron" 2>/dev/null)"
+  assert_contains "$out" "--add-dir"
+}
+
 # ---------- run ----------
 
 for t in $(declare -F | awk '{print $3}' | grep '^test_'); do run_test "$t"; done
