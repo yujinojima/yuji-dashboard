@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# The one command: ensure the session exists, then attach the view that suits
+# this device.
+#
+#   yuji-up           pick by terminal width: under 100 columns -> phone
+#   yuji-up desk      force the tiled agent grid
+#   yuji-up phone     force the Tron front door
+#
+# YUJI_UP_DRY_RUN=1 prints what it would do and changes nothing.
+HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/lib.sh"
+
+view="${1:-}"
+if [ -z "$view" ]; then
+  cols="${COLUMNS:-}"
+  [ -z "$cols" ] && cols="$(tput cols 2>/dev/null)"
+  case "$cols" in ''|*[!0-9]*) cols=80 ;; esac
+  if [ "$cols" -lt 100 ]; then view=phone; else view=desk; fi
+fi
+case "$view" in
+  desk)  win=floor ;;
+  phone) win=tron ;;
+  *) echo "usage: tron-up {desk|phone}" >&2; exit 2 ;;
+esac
+
+# Attaching a session from inside itself is an error, and running this from a
+# pane is the common case.
+if [ -n "${TMUX:-}" ]; then action="switch-client"; else action="attach"; fi
+
+if [ -n "${YUJI_UP_DRY_RUN:-}" ]; then
+  printf 'ensure %s\n%s %s\n' "$view" "$action" "$view"
+  exit 0
+fi
+
+"$HERE/yuji-session" ensure || exit 1
+
+if [ "$action" = "switch-client" ]; then
+  yt new-session -A -d -t yuji -s "$view" 2>/dev/null
+  yt select-window -t "$view:$win"
+  exec yt switch-client -t "$view"
+fi
+
+exec "$HERE/yuji-attach" "$view"

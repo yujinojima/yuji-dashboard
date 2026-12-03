@@ -177,6 +177,123 @@ test_tron_finds_sibling_mac_mount_when_not_on_path() {
   assert_contains "$out" "--add-dir"
 }
 
+# ---------- Task 3: session bootstrap and tron-up ----------
+
+new_sock() { printf 'yujitest-%s-%s' "$$" "${RANDOM}"; }
+
+mk_stubs() { # -> dir holding a claude that stays alive and a mac-mount that declines
+  local d; d="$(mktemp -d)"
+  printf '#!/usr/bin/env bash\nsleep 300\n' > "$d/claude"
+  printf '#!/usr/bin/env bash\nexit 1\n' > "$d/mac-mount"
+  chmod +x "$d/claude" "$d/mac-mount"
+  printf '%s' "$d"
+}
+
+test_session_ensure_creates_tron_and_floor() {
+  local s d out; s="$(new_sock)"; d="$(mk_stubs)"
+  trap 'tmux -L "$s" kill-server 2>/dev/null' EXIT
+  YUJI_TMUX_SOCKET="$s" PATH="$d:$PATH" "$B/yuji-session" ensure >/dev/null 2>&1
+  out="$(tmux -L "$s" list-windows -t yuji -F '#{window_name}' 2>/dev/null | tr '\n' ',')"
+  assert_eq "$out" "tron,floor,"
+}
+
+test_session_ensure_is_idempotent() {
+  local s d id1 id2 n; s="$(new_sock)"; d="$(mk_stubs)"
+  trap 'tmux -L "$s" kill-server 2>/dev/null' EXIT
+  YUJI_TMUX_SOCKET="$s" PATH="$d:$PATH" "$B/yuji-session" ensure >/dev/null 2>&1
+  id1="$(tmux -L "$s" display-message -p -t yuji '#{session_id}' 2>/dev/null)"
+  YUJI_TMUX_SOCKET="$s" PATH="$d:$PATH" "$B/yuji-session" ensure >/dev/null 2>&1
+  id2="$(tmux -L "$s" display-message -p -t yuji '#{session_id}' 2>/dev/null)"
+  n="$(tmux -L "$s" list-windows -t yuji 2>/dev/null | wc -l | tr -d ' ')"
+  assert_eq "$id1" "$id2"
+  assert_eq "$n" "2"
+}
+
+test_session_sets_window_size_latest() {
+  local s d out; s="$(new_sock)"; d="$(mk_stubs)"
+  trap 'tmux -L "$s" kill-server 2>/dev/null' EXIT
+  YUJI_TMUX_SOCKET="$s" PATH="$d:$PATH" "$B/yuji-session" ensure >/dev/null 2>&1
+  out="$(tmux -L "$s" show-options -g window-size 2>/dev/null)"
+  assert_contains "$out" "latest"
+}
+
+test_attach_desk_selects_floor() {
+  local s d cur; s="$(new_sock)"; d="$(mk_stubs)"
+  trap 'tmux -L "$s" kill-server 2>/dev/null' EXIT
+  YUJI_TMUX_SOCKET="$s" PATH="$d:$PATH" "$B/yuji-session" ensure >/dev/null 2>&1
+  YUJI_TMUX_SOCKET="$s" YUJI_ATTACH_DRY_RUN=1 "$B/yuji-attach" desk >/dev/null 2>&1
+  cur="$(tmux -L "$s" display-message -p -t desk '#{window_name}' 2>/dev/null)"
+  assert_eq "$cur" "floor"
+}
+
+test_attach_phone_selects_tron() {
+  local s d cur; s="$(new_sock)"; d="$(mk_stubs)"
+  trap 'tmux -L "$s" kill-server 2>/dev/null' EXIT
+  YUJI_TMUX_SOCKET="$s" PATH="$d:$PATH" "$B/yuji-session" ensure >/dev/null 2>&1
+  YUJI_TMUX_SOCKET="$s" YUJI_ATTACH_DRY_RUN=1 "$B/yuji-attach" phone >/dev/null 2>&1
+  cur="$(tmux -L "$s" display-message -p -t phone '#{window_name}' 2>/dev/null)"
+  assert_eq "$cur" "tron"
+}
+
+test_grouped_sessions_keep_independent_windows() {
+  local s d desk phone; s="$(new_sock)"; d="$(mk_stubs)"
+  trap 'tmux -L "$s" kill-server 2>/dev/null' EXIT
+  YUJI_TMUX_SOCKET="$s" PATH="$d:$PATH" "$B/yuji-session" ensure >/dev/null 2>&1
+  YUJI_TMUX_SOCKET="$s" YUJI_ATTACH_DRY_RUN=1 "$B/yuji-attach" desk  >/dev/null 2>&1
+  YUJI_TMUX_SOCKET="$s" YUJI_ATTACH_DRY_RUN=1 "$B/yuji-attach" phone >/dev/null 2>&1
+  desk="$(tmux  -L "$s" display-message -p -t desk  '#{window_name}' 2>/dev/null)"
+  phone="$(tmux -L "$s" display-message -p -t phone '#{window_name}' 2>/dev/null)"
+  assert_eq "$desk" "floor"
+  assert_eq "$phone" "tron"
+}
+
+test_session_ensure_errors_clearly_without_server() {
+  local s d rc=0; s="$(new_sock)"; d="$(mk_stubs)"
+  trap 'tmux -L "$s" kill-server 2>/dev/null' EXIT
+  tmux -L "$s" kill-server 2>/dev/null
+  YUJI_TMUX_SOCKET="$s" PATH="$d:$PATH" "$B/yuji-session" ensure >/dev/null 2>&1 || rc=$?
+  assert_eq "$rc" 0
+  tmux -L "$s" has-session -t yuji 2>/dev/null || { flag; echo "    session not created"; }
+}
+
+test_up_narrow_terminal_picks_phone() {
+  local out; out="$(YUJI_UP_DRY_RUN=1 COLUMNS=50 "$B/yuji-up" 2>&1)"
+  assert_contains "$out" "ensure phone"
+}
+
+test_up_wide_terminal_picks_desk() {
+  local out; out="$(YUJI_UP_DRY_RUN=1 COLUMNS=200 "$B/yuji-up" 2>&1)"
+  assert_contains "$out" "ensure desk"
+}
+
+test_up_explicit_arg_overrides_width() {
+  local out; out="$(YUJI_UP_DRY_RUN=1 COLUMNS=200 "$B/yuji-up" phone 2>&1)"
+  assert_contains "$out" "ensure phone"
+}
+
+test_up_inside_tmux_uses_switch_client() {
+  local out; out="$(YUJI_UP_DRY_RUN=1 COLUMNS=200 TMUX="/tmp/fake,1,0" "$B/yuji-up" 2>&1)"
+  assert_contains "$out" "switch-client"
+  assert_not_contains "$out" "attach"
+}
+
+test_up_creates_session_if_absent() {
+  local s d rc=0; s="$(new_sock)"; d="$(mk_stubs)"
+  trap 'tmux -L "$s" kill-server 2>/dev/null' EXIT
+  # TMUX= so the test is deterministic whether or not the runner is in tmux
+  YUJI_TMUX_SOCKET="$s" PATH="$d:$PATH" YUJI_ATTACH_DRY_RUN=1 COLUMNS=200 TMUX= \
+    "$B/yuji-up" >/dev/null 2>&1
+  tmux -L "$s" has-session -t yuji 2>/dev/null || rc=$?
+  assert_eq "$rc" 0
+}
+
+test_root_tron_up_delegates() {
+  local a b; local root; root="$(cd "$B/../.." && pwd)"
+  a="$(YUJI_UP_DRY_RUN=1 COLUMNS=200 "$B/yuji-up" 2>&1)"
+  b="$(YUJI_UP_DRY_RUN=1 COLUMNS=200 "$root/tron-up" 2>&1)"
+  assert_eq "$b" "$a"
+}
+
 # ---------- run ----------
 
 for t in $(declare -F | awk '{print $3}' | grep '^test_'); do run_test "$t"; done

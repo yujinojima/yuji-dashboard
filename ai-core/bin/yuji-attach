@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Attach a device's grouped session to the `yuji` session.
+#
+#   yuji-attach desk    -> opens on `floor` (the tiled agent grid)
+#   yuji-attach phone   -> opens on `tron`  (the front door, unsplit)
+#
+# Grouped sessions share the window list but keep independent current-window
+# and geometry, which is what lets the phone and the desktop look at different
+# windows without resizing each other.
+#
+# YUJI_ATTACH_DRY_RUN=1 does everything except the final blocking attach.
+HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/lib.sh"
+
+SESSION=yuji
+view="${1:-desk}"
+case "$view" in
+  desk)  win=floor ;;
+  phone) win=tron ;;
+  *) echo "usage: yuji-attach {desk|phone}" >&2; exit 2 ;;
+esac
+
+# -A makes create and attach the same command, so this is correct on first
+# connect and on every reconnect.
+if ! yt new-session -A -d -t "$SESSION" -s "$view" 2>/dev/null; then
+  echo "yuji-attach: no '$SESSION' session — run 'yuji-session ensure' first" >&2
+  exit 1
+fi
+yt select-window -t "$view:$win"
+
+[ -n "${YUJI_ATTACH_DRY_RUN:-}" ] && exit 0
+exec yt attach-session -t "$view"

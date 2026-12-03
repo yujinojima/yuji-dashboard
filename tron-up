@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Bring up the one-terminal ops session and attach the right view for this device.
+#
+# The real implementation lives in ai-core/bin/yuji-up so there is a single
+# source of truth; this root script just delegates, the same way start.sh does.
+DIR="$(cd "$(dirname "$0")" && pwd)"
+exec "$DIR/ai-core/bin/yuji-up" "$@"

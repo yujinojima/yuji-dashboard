@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Create or tear down the durable `yuji` tmux session.
+#
+#   yuji-session ensure   idempotent; creates the session if absent
+#   yuji-session kill     removes it (recovery and tests)
+#
+# Topology: window 0 `tron` runs the Tron launcher alone — that is the phone's
+# view. Window 1 `floor` holds one pane per project agent — that is the
+# desktop's view. A pane only renders in its own window, so Tron cannot share
+# a window with the agents and still be viewable alone on a phone.
+HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/lib.sh"
+
+SESSION=yuji
+CONF="$(yuji_root)/ai-core/configs/tmux/yuji.conf"
+
+case "${1:-ensure}" in
+  ensure)
+    if yt has-session -t "$SESSION" 2>/dev/null; then exit 0; fi
+    yt new-session -d -s "$SESSION" -n tron "$HERE/tron" || exit 1
+    yt new-window -t "$SESSION:" -n floor || exit 1
+    yt select-window -t "$SESSION:tron"
+    [ -f "$CONF" ] && yt source-file "$CONF"
+    ;;
+  kill)
+    yt kill-session -t "$SESSION" 2>/dev/null
+    ;;
+  *)
+    echo "usage: yuji-session {ensure|kill}" >&2
+    exit 2
+    ;;
+esac
