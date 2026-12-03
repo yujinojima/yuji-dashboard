@@ -38,7 +38,7 @@
       "category": "trading-bot",
       "stack": "Python + Freqtrade + Docker",
       "ralph_enabled": false,
-      "notes": "Freqtrade crypto trading bot. Docker-based. Strategies in user_data/strategies/. Config in user_data/config.json. Canonical OHLCV data lives in user_data/data — see _archive/2026-08-07-cleanup/README.md for a pending duplicate-data reconciliation task."
+      "notes": "Freqtrade crypto trading bot. Docker-based. Strategies in user_data/strategies/. Config in user_data/config.json. Canonical OHLCV data lives in user_data/data \u2014 see _archive/2026-08-07-cleanup/README.md for a pending duplicate-data reconciliation task."
     },
     "yujidashboard": {
       "path": "/home/yuji/Desktop/YujiProject/yujidashboard",
@@ -71,7 +71,7 @@
       "stack": "Nuxt 3 + Vue 3 + TypeScript + Tailwind v4 + Neon Postgres + Drizzle ORM + Anthropic Claude SDK + PWA",
       "ralph_enabled": true,
       "branch": "feat/v5-rebuild",
-      "notes": "Dependency-graph productivity + AI training app (Focus OS / Life OS tiers). PRD: prd.json. Sprint-11 = Beta Billing (Stripe + Apple Pay + 30-day public beta trial, revenue-DIRECT, <30d). Pricing UI exists in pages/pricing.vue; useTier composable wired; checkout/webhook layer pending. Beta scope: public — any signup gets 30-day trial.",
+      "notes": "Dependency-graph productivity + AI training app (Focus OS / Life OS tiers). PRD: prd.json. Sprint-11 = Beta Billing (Stripe + Apple Pay + 30-day public beta trial, revenue-DIRECT, <30d). Pricing UI exists in pages/pricing.vue; useTier composable wired; checkout/webhook layer pending. Beta scope: public \u2014 any signup gets 30-day trial.",
       "revenue_tag": "REVENUE-DIRECT",
       "time_to_revenue": "<30d"
     },
@@ -122,6 +122,35 @@
       "stack": "React (Create React App + craco) + Material UI",
       "ralph_enabled": false,
       "notes": "Earlier iteration of Yuji's personal site, superseded by yujinojimasite. Kept for reference; not actively developed."
+    },
+    "aera_shopify": {
+      "path": "/home/yuji/Desktop/YujiProject/aera-shopify",
+      "type": "shopify-theme",
+      "category": "web-app",
+      "stack": "Shopify Online Store 2.0 theme (Dawn-based, Liquid)",
+      "ralph_enabled": false,
+      "notes": "AERA store theme, cloned from github.com/yujinojima/AERA-shopiify. Yuji designs in the theme editor: store-wide UI must be sections with blocks (see features/learnings.md). Never commit codes/secrets.",
+      "revenue_tag": "REVENUE-DIRECT"
+    },
+    "aera_clan": {
+      "path": "/home/yuji/Desktop/YujiProject/aera-clan",
+      "type": "web-app",
+      "category": "web-app",
+      "stack": "Next.js + TypeScript + Neon Postgres + Drizzle + Shopify Admin API + Resend + Vercel",
+      "ralph_enabled": false,
+      "notes": "AERA Clan affiliate system (recruit, codes, commission ledger, portal). Conductor-planned: product/roadmap.md; Gate 0 approved 2026-12-04 (automation level 2). Local repo only, no remote yet.",
+      "revenue_tag": "REVENUE-DIRECT",
+      "time_to_revenue": "30-90d"
+    },
+    "calendar": {
+      "path": "/home/yuji/Desktop/YujiProject/ai-core/calendar",
+      "type": "agent-subsystem",
+      "category": "agent-subsystem",
+      "stack": "Python 3.12 + caldav (iCloud CalDAV)",
+      "ralph_enabled": false,
+      "notes": "Apple Calendar agent. Runs as a floor pane; only interface is ai-core/bin/icloud-cal.py. Credentials in ~/.config/yuji/icloud.env (mode 600), never in the repo. NOT yet live: no app-specific password exists, so no real CalDAV round-trip has been made. Fallback if iCloud CalDAV proves unworkable is the Google Calendar MCP.",
+      "revenue_tag": "REVENUE-NEUTRAL",
+      "time_to_revenue": "90d+"
     }
   }
 }

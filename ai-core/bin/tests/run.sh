@@ -794,6 +794,58 @@ test_install_does_not_clobber_foreign_file() {
   assert_eq "$(cat "$d/bin/tron-status")" "do not eat me"
 }
 
+# ---------- Task 10: icloud calendar helper ----------
+
+# Credential handling and argument parsing are testable without network; the
+# CalDAV calls themselves are covered by the live check in the brief's Step 5.
+PY_VENV="$(cd "$B/../.." >/dev/null && pwd)/ai-core/.venv/bin/python"
+[ -x "$PY_VENV" ] || PY_VENV="python3"
+
+cal() { ICLOUD_ENV="$1" "$PY_VENV" "$B/icloud-cal.py" "${@:2}" 2>&1; }
+
+mk_env_file() { # path mode
+  mkdir -p "$(dirname "$1")"
+  printf 'ICLOUD_USER=yuji@example.com\nICLOUD_APP_PASSWORD=abcd-efgh-ijkl-mnop\n' > "$1"
+  chmod "$2" "$1"
+}
+
+test_cal_missing_credentials_exits_2() {
+  local d out rc=0; d="$(mktemp -d)"
+  # points at an icloud.env that does not exist: the message must name the file
+  # you are expected to create, and say what goes in it
+  out="$(cal "$d/icloud.env" list --from 2026-12-04 --to 2026-12-11)" || rc=$?
+  assert_eq "$rc" 2
+  assert_contains "$out" "icloud.env"
+  assert_contains "$out" "ICLOUD_APP_PASSWORD"
+}
+
+test_cal_refuses_world_readable_env_file() {
+  local d out rc=0; d="$(mktemp -d)"
+  mk_env_file "$d/icloud.env" 644
+  out="$(cal "$d/icloud.env" list --from 2026-12-04 --to 2026-12-11)" || rc=$?
+  assert_eq "$rc" 2
+  assert_contains "$out" "chmod 600"
+}
+
+test_cal_list_requires_date_range() {
+  local d out rc=0; d="$(mktemp -d)"
+  mk_env_file "$d/icloud.env" 600
+  out="$(cal "$d/icloud.env" list)" || rc=$?
+  assert_ne "$rc" 0
+  assert_contains "$out" "--from"
+}
+
+test_cal_never_prints_password() {
+  local d out; d="$(mktemp -d)"
+  mk_env_file "$d/icloud.env" 600
+  # Every failure path must stay quiet about the secret, including tracebacks.
+  out="$(cal "$d/icloud.env" list)"
+  out="$out$(cal "$d/icloud.env" list --from 2026-12-04 --to 2026-12-11 --server https://127.0.0.1:1 2>&1)"
+  out="$out$(cal "$d/icloud.env" bogus-subcommand 2>&1)"
+  assert_contains "$out" "--from"                    # the script actually ran
+  assert_not_contains "$out" "abcd-efgh-ijkl-mnop"   # ...and said nothing about the secret
+}
+
 # ---------- run ----------
 
 for t in $(declare -F | awk '{print $3}' | grep '^test_'); do run_test "$t"; done
