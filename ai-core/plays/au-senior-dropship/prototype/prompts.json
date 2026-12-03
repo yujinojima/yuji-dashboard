@@ -1,0 +1,180 @@
+{
+  "$schema": "verandah-goods image-generation prompt pack v1",
+  "brand_style_anchor": "warm verandah morning light (7-10am), weatherboard or pale cream linen surface, Australian home setting. Palette: eucalyptus green #5A7A5A, verandah cream #F4EDE0, ironbark charcoal #2A2A28, honey eucalyptus leaves. Shallow depth of field. Hand-held photography feel, slight lens warmth. BANNED: studio white, hospital blue, clinical lighting, AI-perfect geometry, bright saturated colours, glossy catalogue look, gradient sweeps.",
+  "compliance": {
+    "no_ai_humans_without_label": true,
+    "banned_phrases_in_caption": ["arthritis cure", "medical device", "doctor approved", "miracle"],
+    "must_label_as_ai_render_if_published": "All AI-generated images must be marked 'render' in metadata and ALT text until replaced by real photography. Per ethics rails Part 3."
+  },
+  "default_params": {
+    "aspect_ratio_square": "1:1",
+    "aspect_ratio_hero": "4:5",
+    "megapixels": "2MP",
+    "output_format": "jpg",
+    "quality": "high"
+  },
+  "images": [
+    {
+      "id": "hero",
+      "purpose": "Homepage hero image, right column",
+      "aspect": "4:5",
+      "filename": "assets/scene/hero.jpg",
+      "prompt": "Top-down flat lay on weathered cream-painted timber table. A cream linen tea towel laid to the left. A green glass marmalade jar with a dark lid, around the lid is a black soft-grip opener ring. Beside it, a porcelain teacup of tea with faint steam curling upward, and a small brass-handled teaspoon. To the right, an eucalyptus leaf stem with 5 long silver-green leaves resting. Morning Australian light from the upper left, soft golden tones, gentle shadows. Colour palette of muted eucalyptus green, cream, and warm brown. Documentary, unstyled, no brand logos. Shot on Canon 5D, 50mm f/1.8, natural light.",
+      "negative": "studio white background, medical imagery, bright saturated colors, clinical setting, glossy product shot, people, hands, faces",
+      "notes": "This image replaces the hero-card placeholder. Prefer 4:5 or 1:1 if 4:5 fails."
+    },
+    {
+      "id": "founder",
+      "purpose": "Founder section image",
+      "aspect": "1:1",
+      "filename": "assets/scene/founder.jpg",
+      "prompt": "A handwritten packing slip on pale cream linen. A brown kraft-wrapped small parcel tied with eucalyptus-green ribbon sits on the left. In the background, out-of-focus, a pale weatherboard wall catches morning light. A single eucalyptus sprig rests beside the parcel. The handwritten note reads '— Margaret' in small cursive at the bottom. Warm Australian light, 7am, documentary. No faces, no people.",
+      "negative": "people, faces, hands, studio background, graphic design, flat illustration, text overlays",
+      "notes": "Replaces founder placeholder. NO humans in this image — brand rule."
+    },
+    {
+      "id": "bundle-morning-tea-ease-kit",
+      "purpose": "Bundle 1 card image — Morning Tea Ease Kit",
+      "aspect": "1:1",
+      "filename": "assets/products/morning-tea-ease-kit.jpg",
+      "prompt": "Flat lay on weathered cream timber with a pale linen napkin. Three kitchen items arranged: (1) a black rubberised soft-grip jar opener, shaped like a wide flexible band with grippy ridges; (2) a manual can opener with an ergonomic eucalyptus-green comfort handle and black rubber grip; (3) a stainless-steel Y-peeler with a thick soft-grip black handle, resting blade-up. All items photographed from directly above, no brand markings, eucalyptus-green and charcoal palette. Morning Australian light, soft shadows from upper-left, honest documentary style.",
+      "negative": "plastic blister packaging, price stickers, bright retail lighting, busy background, text overlay",
+      "notes": "Shows the 3 SKUs from ARK cluster"
+    },
+    {
+      "id": "bundle-sunday-craft-set",
+      "purpose": "Bundle 2 card image — Sunday Craft Set",
+      "aspect": "1:1",
+      "filename": "assets/products/sunday-craft-set.jpg",
+      "prompt": "Flat lay on cream linen. A 40x50cm paint-by-numbers canvas showing a partially painted cottage scene with eucalyptus-green rolling hills visible, numbered sections faint in the sky area. Beside it a shallow black diamond painting tray with loose green and honey-coloured round beads scattered. A small organiser with five soft-grip crochet hooks arranged like a fan. A ball of eucalyptus-green yarn in the corner. Morning Australian light, warm, calm, unstyled. Documentary photography.",
+      "negative": "garish colours, cartoon art style, neon tones, cluttered background, text overlays, plastic packaging",
+      "notes": "Shows HBK-010, HBK-011, HBT-012"
+    },
+    {
+      "id": "bundle-verandah-garden-kit",
+      "purpose": "Bundle 3 card image — Verandah Garden Kit",
+      "aspect": "1:1",
+      "filename": "assets/products/verandah-garden-kit.jpg",
+      "prompt": "Flat lay on weathered timber boards. Three garden items arranged: (1) a pair of ratchet secateurs with eucalyptus-green handles and a black rubberised grip, silver blades angled across; (2) a 76cm aluminium reacher-grabber tool with a black pistol-style trigger handle and rubber jaws at the far end — shown compressed diagonally across the frame; (3) a soft-grip Y-peeler with black ergonomic handle. Loose eucalyptus clippings rest in the upper corner. Morning Australian light, soft shadows, documentary, no brand markings.",
+      "negative": "studio lighting, bright colours, commercial product glossiness, bright saturated green",
+      "notes": "Shows ARH-008, ARH-009, ARK-003"
+    },
+    {
+      "id": "sku-ark-001-soft-grip-jar-opener",
+      "purpose": "Individual SKU — ARK-001 soft-grip jar opener",
+      "aspect": "1:1",
+      "filename": "assets/products/ark-001.jpg",
+      "prompt": "Top-down product photography on a pale cream linen surface. A single soft-grip jar opener — a black silicone wide band with grippy ridges, approximately 12cm diameter, shaped like a flexible flattened ring. One hand (warm tone, adult, relaxed, not gripping tightly) loosely holds the opener near a glass jam jar. Morning Australian light, soft warm tones, shallow depth of field. Documentary, no brand markings, unstyled. The hand is incidental, not the subject.",
+      "negative": "perfect manicure, young model, studio lighting, bright white background, glossy product catalogue look",
+      "notes": "Keep hand incidental — brand rule: real hands OK, composite AI faces banned."
+    },
+    {
+      "id": "sku-ark-003-y-peeler",
+      "purpose": "Individual SKU — ARK-003 Y-peeler",
+      "aspect": "1:1",
+      "filename": "assets/products/ark-003.jpg",
+      "prompt": "Top-down product photography. A Y-peeler with thick black soft-grip handle and stainless steel blade. The peeler rests on weathered cream timber beside three fresh carrots and a small pile of carrot peelings. Morning Australian light, unstyled, warm tones. No brand markings.",
+      "negative": "studio white, bright commercial, shiny plastic, price tags",
+      "notes": "Y-peeler hero product shot"
+    },
+    {
+      "id": "sku-ark-004-can-opener",
+      "purpose": "Individual SKU — ARK-004 comfort-handle can opener",
+      "aspect": "1:1",
+      "filename": "assets/products/ark-004.jpg",
+      "prompt": "Top-down product photography on pale cream linen. A manual can opener with a thick eucalyptus-green and black ergonomic comfort handle, black rubberised grip, stainless steel cutting mechanism. Beside it a closed tin of tomatoes. Morning Australian light, soft shadows, unstyled. No brand markings.",
+      "negative": "electric can opener, battery-powered, clinical kitchen, bright retail lighting",
+      "notes": "Comfort-handle style"
+    },
+    {
+      "id": "sku-ark-002-weighted-cutlery",
+      "purpose": "Individual SKU — ARK-002 weighted cutlery set",
+      "aspect": "1:1",
+      "filename": "assets/products/ark-002.jpg",
+      "prompt": "Top-down flat lay on cream linen napkin. A set of four weighted cutlery pieces: knife, fork, dinner spoon, dessert spoon. Thick soft-grip black rubber handles, brushed stainless-steel utensil ends. Arranged neatly in a row with a small gap between each piece. Morning Australian light, warm shadows, documentary. No brand markings.",
+      "negative": "fancy restaurant setting, silver polished, ornate handles, bright white",
+      "notes": "Adaptive/weighted cutlery set"
+    },
+    {
+      "id": "sku-arh-008-ratchet-secateurs",
+      "purpose": "Individual SKU — ARH-008 ratchet secateurs",
+      "aspect": "1:1",
+      "filename": "assets/products/arh-008.jpg",
+      "prompt": "Product photography on weathered timber boards. A pair of ratchet-action secateurs with eucalyptus-green and black soft-grip handles, silver steel blades, a red safety latch visible. Morning Australian light, unstyled, warm tones. A few eucalyptus clippings rest nearby. No brand markings.",
+      "negative": "bright hardware store lighting, retail packaging, blister pack",
+      "notes": "Secateurs hero"
+    },
+    {
+      "id": "sku-arh-009-reacher-76cm",
+      "purpose": "Individual SKU — ARH-009 76cm reacher",
+      "aspect": "1:1",
+      "filename": "assets/products/arh-009.jpg",
+      "prompt": "Product photography on a timber floor. A 76cm long aluminium reacher-grabber with a black pistol-style trigger handle at one end and rubberised gripper jaws at the far end. Shown at a slight diagonal across the frame. Morning Australian light from upper left. Documentary, unstyled, no brand markings.",
+      "negative": "medical supply store, clinical background, neon yellow, retail packaging",
+      "notes": "Reacher hero"
+    },
+    {
+      "id": "sku-hbk-010-paint-by-numbers",
+      "purpose": "Individual SKU — HBK-010 paint-by-numbers kit",
+      "aspect": "1:1",
+      "filename": "assets/products/hbk-010.jpg",
+      "prompt": "Top-down flat lay on cream linen. A 40x50cm paint-by-numbers canvas showing a partially painted Australian countryside cottage scene with eucalyptus-green hills and a small weatherboard house. Numbered sections visible in the unpainted sky and foreground. Beside the canvas, three small paint pots in green, cream, and honey tones. Two soft brushes. Morning Australian light, warm tones, documentary.",
+      "negative": "cartoon characters, neon colors, Disney style, bright retail",
+      "notes": "Paint-by-numbers hero"
+    },
+    {
+      "id": "sku-hbk-011-diamond-painting",
+      "purpose": "Individual SKU — HBK-011 diamond painting kit",
+      "aspect": "1:1",
+      "filename": "assets/products/hbk-011.jpg",
+      "prompt": "Top-down flat lay on cream linen. A 30x40cm diamond-painting work-in-progress showing a native-flora scene with eucalyptus-green and honey-gold beads placed in a sparkly mosaic pattern on the left half. Beside it, a black shallow tray of loose round beads in green, cream, gold. A small stylus tool rests on top. Morning Australian light, soft shadows, documentary.",
+      "negative": "pink, neon, cartoon, child's craft, bright retail",
+      "notes": "Diamond painting hero"
+    },
+    {
+      "id": "sku-hbt-012-crochet-hooks",
+      "purpose": "Individual SKU — HBT-012 soft-grip crochet hook set",
+      "aspect": "1:1",
+      "filename": "assets/products/hbt-012.jpg",
+      "prompt": "Top-down flat lay on cream linen. A fabric organiser pouch opened flat showing five soft-grip crochet hooks arranged in ascending size, each with an eucalyptus-green and black ergonomic handle and a silver hook tip. A partially crocheted swatch of cream cotton yarn beside them, a small ball of matching yarn. Morning Australian light, warm, unstyled.",
+      "negative": "pink, candy colours, plastic packaging, bright retail",
+      "notes": "Crochet hook set hero"
+    },
+    {
+      "id": "sku-ark-005-one-handed-cutting-board",
+      "purpose": "Individual SKU — ARK-005 one-handed cutting board",
+      "aspect": "1:1",
+      "filename": "assets/products/ark-005.jpg",
+      "prompt": "Top-down product photography. A natural bamboo cutting board with two black rubber spikes in one corner (for holding produce steady) and a black rubberised edge grip. On it, half an onion being prepared. Morning Australian light, warm unstyled tones, weatherboard background edge visible. No brand markings.",
+      "negative": "plastic cutting mats, bright retail, clinical steel, medical device aesthetic",
+      "notes": "One-handed cutting board — mind the visual, keep tasteful"
+    },
+    {
+      "id": "sku-ark-006-kettle-tipper",
+      "purpose": "Individual SKU — ARK-006 kettle tipper / stabiliser",
+      "aspect": "1:1",
+      "filename": "assets/products/ark-006.jpg",
+      "prompt": "Product photography on a pale cream benchtop. A charcoal-grey powder-coated metal kettle-tipping frame — a U-shaped cradle that holds a kettle on its side, allowing pouring without lifting. A standard electric kettle sits in it. Morning Australian light from the left, documentary, unstyled, no brand markings.",
+      "negative": "bright retail, clinical, medical supply, patient-room aesthetic",
+      "notes": "Reframe as kitchen aid, not medical device"
+    }
+  ],
+  "order_of_priority": [
+    "hero",
+    "bundle-morning-tea-ease-kit",
+    "bundle-sunday-craft-set",
+    "bundle-verandah-garden-kit",
+    "founder",
+    "sku-ark-001-soft-grip-jar-opener",
+    "sku-ark-003-y-peeler",
+    "sku-ark-004-can-opener",
+    "sku-hbk-010-paint-by-numbers",
+    "sku-hbk-011-diamond-painting",
+    "sku-hbt-012-crochet-hooks",
+    "sku-ark-002-weighted-cutlery",
+    "sku-arh-008-ratchet-secateurs",
+    "sku-arh-009-reacher-76cm",
+    "sku-ark-005-one-handed-cutting-board",
+    "sku-ark-006-kettle-tipper"
+  ]
+}

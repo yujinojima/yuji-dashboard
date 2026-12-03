@@ -1,0 +1,5 @@
+{
+  "bot_name": "freqtrade-challenger-b",
+  "timeframe": "1h",
+  "stake_amount": 50
+}

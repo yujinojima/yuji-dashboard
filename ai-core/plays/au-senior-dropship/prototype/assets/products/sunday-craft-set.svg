@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Sunday Craft Set — paint-by-numbers canvas, diamond painting tray, crochet hooks on cream linen">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F4EDE0"/>
+      <stop offset="1" stop-color="#E8DFC8"/>
+    </linearGradient>
+    <filter id="soft" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="4"/>
+      <feOffset dx="2" dy="6" result="off"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.25"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <!-- paint-by-numbers canvas -->
+  <g transform="translate(80 120) rotate(-4)" filter="url(#soft)">
+    <rect width="420" height="330" fill="#FAF6EC" stroke="#2A2A28" stroke-width="4"/>
+    <!-- simple cottage scene -->
+    <rect x="40" y="230" width="340" height="60" fill="#5A7A5A" opacity=".7"/>
+    <rect x="160" y="150" width="120" height="110" fill="#C9B89A"/>
+    <polygon points="160,150 220,100 280,150" fill="#8B6F4E"/>
+    <rect x="200" y="200" width="40" height="60" fill="#3F5A3F"/>
+    <circle cx="60" cy="120" r="20" fill="#E8D48B" opacity=".8"/>
+    <!-- number dots -->
+    <g fill="#2A2A28" font-family="DM Sans, sans-serif" font-size="10" opacity=".6">
+      <text x="50" y="260">3</text><text x="120" y="260">3</text>
+      <text x="180" y="230">5</text><text x="250" y="230">5</text>
+      <text x="215" y="235">2</text>
+    </g>
+  </g>
+  <!-- diamond painting tray -->
+  <g transform="translate(480 340) rotate(8)" filter="url(#soft)">
+    <rect width="240" height="160" rx="10" fill="#2A2A28"/>
+    <g fill="#5A7A5A">
+      <circle cx="30" cy="30" r="6"/><circle cx="50" cy="30" r="6"/><circle cx="70" cy="30" r="6" fill="#D4AF6B"/>
+      <circle cx="90" cy="30" r="6"/><circle cx="110" cy="30" r="6" fill="#D4AF6B"/><circle cx="130" cy="30" r="6"/>
+      <circle cx="30" cy="50" r="6" fill="#D4AF6B"/><circle cx="50" cy="50" r="6"/><circle cx="70" cy="50" r="6"/>
+      <circle cx="90" cy="50" r="6" fill="#D4AF6B"/><circle cx="110" cy="50" r="6"/><circle cx="130" cy="50" r="6"/>
+      <circle cx="30" cy="70" r="6"/><circle cx="50" cy="70" r="6"/><circle cx="70" cy="70" r="6"/>
+      <circle cx="90" cy="70" r="6"/><circle cx="110" cy="70" r="6" fill="#D4AF6B"/><circle cx="130" cy="70" r="6"/>
+    </g>
+    <rect x="160" y="20" width="60" height="120" rx="4" fill="#FAF6EC"/>
+    <line x1="160" y1="60" x2="220" y2="60" stroke="#D6CDB9"/>
+    <line x1="160" y1="100" x2="220" y2="100" stroke="#D6CDB9"/>
+  </g>
+  <!-- crochet hooks -->
+  <g transform="translate(90 530) rotate(-4)" filter="url(#soft)">
+    <rect width="360" height="80" rx="6" fill="#FAF6EC" stroke="#D6CDB9"/>
+    <g stroke="#2A2A28" stroke-width="4" stroke-linecap="round">
+      <line x1="30" y1="40" x2="150" y2="40"/>
+      <line x1="50" y1="50" x2="170" y2="50"/>
+      <line x1="70" y1="30" x2="190" y2="30"/>
+      <line x1="90" y1="55" x2="210" y2="55"/>
+      <line x1="110" y1="35" x2="230" y2="35"/>
+    </g>
+    <g fill="#5A7A5A"><circle cx="30" cy="40" r="5"/><circle cx="50" cy="50" r="5"/><circle cx="70" cy="30" r="5"/><circle cx="90" cy="55" r="5"/><circle cx="110" cy="35" r="5"/></g>
+    <g fill="#2A2A28"><path d="M148 38 q3 -2 4 2 l-6 2z"/><path d="M168 48 q3 -2 4 2 l-6 2z"/></g>
+  </g>
+  <!-- yarn ball -->
+  <g transform="translate(580 570)" filter="url(#soft)">
+    <circle cx="0" cy="0" r="70" fill="#5A7A5A"/>
+    <g fill="none" stroke="#3F5A3F" stroke-width="2" opacity=".6">
+      <path d="M-60 -20 Q0 -10 60 -30"/>
+      <path d="M-60 0 Q0 10 60 -10"/>
+      <path d="M-60 20 Q0 30 60 10"/>
+      <path d="M-60 40 Q0 50 60 30"/>
+    </g>
+  </g>
+  <text x="40" y="770" font-family="DM Sans, sans-serif" font-size="18" fill="#4A4A47" opacity=".75">prototype render · replace with photo before launch</text>
+</svg>

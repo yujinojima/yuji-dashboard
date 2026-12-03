@@ -1,0 +1,14 @@
+# Proposed new pro-trader RSS/Atom sources — 2026-04-24
+# Format: name|feed_url|category
+# All feeds VALID-verified via WebFetch on 2026-04-24.
+# Setting-effect rubric scores (min 25/50) recorded in:
+#   ai-core/tradepractice/knowledge/raw-research/new-sources/2026-04-24.md
+# Merge into pro-trader-sources.txt after review.
+
+Jane Street Tech Blog|https://blog.janestreet.com/feed.xml|prop-firm-engineering
+Rob Carver (Investment Idiocy)|https://qoppac.blogspot.com/feeds/posts/default|systematic-futures
+Quantitativo|https://www.quantitativo.com/feed|quant-backtests
+Rzepczynski (Disciplined Systematic Global Macro Views)|https://mrzepczynski.blogspot.com/feeds/posts/default|macro-trend
+Quantocracy|http://feeds.feedburner.com/Quantocracy|quant-aggregator
+Glassnode Insights|https://insights.glassnode.com/rss/|onchain-research
+Coin Metrics State of the Network|https://coinmetrics.substack.com/feed|onchain-macro

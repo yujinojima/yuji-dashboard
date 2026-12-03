@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verandah Goods — Made for the woman running her home.</title>
+<meta name="description" content="Honest kitchen tools and quiet craft kits, shipped from our Sydney warehouse in 3–5 days. Made for daily use.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --eucalyptus:#5A7A5A;
+  --eucalyptus-deep:#3F5A3F;
+  --cream:#F4EDE0;
+  --cream-soft:#FAF6EC;
+  --ironbark:#2A2A28;
+  --ironbark-soft:#4A4A47;
+  --hairline:#D6CDB9;
+  --serif:"Source Serif 4",Georgia,serif;
+  --sans:"DM Sans",system-ui,sans-serif;
+  --radius:6px;
+  --tap:56px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:var(--serif);
+  font-size:18px;
+  line-height:1.6;
+  color:var(--ironbark);
+  background:var(--cream);
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--eucalyptus-deep);text-decoration-thickness:1.5px;text-underline-offset:3px}
+a:hover{color:var(--ironbark)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--eucalyptus);outline-offset:3px;border-radius:4px}
+
+h1,h2,h3,h4,nav,button,.label,.eyebrow{font-family:var(--sans);font-weight:500;letter-spacing:-0.005em}
+h1{font-size:clamp(2.2rem,4.6vw,3.4rem);line-height:1.15;margin:0 0 1rem;text-transform:lowercase;letter-spacing:-0.02em;font-weight:600}
+h2{font-size:clamp(1.6rem,2.8vw,2.1rem);line-height:1.2;margin:0 0 1rem;text-transform:lowercase;letter-spacing:-0.015em}
+h3{font-size:1.25rem;margin:0 0 .6rem;text-transform:lowercase}
+.eyebrow{font-size:.85rem;text-transform:uppercase;letter-spacing:.18em;color:var(--eucalyptus-deep);font-weight:500;margin:0 0 .8rem}
+
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+  min-height:var(--tap);padding:0 28px;
+  font-family:var(--sans);font-size:1.05rem;font-weight:500;
+  background:var(--eucalyptus);color:#fff;
+  border:none;border-radius:var(--radius);cursor:pointer;
+  text-decoration:none;
+  transition:background .15s ease;
+}
+.btn:hover{background:var(--eucalyptus-deep)}
+.btn-ghost{background:transparent;color:var(--ironbark);border:2px solid var(--ironbark)}
+.btn-ghost:hover{background:var(--ironbark);color:var(--cream)}
+.text-link{font-family:var(--sans);font-size:1rem;color:var(--ironbark);display:inline-block;margin-top:.6rem}
+
+/* HEADER */
+header{background:var(--cream);border-bottom:1px solid var(--hairline);position:sticky;top:0;z-index:50}
+.header-inner{display:flex;align-items:center;justify-content:space-between;padding:18px 0;gap:24px}
+.logo{font-family:var(--sans);font-size:1.4rem;font-weight:600;text-transform:lowercase;letter-spacing:.03em;color:var(--ironbark);text-decoration:none}
+.logo:hover{color:var(--eucalyptus-deep)}
+nav ul{list-style:none;margin:0;padding:0;display:flex;gap:28px}
+nav a{font-family:var(--sans);font-size:1rem;color:var(--ironbark);text-decoration:none;padding:8px 4px}
+nav a:hover{color:var(--eucalyptus-deep)}
+.header-actions{display:flex;gap:12px;align-items:center}
+.header-actions a{font-family:var(--sans);color:var(--ironbark);text-decoration:none;padding:10px;display:inline-flex;align-items:center;gap:6px}
+.basket-pill{background:var(--ironbark);color:var(--cream);padding:10px 16px;border-radius:999px;font-size:.9rem}
+@media(max-width:760px){nav{display:none}}
+
+/* HERO */
+.hero{background:var(--eucalyptus);color:var(--cream-soft);padding:84px 0 92px;border-bottom:1px solid var(--eucalyptus-deep)}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:64px;align-items:center}
+.hero h1{color:var(--cream-soft)}
+.hero p.lead{font-size:1.2rem;line-height:1.55;max-width:34ch;margin:0 0 2rem;color:var(--cream)}
+.hero .btn{background:var(--cream);color:var(--ironbark)}
+.hero .btn:hover{background:#fff}
+.hero .text-link{color:var(--cream-soft);text-decoration:underline}
+.hero-card{
+  background:var(--cream);color:var(--ironbark);
+  border-radius:8px;padding:36px;
+  box-shadow:0 16px 40px rgba(20,30,20,.18);
+  position:relative;
+}
+.hero-card .placeholder-frame{
+  aspect-ratio:4/5;background:linear-gradient(135deg,#E8DFC8 0%,#D6CDB9 100%);
+  border-radius:6px;display:flex;align-items:center;justify-content:center;
+  font-family:var(--sans);font-size:.85rem;color:var(--ironbark-soft);text-align:center;padding:24px;
+  border:1px dashed var(--ironbark-soft);overflow:hidden;position:relative;
+}
+.placeholder-frame em{display:block;margin-top:.5rem;font-style:normal;font-size:.78rem;opacity:.7}
+.placeholder-frame picture,.placeholder-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.placeholder-frame .caption-fallback{position:relative;z-index:1}
+.render-tag{position:absolute;bottom:10px;left:10px;font-family:var(--sans);font-size:.65rem;letter-spacing:.08em;text-transform:uppercase;background:rgba(42,42,40,.78);color:var(--cream);padding:5px 10px;border-radius:999px;z-index:2}
+@media(max-width:880px){.hero-grid{grid-template-columns:1fr;gap:40px}}
+
+/* TRUST BAND */
+.trust{background:var(--cream-soft);border-bottom:1px solid var(--hairline);padding:22px 0}
+.trust-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.trust-cell{display:flex;gap:14px;align-items:flex-start;font-size:.95rem}
+.trust-cell svg{flex:0 0 auto;color:var(--eucalyptus-deep);margin-top:2px}
+@media(max-width:880px){.trust-grid{grid-template-columns:repeat(2,1fr);gap:18px 24px}}
+
+/* SECTION */
+section.s{padding:84px 0;border-bottom:1px solid var(--hairline)}
+section.s.bg{background:var(--cream-soft)}
+.section-head{max-width:62ch;margin:0 auto 56px;text-align:center}
+
+/* WHY US */
+.why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.why-card h3{color:var(--eucalyptus-deep);font-size:1.35rem}
+@media(max-width:880px){.why-grid{grid-template-columns:1fr;gap:32px}}
+
+/* BUNDLES */
+.bundles{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.bundle{background:var(--cream-soft);border:1px solid var(--hairline);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.bundle .image{
+  aspect-ratio:1/1;background:linear-gradient(160deg,#E8DFC8,#D6CDB9);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--sans);font-size:.82rem;color:var(--ironbark-soft);text-align:center;padding:24px;
+  border-bottom:1px solid var(--hairline);position:relative;overflow:hidden;
+}
+.bundle .image img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.bundle .image .icon{display:block;margin:0 auto 12px;color:var(--eucalyptus-deep)}
+.bundle .image .tag{position:absolute;bottom:10px;left:10px;font-family:var(--sans);font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;background:rgba(42,42,40,.78);color:var(--cream);padding:5px 10px;border-radius:999px;z-index:2}
+.bundle .body{padding:26px;display:flex;flex-direction:column;gap:14px;flex:1}
+.bundle .price{font-family:var(--sans);font-size:1.5rem;font-weight:500;color:var(--ironbark)}
+.bundle p{margin:0;font-size:1.02rem;line-height:1.55;color:var(--ironbark-soft)}
+.bundle .skus{font-family:var(--sans);font-size:.78rem;letter-spacing:.05em;color:var(--ironbark-soft);text-transform:uppercase;margin-top:auto}
+.bundle .btn{margin-top:6px;width:100%}
+@media(max-width:880px){.bundles{grid-template-columns:1fr;gap:20px}}
+
+/* FOUNDER */
+.founder{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center}
+.founder blockquote{
+  margin:0;font-size:1.35rem;line-height:1.55;font-style:italic;color:var(--ironbark);
+  border-left:3px solid var(--eucalyptus);padding-left:24px;
+}
+.founder .signature{font-family:var(--sans);margin-top:1.5rem;font-style:normal;color:var(--ironbark-soft)}
+.founder .placeholder-frame{aspect-ratio:1/1;max-width:380px}
+@media(max-width:880px){.founder{grid-template-columns:1fr;gap:32px}.founder .placeholder-frame{margin:0 auto}}
+
+/* REVIEWS */
+.reviews{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.review{background:var(--cream);border:1px solid var(--hairline);border-radius:8px;padding:28px;display:flex;flex-direction:column;gap:12px}
+.review .stars{color:var(--eucalyptus-deep);font-size:1.1rem;letter-spacing:.15em}
+.review .who{font-family:var(--sans);font-size:.92rem;color:var(--ironbark-soft)}
+.review p{margin:0;font-size:1.02rem;line-height:1.55}
+.review .placeholder-tag{font-family:var(--sans);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:#A0522D;margin-top:auto}
+@media(max-width:880px){.reviews{grid-template-columns:1fr;gap:18px}}
+
+/* FAQ */
+.faq{max-width:780px;margin:0 auto}
+details{border-bottom:1px solid var(--hairline);padding:18px 0}
+details:first-of-type{border-top:1px solid var(--hairline)}
+summary{
+  list-style:none;cursor:pointer;
+  font-family:var(--sans);font-size:1.15rem;font-weight:500;
+  display:flex;justify-content:space-between;align-items:center;gap:24px;
+  min-height:var(--tap);padding:6px 0;
+}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:1.6rem;font-weight:400;color:var(--eucalyptus-deep);transition:transform .2s}
+details[open] summary::after{content:"–"}
+details p{margin:.6rem 0 1rem;font-size:1.05rem;line-height:1.6;max-width:64ch}
+
+/* EMAIL */
+.email{background:var(--ironbark);color:var(--cream-soft);padding:64px 0;text-align:center}
+.email h2{color:var(--cream);margin-bottom:.5rem}
+.email p.subtitle{font-size:1.1rem;color:var(--cream);margin:0 auto 2rem;max-width:48ch}
+.email-form{display:flex;gap:12px;max-width:520px;margin:0 auto;flex-wrap:wrap;justify-content:center}
+.email-form input{
+  flex:1 1 280px;min-height:var(--tap);padding:0 18px;
+  font-family:var(--sans);font-size:1.05rem;color:var(--ironbark);
+  background:var(--cream);border:none;border-radius:var(--radius);
+}
+.email-form input:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
+.email-form .btn{background:var(--eucalyptus);color:#fff}
+.email-form .btn:hover{background:var(--eucalyptus-deep)}
+.email .smallprint{margin:1.6rem auto 0;font-size:.8rem;line-height:1.55;color:#B5AD96;max-width:62ch}
+.email .smallprint a{color:var(--cream)}
+
+/* FOOTER */
+footer{background:var(--cream);padding:64px 0 36px;color:var(--ironbark)}
+.foot-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:40px;margin-bottom:48px}
+.foot-grid h4{font-family:var(--sans);font-size:.9rem;text-transform:uppercase;letter-spacing:.12em;color:var(--ironbark-soft);margin:0 0 16px;font-weight:500}
+.foot-grid ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.foot-grid a{color:var(--ironbark);text-decoration:none;font-size:.98rem}
+.foot-grid a:hover{color:var(--eucalyptus-deep);text-decoration:underline}
+.foot-legal{font-size:.92rem;line-height:1.7}
+.foot-legal strong{font-family:var(--sans);font-weight:500}
+.foot-base{
+  border-top:1px solid var(--hairline);padding-top:28px;text-align:center;
+  font-size:.85rem;color:var(--ironbark-soft);line-height:1.65;max-width:80ch;margin:0 auto;
+}
+.foot-policies{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;margin-bottom:18px;font-size:.92rem}
+@media(max-width:880px){.foot-grid{grid-template-columns:repeat(2,1fr);gap:32px}}
+
+/* PROTOTYPE STAMP */
+.proto-stamp{
+  position:fixed;bottom:18px;right:18px;z-index:200;
+  background:var(--ironbark);color:var(--cream);font-family:var(--sans);font-size:.78rem;
+  padding:10px 14px;border-radius:999px;letter-spacing:.05em;
+  box-shadow:0 8px 24px rgba(0,0,0,.2);
+}
+</style>
+</head>
+<body>
+
+<a href="#main" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden" onfocus="this.style.cssText='position:fixed;top:8px;left:8px;background:#fff;color:#000;padding:8px 12px;z-index:1000'">Skip to main content</a>
+
+<!-- HEADER -->
+<header>
+  <div class="wrap header-inner">
+    <a href="#" class="logo">verandah goods</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#bundles">shop</a></li>
+        <li><a href="#why">kitchen</a></li>
+        <li><a href="#bundles">craft kits</a></li>
+        <li><a href="#bundles">bundles</a></li>
+        <li><a href="#founder">our story</a></li>
+      </ul>
+    </nav>
+    <div class="header-actions">
+      <a href="#" aria-label="Search">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>
+      </a>
+      <a href="#" class="basket-pill">basket · 0</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow" style="color:var(--cream)">made for daily use</p>
+      <h1>made for the woman running her home.</h1>
+      <p class="lead">Honest kitchen tools and quiet craft kits, shipped from our Sydney warehouse in 3–5 days.</p>
+      <a href="#bundles" class="btn">Shop the kitchen</a>
+      <div><a href="#bundles" class="text-link">or browse craft kits →</a></div>
+    </div>
+    <div class="hero-card">
+      <div class="placeholder-frame">
+        <img src="assets/scene/hero.jpg" onerror="this.onerror=null;this.src='assets/scene/hero.svg'" alt="Verandah morning still life — marmalade jar with soft-grip opener and teacup on a cream linen runner. Render — replace with photo before launch.">
+        <span class="render-tag">prototype render</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST BAND -->
+<section class="trust" aria-label="Promise">
+  <div class="wrap trust-grid">
+    <div class="trust-cell">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7zM6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM18 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg>
+      <div>Ships from our Sydney warehouse · usually 3–5 days</div>
+    </div>
+    <div class="trust-cell">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 14H4v5"/><path d="M20 9a8 8 0 0 0-14.5-2.5L4 9"/></svg>
+      <div>30-day returns · we pay return postage on faulty items</div>
+    </div>
+    <div class="trust-cell">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>
+      <div>Real Aussie phone · 1300 XXX XXX · Mon–Fri 9–5 AEST</div>
+    </div>
+    <div class="trust-cell">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M2 10h20"/></svg>
+      <div>PayPal, Apple Pay, card</div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section class="s" id="why">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">why us</p>
+      <h2>three small differences.</h2>
+    </div>
+    <div class="why-grid">
+      <div class="why-card">
+        <h3>For you, not your carer.</h3>
+        <p>We don't sell hospital beige or medical jargon. We sell well-made kitchen and craft things, in colours that suit your bench, in plain English. You've run your own home for forty years. We talk to you that way.</p>
+      </div>
+      <div class="why-card">
+        <h3>Kitchen and craft, one cart.</h3>
+        <p>A jar opener for breakfast. A diamond-painting kit for Sunday afternoon. Same brown box, same Aussie phone number, same Margaret signing the order. No need to split your week between Bunnings and Spotlight.</p>
+      </div>
+      <div class="why-card">
+        <h3>Verandah-real, not studio-white.</h3>
+        <p>Every product photo here was taken in an Australian home. Often Margaret's verandah. Sometimes her kelpie's tail is in the frame. You see exactly what arrives — same light, same scale, same tea towel.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BUNDLES -->
+<section class="s bg" id="bundles">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">bundles</p>
+      <h2>three little bundles to start with.</h2>
+    </div>
+    <div class="bundles">
+
+      <article class="bundle">
+        <div class="image">
+          <img src="assets/products/morning-tea-ease-kit.jpg" onerror="this.onerror=null;this.src='assets/products/morning-tea-ease-kit.svg'" alt="Morning Tea Ease Kit — soft-grip jar opener, comfort-handle can opener, and Y-peeler on cream linen.">
+          <span class="tag">prototype render</span>
+        </div>
+        <div class="body">
+          <h3>Morning Tea Ease Kit</h3>
+          <div class="price">$69</div>
+          <p>Soft-grip jar opener, comfort-handle can opener, easy-grip Y-peeler. Three things that make a slow Tuesday breakfast feel less like a wrestling match.</p>
+          <span class="skus">SKUs ARK-001 · ARK-004 · ARK-003</span>
+          <a href="#" class="btn">Shop the Morning Tea Ease Kit</a>
+        </div>
+      </article>
+
+      <article class="bundle">
+        <div class="image">
+          <img src="assets/products/sunday-craft-set.jpg" onerror="this.onerror=null;this.src='assets/products/sunday-craft-set.svg'" alt="Sunday Craft Set — paint-by-numbers canvas, diamond painting tray with green and gold beads, soft-grip crochet hooks, ball of green yarn.">
+          <span class="tag">prototype render</span>
+        </div>
+        <div class="body">
+          <h3>Sunday Craft Set</h3>
+          <div class="price">$79</div>
+          <p>A 40×50cm paint-by-numbers kit, a 30×40cm diamond-painting kit, and a soft-grip crochet hook set with organiser. One bundle, two months of quiet afternoons.</p>
+          <span class="skus">SKUs HBK-010 · HBK-011 · HBT-012</span>
+          <a href="#" class="btn">Shop the Sunday Craft Set</a>
+        </div>
+      </article>
+
+      <article class="bundle">
+        <div class="image">
+          <img src="assets/products/verandah-garden-kit.jpg" onerror="this.onerror=null;this.src='assets/products/verandah-garden-kit.svg'" alt="Verandah Garden Kit — ratchet secateurs, 76cm reacher, and soft-grip Y-peeler on weatherboard with eucalyptus cuttings.">
+          <span class="tag">prototype render</span>
+        </div>
+        <div class="body">
+          <h3>Verandah Garden Kit <span style="font-size:.75em;color:var(--eucalyptus-deep)">our own design</span></h3>
+          <div class="price">$75</div>
+          <p>Ratchet secateurs, a 76cm reacher, and our soft-grip Y-peeler — for the cuttings that come back inside to be trimmed for the vase. Built for hands that know what they want.</p>
+          <span class="skus">SKUs ARH-008 · ARH-009 · ARK-003</span>
+          <a href="#" class="btn">Shop the Verandah Garden Kit</a>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- FOUNDER -->
+<section class="s" id="founder">
+  <div class="wrap founder">
+    <div class="placeholder-frame">
+      <img src="assets/scene/founder.jpg" onerror="this.onerror=null;this.src='assets/scene/founder.svg'" alt="Founder scene — kraft parcel tied with eucalyptus ribbon and a handwritten packing slip from Margaret. Render — replace with photo before launch.">
+      <span class="render-tag">prototype render</span>
+    </div>
+    <div>
+      <p class="eyebrow">our story</p>
+      <h2>a small Australian shop with one warehouse and a phone Margaret answers.</h2>
+      <blockquote>
+        We started Verandah Goods in 2026 because we couldn't find a shop that talked to women like Margaret — or to women like Margaret's mum. Margaret picks the products. Yuji runs the website. We're a small AU business with one warehouse, an honest disclosure on every page about where things are made, and a phone Margaret answers on a Friday.
+        <div class="signature">— Margaret &amp; Yuji.</div>
+      </blockquote>
+      <a href="#" class="text-link">Read our story →</a>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="s bg">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">what people say</p>
+      <h2>kind notes from real customers.</h2>
+    </div>
+    <div class="reviews">
+      <div class="review">
+        <div class="stars">★★★★★</div>
+        <p>"The jar opener is the first one I've owned that actually works on my marmalade jars. Arrived in four days from Sydney. Margaret rang to check it was right."</p>
+        <div class="who">Helen W. · Geelong VIC</div>
+        <span class="placeholder-tag">[replace before launch — Judge.me verified]</span>
+      </div>
+      <div class="review">
+        <div class="stars">★★★★★</div>
+        <p>"Bought the Sunday Craft Set for myself, not as a gift. The diamond painting kit had every bead it was supposed to. The note inside was hand-written. Lovely."</p>
+        <div class="who">Anne T. · Sunshine Coast QLD</div>
+        <span class="placeholder-tag">[replace before launch — Judge.me verified]</span>
+      </div>
+      <div class="review">
+        <div class="stars">★★★★<span style="color:var(--hairline)">★</span></div>
+        <p>"The peeler is excellent and the secateurs even better. Took six days to me in Hobart, which is fair. I've already ordered the cutting board for my sister."</p>
+        <div class="who">Robyn M. · Hobart TAS</div>
+        <span class="placeholder-tag">[replace before launch — Judge.me verified]</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="s">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">questions</p>
+      <h2>before you order.</h2>
+    </div>
+    <div class="faq">
+      <details>
+        <summary>How long does shipping take?</summary>
+        <p>Most orders leave our Sydney warehouse next business day. East coast: 3–5 business days. WA and TAS: 5–7. Tracking by email the moment your parcel scans.</p>
+      </details>
+      <details>
+        <summary>What's your returns policy?</summary>
+        <p>30 days for any reason. If it arrived faulty, we pay return postage and refund in full. Change of mind: we refund the product price; you cover return postage. Email or ring.</p>
+      </details>
+      <details>
+        <summary>How can I pay?</summary>
+        <p>PayPal, Apple Pay, Visa, Mastercard, Amex. We don't currently offer Afterpay — most customers tell us they'd rather pay outright.</p>
+      </details>
+      <details>
+        <summary>Can I have it gift-wrapped?</summary>
+        <p>Yes. Add Brown Kraft Wrap ($4) at checkout. Unbleached kraft, eucalyptus-green ribbon, hand-set card with your message (leave the message in order notes).</p>
+      </details>
+      <details>
+        <summary>How do I get in touch?</summary>
+        <p>Phone 1300 XXX XXX, Mon–Fri 9–5 AEST. Or hello@verandahgoods.com.au — Margaret reads every email and replies within one business day.</p>
+      </details>
+      <details>
+        <summary>Why are you honest about products being made overseas?</summary>
+        <p>The law and our conscience both require it. Several of our products are made in China by suppliers we've personally vetted; some are printed or assembled in Australia. We tell you which is which on every product page. We are not a "Made in Australia" brand and won't pretend to be.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- EMAIL -->
+<section class="email">
+  <div class="wrap">
+    <h2>slow updates from Margaret.</h2>
+    <p class="subtitle">One short letter every fortnight — new things in the warehouse, a recipe, the occasional kelpie photograph. Nothing pushy.</p>
+    <form class="email-form" onsubmit="event.preventDefault();this.querySelector('input').value='';alert('Prototype: subscription would be wired to Klaviyo.')">
+      <label for="emailfield" style="position:absolute;left:-9999px">Your email</label>
+      <input id="emailfield" type="email" autocomplete="email" placeholder="Your email" required>
+      <button type="submit" class="btn">Subscribe</button>
+    </form>
+    <p class="smallprint">By subscribing you consent to receive marketing emails from Verandah Goods Pty Ltd, ABN [XX XXX XXX XXX], [street address], [suburb], [state] [postcode]. We send a fortnightly newsletter and occasional new-product notes — that's it. One-click unsubscribe in every email. We never share your address. See our <a href="#">Privacy Policy</a>.</p>
+  </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h4>Shop</h4>
+        <ul>
+          <li><a href="#">All products</a></li>
+          <li><a href="#">Kitchen</a></li>
+          <li><a href="#">Garden</a></li>
+          <li><a href="#">Craft kits</a></li>
+          <li><a href="#">Bundles</a></li>
+          <li><a href="#">Gift wrapping</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Help</h4>
+        <ul>
+          <li><a href="#">Contact us</a></li>
+          <li><a href="#">Shipping &amp; delivery</a></li>
+          <li><a href="#">Returns &amp; refunds</a></li>
+          <li><a href="#">FAQ</a></li>
+          <li><a href="#">Track my order</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>About</h4>
+        <ul>
+          <li><a href="#">Our story</a></li>
+          <li><a href="#">Where things are made</a></li>
+          <li><a href="#">Reviews</a></li>
+          <li><a href="#">Press</a></li>
+        </ul>
+      </div>
+      <div class="foot-legal">
+        <h4>Legal &amp; contact</h4>
+        <strong>Verandah Goods Pty Ltd</strong><br>
+        ABN: [XX XXX XXX XXX]<br>
+        [Street address]<br>
+        [Suburb], [State] [Postcode]<br><br>
+        <strong>Phone:</strong> 1300 XXX XXX<br>
+        <span style="color:var(--ironbark-soft);font-size:.88rem">(Mon–Fri 9–5 AEST)</span><br>
+        <strong>Email:</strong> hello@verandahgoods.com.au
+      </div>
+    </div>
+
+    <div class="foot-base">
+      <div class="foot-policies">
+        <a href="#">Privacy Policy</a> ·
+        <a href="#">Terms &amp; Conditions</a> ·
+        <a href="#">Returns Policy</a> ·
+        <a href="#">Shipping Policy</a> ·
+        <a href="https://www.accc.gov.au/consumers/consumer-rights-guarantees" target="_blank" rel="noopener">Australian Consumer Law</a>
+      </div>
+      <p>© 2026 Verandah Goods Pty Ltd. Registered in Australia. We honour the Australian Consumer Law in full — your consumer guarantees cannot be excluded. We acknowledge the Traditional Custodians of the land on which our warehouse stands.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="proto-stamp" title="This is a static prototype, not a live store. Hero/product/founder images are dashed placeholders by design — real photography is a launch dependency.">prototype · not live</div>
+
+</body>
+</html>

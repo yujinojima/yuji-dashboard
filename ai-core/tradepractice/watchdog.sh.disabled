@@ -1,0 +1,61 @@
+#!/bin/bash
+# TradePractice Watchdog — cron-friendly process health checker
+# Checks if tradepractice tmux session has live claude processes.
+# If zombie or missing → kill and relaunch via launch.sh.
+#
+# Crontab: */15 * * * * /bin/bash "/home/yuji/Desktop/Yuji Project/ai-core/tradepractice/watchdog.sh"
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LOG="$SCRIPT_DIR/cron.log"
+SESSION_NAME="tradepractice"
+
+log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] WATCHDOG: $*" >> "$LOG"; }
+
+# Interactive-claude skip removed 2026-04-23 per user standing order:
+# "Part 1 + Part 2 trading bot teams run every session always" — watchdog
+# no longer defers to interactive claude sessions. Budget is the user's
+# to manage; dormancy is a worse failure mode than budget competition.
+
+# --- Check tmux session health ---
+
+if tmux has-session -t "$SESSION_NAME" 2>/dev/null; then
+  # Session exists — check if any claude process is running inside it
+  alive=false
+  for pane_pid in $(tmux list-panes -t "$SESSION_NAME" -F '#{pane_pid}' 2>/dev/null); do
+    # Check pane process and all its children for 'claude'
+    if pstree -p "$pane_pid" 2>/dev/null | grep -q "claude"; then
+      alive=true
+      break
+    fi
+  done
+
+  if [ "$alive" = true ]; then
+    log "OK: tradepractice alive (claude process found in tmux)"
+    exit 0
+  fi
+
+  # Zombie — tmux exists but no claude processes
+  log "ZOMBIE: tmux session exists but no claude processes — killing"
+  tmux kill-session -t "$SESSION_NAME" 2>/dev/null || true
+  sleep 2
+else
+  log "NO SESSION: tradepractice tmux not found"
+fi
+
+# --- Relaunch ---
+
+# Update status file
+echo "stopped" > "$SCRIPT_DIR/state/status.txt" 2>/dev/null || true
+
+log "LAUNCH: starting tradepractice via launch.sh"
+cd "$SCRIPT_DIR"
+/bin/bash -l ./launch.sh >> "$LOG" 2>&1
+
+exit_code=$?
+if [ "$exit_code" -eq 0 ]; then
+  log "LAUNCH: success"
+else
+  log "LAUNCH: failed with exit code $exit_code"
+fi

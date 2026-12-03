@@ -1,0 +1,151 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://yuji-project.local/schemas/prim.json",
+  "title": "Epistemic prim",
+  "description": "Canonical contract for a trading prim entry in the library registry. Extracted from the 40 existing registry entries in prim_registry.json — every required field is present in 100% of those entries. Nested shapes are advisory (free-form where the registry is free-form) so new prims can extend them without breaking the contract.",
+  "type": "object",
+  "required": [
+    "name",
+    "file_path",
+    "project",
+    "tier",
+    "signal_class",
+    "activation",
+    "notes"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Kebab-case prim identifier, matches markdown filename stem.",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "axis": {
+      "type": ["integer", "null"],
+      "description": "Router axis number. null = in registry but not routable. Assign the next free integer to promote to HANDLER_STUB stage.",
+      "minimum": 1
+    },
+    "file_path": {
+      "type": "string",
+      "description": "Path to the canonical research markdown, relative to knowledge/. Pattern: <project>/prims/<tier>/<name>.md",
+      "pattern": "^[a-z]+/prims/(naive|intermediate|sophisticated)/[a-z0-9-]+\\.md$"
+    },
+    "project": {
+      "type": "string",
+      "description": "Which deployment project this prim belongs to.",
+      "enum": ["freqtrade", "polymarket", "crypto", "equities"]
+    },
+    "tier": {
+      "type": "string",
+      "description": "Sophistication tier controlling activation gating. naive = always on, intermediate = gated by data/regime, sophisticated = gated by compute + capital.",
+      "enum": ["naive", "intermediate", "sophisticated"]
+    },
+    "signal_class": {
+      "type": "string",
+      "description": "Short free-form tag describing the mechanism category (e.g. 'positioning exhaustion', 'reaction classifier / meta-gate')."
+    },
+    "timeframes": {
+      "type": ["array", "null"],
+      "description": "Bar intervals this prim operates on. null = any / unspecified.",
+      "items": {"type": "string"}
+    },
+    "pairs": {
+      "type": ["array", "null"],
+      "description": "Trading pairs / markets this prim targets. null = universe-wide.",
+      "items": {"type": "string"}
+    },
+    "activation": {
+      "type": "object",
+      "description": "How the prim decides whether to fire. Required — prims without activation semantics are research notes, not library entries.",
+      "required": ["summary"],
+      "properties": {
+        "summary": {
+          "type": "string",
+          "description": "One-paragraph plain-English description of the full activation rule, tiers and all."
+        },
+        "required_indicators": {
+          "type": "array",
+          "description": "Dataframe column names the handler's check() will read. Must be populated upstream by indicators.py.",
+          "items": {"type": "string"}
+        },
+        "required_external_data": {
+          "type": "array",
+          "description": "Out-of-band data feeds (REST endpoints, on-chain subscriptions, etc.) the prim depends on.",
+          "items": {"type": "string"}
+        },
+        "tiers": {
+          "type": "array",
+          "description": "Activation tiers — composite may size differently per tier. Tier A is the strongest/cleanest signal; later tiers trade WR for frequency.",
+          "items": {
+            "type": "object",
+            "required": ["name", "condition_text"],
+            "properties": {
+              "name": {"type": "string"},
+              "condition_text": {"type": "string"},
+              "direction": {"type": ["string", "null"]},
+              "stoploss": {"type": ["string", "number", "null"]},
+              "target": {"type": ["string", "number", "null"]},
+              "rr": {"type": ["string", "number", "null"]}
+            },
+            "additionalProperties": true
+          }
+        },
+        "regime_filters": {
+          "type": "array",
+          "description": "Regime-level blocks that suppress firing regardless of tier conditions.",
+          "items": {"type": "string"}
+        }
+      },
+      "additionalProperties": true
+    },
+    "n_eff_correlations": {
+      "type": ["object", "null"],
+      "description": "Correlation map against sister axes. Composite uses these to compute N_eff = N / (1 + sum_{i<j} rho_ij) for ensemble sizing. Keys are free-form axis identifiers.",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "rho": {"type": "number", "minimum": -1, "maximum": 1},
+          "position_penalty": {"type": ["string", "number"]}
+        },
+        "additionalProperties": true
+      }
+    },
+    "failure_modes": {
+      "type": ["array", "null"],
+      "description": "Enumerated ways this prim can produce false signals or degrade. Each has a code (for traceability) and a description; optionally a mitigation.",
+      "items": {
+        "type": "object",
+        "required": ["code", "description"],
+        "properties": {
+          "code": {"type": "string"},
+          "description": {"type": "string"},
+          "mitigation": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "escape_hatches": {
+      "type": ["array", "null"],
+      "description": "Explicit conditions under which the prim should be disabled at runtime (kill-switches). Free-form."
+    },
+    "deployment_gates": {
+      "type": ["array", "null"],
+      "description": "Preconditions that must be satisfied before this prim moves from HANDLER_STUB to HANDLER_REAL (data availability, backtest thresholds, sister correlations verified)."
+    },
+    "wr_targets_by_tier": {
+      "type": ["object", "null"],
+      "description": "Expected win-rate (or Sharpe) targets per tier / mode / regime. Free-form keys; values are numeric or string annotations.",
+      "additionalProperties": true
+    },
+    "confidence_base": {
+      "type": ["number", "null"],
+      "description": "Seed confidence [0, 1] that the handler emits when firing. Composite rescales by tier + context.",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "notes": {
+      "type": "string",
+      "description": "Free-form researcher / analyst commentary. Use for calibration notes, open questions, cycle refs."
+    }
+  },
+  "additionalProperties": false
+}

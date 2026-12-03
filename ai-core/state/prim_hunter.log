@@ -1,0 +1,2464 @@
+[2026-04-24T04:56:01Z] SKIP: interactive claude session
+[2026-04-24T05:00:01Z] SKIP: interactive claude session
+[2026-04-24T05:04:12Z] LAUNCH domain=millionaire-equities
+==> Project Millionaire — cycle 20260424T050412Z
+==> [1] scout-loop
+scout-loop: 0 pointer(s) in /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/inbox/scout/raw
+==> [2-7] conductor
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 205 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T050413Z-c1 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T050530Z-c2 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+[2026-04-24T05:07:01Z] LAUNCH domain=millionaire-equities
+==> Project Millionaire — cycle 20260424T050701Z
+==> [1] scout-loop
+scout-loop: 0 pointer(s) in /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/inbox/scout/raw
+==> [2-7] conductor
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 203 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=1
+validate: pass=0 fail=0 errored=3
+deploy: emitted=0
+=== cycle 20260424T050701Z-c1 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  3
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=0
+validate: pass=0 fail=0 errored=3
+deploy: emitted=0
+=== cycle 20260424T050708Z-c2 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  3
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=0
+validate: pass=0 fail=0 errored=2
+deploy: emitted=0
+=== cycle 20260424T050715Z-c3 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  2
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=1
+validate: pass=0 fail=0 errored=3
+deploy: emitted=0
+=== cycle 20260424T050721Z-c4 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  3
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 202 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+==> cycle 20260424T050701Z done
+    log:       /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+    decisions: /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T050642Z-c3 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  2
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=1
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T050755Z-c4 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 201 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+==> cycle 20260424T050412Z done
+    log:       /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+    decisions: /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+[2026-04-24T05:14:01Z] LAUNCH domain=millionaire-polymarket
+==> Project Millionaire — cycle 20260424T051401Z
+==> [1] scout-loop
+scout-loop: 0 pointer(s) in /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/inbox/scout/raw
+==> [2-7] conductor
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 196 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=0 errored=3
+deploy: emitted=0
+=== cycle 20260424T051401Z-c1 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  3
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=0
+validate: pass=0 fail=0 errored=3
+deploy: emitted=0
+=== cycle 20260424T051409Z-c2 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  3
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=0
+validate: pass=0 fail=0 errored=3
+deploy: emitted=0
+=== cycle 20260424T051415Z-c3 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  3
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=0
+validate: pass=0 fail=0 errored=3
+deploy: emitted=0
+=== cycle 20260424T051422Z-c4 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  3
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 195 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+==> cycle 20260424T051401Z done
+    log:       /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+    decisions: /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+[2026-04-24T05:21:01Z] LAUNCH domain=tradepractice-freqtrade
+╔══════════════════════════════════════════════╗
+║     TRADEPRACTICE                             ║
+║     Trading Strategy Optimisation Loop        ║
+╚══════════════════════════════════════════════╝
+
+ERROR: claude CLI not found
+[2026-04-24T05:28:01Z] LAUNCH domain=tradepractice-freqtrade
+╔══════════════════════════════════════════════╗
+║     TRADEPRACTICE                             ║
+║     Trading Strategy Optimisation Loop        ║
+╚══════════════════════════════════════════════╝
+
+ERROR: claude CLI not found
+[2026-04-24T05:32:21Z] LAUNCH domain=tradepractice-polymarket
+╔══════════════════════════════════════════════╗
+║     TRADEPRACTICE                             ║
+║     Trading Strategy Optimisation Loop        ║
+╚══════════════════════════════════════════════╝
+
+  Freqtrade:   /home/yuji/Desktop/Yuji Project/freqtrade
+    Knowledge: 116 findings accumulated
+  Polymarket:  /home/yuji/Desktop/Yuji Project/polymarket-bot
+    Knowledge: 79 findings accumulated
+
+  Cycles:      1 (alternating freqtrade/polymarket)
+  Analyst:     sonnet (deep research)
+  Implementer: sonnet (code changes)
+  Session:     tp-hunter-20260424T053221Z
+  Terse mode:  ON (token-saving output)
+
+  Pipeline:    Assess → Research → Implement → Backtest → Record
+  Est. calls:  ~2 claude calls
+
+╔══════════════════════════════════════════════╗
+║  TRADEPRACTICE LAUNCHED                      ║
+╚══════════════════════════════════════════════╝
+
+  View:      tmux attach -t tp-hunter-20260424T053221Z
+  Stop:      ./stop.sh
+  Knowledge: ls knowledge/freqtrade/ knowledge/polymarket/
+  Logs:      tail -f /home/yuji/Desktop/Yuji Project/ai-core/tradepractice/state/log.jsonl
+
+Running in background. Knowledge accumulates in knowledge/ dir.
+[2026-04-24T05:35:01Z] LAUNCH domain=tradepractice-polymarket
+╔══════════════════════════════════════════════╗
+║     TRADEPRACTICE                             ║
+║     Trading Strategy Optimisation Loop        ║
+╚══════════════════════════════════════════════╝
+
+  Freqtrade:   /home/yuji/Desktop/Yuji Project/freqtrade
+    Knowledge: 116 findings accumulated
+  Polymarket:  /home/yuji/Desktop/Yuji Project/polymarket-bot
+    Knowledge: 79 findings accumulated
+
+  Cycles:      1 (alternating freqtrade/polymarket)
+  Analyst:     sonnet (deep research)
+  Implementer: sonnet (code changes)
+  Session:     tp-hunter-20260424T053501Z
+  Terse mode:  ON (token-saving output)
+
+  Pipeline:    Assess → Research → Implement → Backtest → Record
+  Est. calls:  ~2 claude calls
+
+╔══════════════════════════════════════════════╗
+║  TRADEPRACTICE LAUNCHED                      ║
+╚══════════════════════════════════════════════╝
+
+  View:      tmux attach -t tp-hunter-20260424T053501Z
+  Stop:      ./stop.sh
+  Knowledge: ls knowledge/freqtrade/ knowledge/polymarket/
+  Logs:      tail -f /home/yuji/Desktop/Yuji Project/ai-core/tradepractice/state/log.jsonl
+
+Running in background. Knowledge accumulates in knowledge/ dir.
+[2026-04-24T05:42:01Z] LAUNCH domain=millionaire-crypto
+==> Project Millionaire — cycle 20260424T054201Z
+==> [1] scout-loop
+scout-loop: 0 pointer(s) in /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/inbox/scout/raw
+==> [2-7] conductor
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 168 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=0
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T054201Z-c1 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T054246Z-c2 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T054331Z-c3 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T054421Z-c4 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 164 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+==> cycle 20260424T054201Z done
+    log:       /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+    decisions: /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+[2026-04-24T05:49:01Z] LAUNCH domain=millionaire-crypto
+==> Project Millionaire — cycle 20260424T054901Z
+==> [1] scout-loop
+scout-loop: 0 pointer(s) in /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/inbox/scout/raw
+==> [2-7] conductor
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 161 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T054901Z-c1 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T054953Z-c2 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T055039Z-c3 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T055124Z-c4 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 157 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+==> cycle 20260424T054901Z done
+    log:       /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+    decisions: /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+[2026-04-24T05:56:01Z] LAUNCH domain=millionaire-equities
+==> Project Millionaire — cycle 20260424T055601Z
+==> [1] scout-loop
+scout-loop: 0 pointer(s) in /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/inbox/scout/raw
+==> [2-7] conductor
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 153 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T055602Z-c1 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T055645Z-c2 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T055736Z-c3 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T055820Z-c4 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 150 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+==> cycle 20260424T055601Z done
+    log:       /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+    decisions: /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+[2026-04-24T06:00:01Z] LAUNCH domain=millionaire-polymarket
+==> Project Millionaire — cycle 20260424T060001Z
+==> [1] scout-loop
+scout-loop: 0 pointer(s) in /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/inbox/scout/raw
+==> [2-7] conductor
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 149 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T060002Z-c1 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T060052Z-c2 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T060143Z-c3 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T060238Z-c4 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 146 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+==> cycle 20260424T060001Z done
+    log:       /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+    decisions: /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+[2026-04-24T06:07:01Z] LAUNCH domain=millionaire-polymarket
+==> Project Millionaire — cycle 20260424T060701Z
+==> [1] scout-loop
+scout-loop: 0 pointer(s) in /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/inbox/scout/raw
+==> [2-7] conductor
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 143 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T060701Z-c1 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T060746Z-c2 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T060835Z-c3 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T060924Z-c4 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 139 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+==> cycle 20260424T060701Z done
+    log:       /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+    decisions: /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+[2026-04-24T06:14:01Z] LAUNCH domain=tradepractice-freqtrade
+╔══════════════════════════════════════════════╗
+║     TRADEPRACTICE                             ║
+║     Trading Strategy Optimisation Loop        ║
+╚══════════════════════════════════════════════╝
+
+  Freqtrade:   /home/yuji/Desktop/Yuji Project/freqtrade
+    Knowledge: 118 findings accumulated
+  Polymarket:  /home/yuji/Desktop/Yuji Project/polymarket-bot
+    Knowledge: 83 findings accumulated
+
+  Cycles:      1 (alternating freqtrade/polymarket)
+  Analyst:     sonnet (deep research)
+  Implementer: sonnet (code changes)
+  Session:     tp-hunter-20260424T061401Z
+  Terse mode:  ON (token-saving output)
+
+  Pipeline:    Assess → Research → Implement → Backtest → Record
+  Est. calls:  ~2 claude calls
+
+╔══════════════════════════════════════════════╗
+║  TRADEPRACTICE LAUNCHED                      ║
+╚══════════════════════════════════════════════╝
+
+  View:      tmux attach -t tp-hunter-20260424T061401Z
+  Stop:      ./stop.sh
+  Knowledge: ls knowledge/freqtrade/ knowledge/polymarket/
+  Logs:      tail -f /home/yuji/Desktop/Yuji Project/ai-core/tradepractice/state/log.jsonl
+
+Running in background. Knowledge accumulates in knowledge/ dir.
+[2026-04-24T06:21:01Z] LAUNCH domain=tradepractice-polymarket
+╔══════════════════════════════════════════════╗
+║     TRADEPRACTICE                             ║
+║     Trading Strategy Optimisation Loop        ║
+╚══════════════════════════════════════════════╝
+
+  Freqtrade:   /home/yuji/Desktop/Yuji Project/freqtrade
+    Knowledge: 118 findings accumulated
+  Polymarket:  /home/yuji/Desktop/Yuji Project/polymarket-bot
+    Knowledge: 83 findings accumulated
+
+  Cycles:      1 (alternating freqtrade/polymarket)
+  Analyst:     sonnet (deep research)
+  Implementer: sonnet (code changes)
+  Session:     tp-hunter-20260424T062101Z
+  Terse mode:  ON (token-saving output)
+
+  Pipeline:    Assess → Research → Implement → Backtest → Record
+  Est. calls:  ~2 claude calls
+
+╔══════════════════════════════════════════════╗
+║  TRADEPRACTICE LAUNCHED                      ║
+╚══════════════════════════════════════════════╝
+
+  View:      tmux attach -t tp-hunter-20260424T062101Z
+  Stop:      ./stop.sh
+  Knowledge: ls knowledge/freqtrade/ knowledge/polymarket/
+  Logs:      tail -f /home/yuji/Desktop/Yuji Project/ai-core/tradepractice/state/log.jsonl
+
+Running in background. Knowledge accumulates in knowledge/ dir.
+[2026-04-24T06:28:01Z] LAUNCH domain=tradepractice-polymarket
+╔══════════════════════════════════════════════╗
+║     TRADEPRACTICE                             ║
+║     Trading Strategy Optimisation Loop        ║
+╚══════════════════════════════════════════════╝
+
+  Freqtrade:   /home/yuji/Desktop/Yuji Project/freqtrade
+    Knowledge: 119 findings accumulated
+  Polymarket:  /home/yuji/Desktop/Yuji Project/polymarket-bot
+    Knowledge: 83 findings accumulated
+
+  Cycles:      1 (alternating freqtrade/polymarket)
+  Analyst:     sonnet (deep research)
+  Implementer: sonnet (code changes)
+  Session:     tp-hunter-20260424T062801Z
+  Terse mode:  ON (token-saving output)
+
+  Pipeline:    Assess → Research → Implement → Backtest → Record
+  Est. calls:  ~2 claude calls
+
+╔══════════════════════════════════════════════╗
+║  TRADEPRACTICE LAUNCHED                      ║
+╚══════════════════════════════════════════════╝
+
+  View:      tmux attach -t tp-hunter-20260424T062801Z
+  Stop:      ./stop.sh
+  Knowledge: ls knowledge/freqtrade/ knowledge/polymarket/
+  Logs:      tail -f /home/yuji/Desktop/Yuji Project/ai-core/tradepractice/state/log.jsonl
+
+Running in background. Knowledge accumulates in knowledge/ dir.
+[2026-04-24T06:35:01Z] LAUNCH domain=millionaire-crypto
+==> Project Millionaire — cycle 20260424T063501Z
+==> [1] scout-loop
+scout-loop: 0 pointer(s) in /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/inbox/scout/raw
+==> [2-7] conductor
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 115 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T063501Z-c1 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T063547Z-c2 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T063635Z-c3 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T063727Z-c4 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 111 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+==> cycle 20260424T063501Z done
+    log:       /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+    decisions: /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+[2026-04-24T06:42:01Z] LAUNCH domain=millionaire-equities
+==> Project Millionaire — cycle 20260424T064201Z
+==> [1] scout-loop
+scout-loop: 0 pointer(s) in /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/inbox/scout/raw
+==> [2-7] conductor
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 108 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T064201Z-c1 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T064249Z-c2 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T064338Z-c3 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T064425Z-c4 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 104 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+==> cycle 20260424T064201Z done
+    log:       /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+    decisions: /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+[2026-04-24T06:49:01Z] LAUNCH domain=millionaire-equities
+==> Project Millionaire — cycle 20260424T064901Z
+==> [1] scout-loop
+scout-loop: 0 pointer(s) in /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/inbox/scout/raw
+==> [2-7] conductor
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 101 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T064901Z-c1 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T064949Z-c2 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T065035Z-c3 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T065126Z-c4 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 97 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+==> cycle 20260424T064901Z done
+    log:       /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+    decisions: /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+[2026-04-24T06:56:01Z] LAUNCH domain=millionaire-polymarket
+==> Project Millionaire — cycle 20260424T065601Z
+==> [1] scout-loop
+scout-loop: 0 pointer(s) in /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/inbox/scout/raw
+==> [2-7] conductor
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 94 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T065601Z-c1 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T065649Z-c2 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=0 errored=3
+deploy: emitted=0
+=== cycle 20260424T065742Z-c3 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  3
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=0
+validate: pass=0 fail=0 errored=3
+deploy: emitted=0
+=== cycle 20260424T065802Z-c4 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  3
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 91 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+==> cycle 20260424T065601Z done
+    log:       /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+    decisions: /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+[2026-04-24T07:00:01Z] LAUNCH domain=tradepractice-freqtrade
+╔══════════════════════════════════════════════╗
+║     TRADEPRACTICE                             ║
+║     Trading Strategy Optimisation Loop        ║
+╚══════════════════════════════════════════════╝
+
+  Freqtrade:   /home/yuji/Desktop/Yuji Project/freqtrade
+    Knowledge: 126 findings accumulated
+  Polymarket:  /home/yuji/Desktop/Yuji Project/polymarket-bot
+    Knowledge: 84 findings accumulated
+
+  Cycles:      1 (alternating freqtrade/polymarket)
+  Analyst:     sonnet (deep research)
+  Implementer: sonnet (code changes)
+  Session:     tp-hunter-20260424T070001Z
+  Terse mode:  ON (token-saving output)
+
+  Pipeline:    Assess → Research → Implement → Backtest → Record
+  Est. calls:  ~2 claude calls
+
+╔══════════════════════════════════════════════╗
+║  TRADEPRACTICE LAUNCHED                      ║
+╚══════════════════════════════════════════════╝
+
+  View:      tmux attach -t tp-hunter-20260424T070001Z
+  Stop:      ./stop.sh
+  Knowledge: ls knowledge/freqtrade/ knowledge/polymarket/
+  Logs:      tail -f /home/yuji/Desktop/Yuji Project/ai-core/tradepractice/state/log.jsonl
+
+Running in background. Knowledge accumulates in knowledge/ dir.
+[2026-04-24T07:07:01Z] LAUNCH domain=tradepractice-freqtrade
+╔══════════════════════════════════════════════╗
+║     TRADEPRACTICE                             ║
+║     Trading Strategy Optimisation Loop        ║
+╚══════════════════════════════════════════════╝
+
+  Freqtrade:   /home/yuji/Desktop/Yuji Project/freqtrade
+    Knowledge: 126 findings accumulated
+  Polymarket:  /home/yuji/Desktop/Yuji Project/polymarket-bot
+    Knowledge: 85 findings accumulated
+
+  Cycles:      1 (alternating freqtrade/polymarket)
+  Analyst:     sonnet (deep research)
+  Implementer: sonnet (code changes)
+  Session:     tp-hunter-20260424T070701Z
+  Terse mode:  ON (token-saving output)
+
+  Pipeline:    Assess → Research → Implement → Backtest → Record
+  Est. calls:  ~2 claude calls
+
+╔══════════════════════════════════════════════╗
+║  TRADEPRACTICE LAUNCHED                      ║
+╚══════════════════════════════════════════════╝
+
+  View:      tmux attach -t tp-hunter-20260424T070701Z
+  Stop:      ./stop.sh
+  Knowledge: ls knowledge/freqtrade/ knowledge/polymarket/
+  Logs:      tail -f /home/yuji/Desktop/Yuji Project/ai-core/tradepractice/state/log.jsonl
+
+Running in background. Knowledge accumulates in knowledge/ dir.
+[2026-04-24T07:14:01Z] LAUNCH domain=tradepractice-polymarket
+╔══════════════════════════════════════════════╗
+║     TRADEPRACTICE                             ║
+║     Trading Strategy Optimisation Loop        ║
+╚══════════════════════════════════════════════╝
+
+  Freqtrade:   /home/yuji/Desktop/Yuji Project/freqtrade
+    Knowledge: 126 findings accumulated
+  Polymarket:  /home/yuji/Desktop/Yuji Project/polymarket-bot
+    Knowledge: 85 findings accumulated
+
+  Cycles:      1 (alternating freqtrade/polymarket)
+  Analyst:     sonnet (deep research)
+  Implementer: sonnet (code changes)
+  Session:     tp-hunter-20260424T071401Z
+  Terse mode:  ON (token-saving output)
+
+  Pipeline:    Assess → Research → Implement → Backtest → Record
+  Est. calls:  ~2 claude calls
+
+╔══════════════════════════════════════════════╗
+║  TRADEPRACTICE LAUNCHED                      ║
+╚══════════════════════════════════════════════╝
+
+  View:      tmux attach -t tp-hunter-20260424T071401Z
+  Stop:      ./stop.sh
+  Knowledge: ls knowledge/freqtrade/ knowledge/polymarket/
+  Logs:      tail -f /home/yuji/Desktop/Yuji Project/ai-core/tradepractice/state/log.jsonl
+
+Running in background. Knowledge accumulates in knowledge/ dir.
+[2026-04-24T07:21:01Z] LAUNCH domain=millionaire-crypto
+==> Project Millionaire — cycle 20260424T072101Z
+==> [1] scout-loop
+scout-loop: 0 pointer(s) in /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/inbox/scout/raw
+==> [2-7] conductor
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 69 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=0
+validate: pass=0 fail=0 errored=3
+deploy: emitted=0
+=== cycle 20260424T072101Z-c1 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  3
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=0
+validate: pass=0 fail=0 errored=3
+deploy: emitted=0
+=== cycle 20260424T072121Z-c2 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  3
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=0
+validate: pass=0 fail=0 errored=3
+deploy: emitted=0
+=== cycle 20260424T072141Z-c3 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  3
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=0
+validate: pass=0 fail=0 errored=3
+deploy: emitted=0
+=== cycle 20260424T072202Z-c4 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  3
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 67 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+==> cycle 20260424T072101Z done
+    log:       /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+    decisions: /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+[2026-04-24T07:28:01Z] LAUNCH domain=millionaire-crypto
+==> Project Millionaire — cycle 20260424T072801Z
+==> [1] scout-loop
+scout-loop: 0 pointer(s) in /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/inbox/scout/raw
+==> [2-7] conductor
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 62 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=0
+validate: pass=0 fail=0 errored=3
+deploy: emitted=0
+=== cycle 20260424T072801Z-c1 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  3
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=0
+validate: pass=0 fail=0 errored=3
+deploy: emitted=0
+=== cycle 20260424T072822Z-c2 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  3
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=0
+validate: pass=0 fail=0 errored=3
+deploy: emitted=0
+=== cycle 20260424T072842Z-c3 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  3
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=0
+validate: pass=0 fail=0 errored=3
+deploy: emitted=0
+=== cycle 20260424T072901Z-c4 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  3
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 60 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+==> cycle 20260424T072801Z done
+    log:       /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+    decisions: /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+[2026-04-24T07:35:01Z] LAUNCH domain=millionaire-equities
+==> Project Millionaire — cycle 20260424T073501Z
+==> [1] scout-loop
+scout-loop: 0 pointer(s) in /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/inbox/scout/raw
+==> [2-7] conductor
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 55 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=0
+validate: pass=0 fail=0 errored=3
+deploy: emitted=0
+=== cycle 20260424T073501Z-c1 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  3
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=0
+validate: pass=0 fail=0 errored=3
+deploy: emitted=0
+=== cycle 20260424T073521Z-c2 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  3
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=0
+validate: pass=0 fail=0 errored=3
+deploy: emitted=0
+=== cycle 20260424T073541Z-c3 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  3
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=0
+validate: pass=0 fail=0 errored=3
+deploy: emitted=0
+=== cycle 20260424T073602Z-c4 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  3
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 53 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+==> cycle 20260424T073501Z done
+    log:       /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+    decisions: /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+[2026-04-24T07:42:01Z] LAUNCH domain=millionaire-polymarket
+==> Project Millionaire — cycle 20260424T074201Z
+==> [1] scout-loop
+scout-loop: 0 pointer(s) in /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/inbox/scout/raw
+==> [2-7] conductor
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 48 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=0
+validate: pass=0 fail=0 errored=3
+deploy: emitted=0
+=== cycle 20260424T074201Z-c1 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  3
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=0
+validate: pass=0 fail=0 errored=3
+deploy: emitted=0
+=== cycle 20260424T074222Z-c2 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  3
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=0
+validate: pass=0 fail=0 errored=3
+deploy: emitted=0
+=== cycle 20260424T074242Z-c3 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  3
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=0
+validate: pass=0 fail=0 errored=3
+deploy: emitted=0
+=== cycle 20260424T074302Z-c4 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  3
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 46 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+==> cycle 20260424T074201Z done
+    log:       /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+    decisions: /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+[2026-04-24T07:49:01Z] LAUNCH domain=millionaire-polymarket
+==> Project Millionaire — cycle 20260424T074901Z
+==> [1] scout-loop
+scout-loop: 0 pointer(s) in /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/inbox/scout/raw
+==> [2-7] conductor
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 41 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=0
+validate: pass=0 fail=0 errored=3
+deploy: emitted=0
+=== cycle 20260424T074901Z-c1 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  3
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=0
+validate: pass=0 fail=0 errored=3
+deploy: emitted=0
+=== cycle 20260424T074921Z-c2 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  3
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=0
+validate: pass=0 fail=0 errored=3
+deploy: emitted=0
+=== cycle 20260424T074941Z-c3 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  3
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=0
+validate: pass=0 fail=0 errored=3
+deploy: emitted=0
+=== cycle 20260424T075001Z-c4 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  3
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 39 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+==> cycle 20260424T074901Z done
+    log:       /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+    decisions: /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+[2026-04-24T07:56:01Z] LAUNCH domain=tradepractice-freqtrade
+╔══════════════════════════════════════════════╗
+║     TRADEPRACTICE                             ║
+║     Trading Strategy Optimisation Loop        ║
+╚══════════════════════════════════════════════╝
+
+  Freqtrade:   /home/yuji/Desktop/Yuji Project/freqtrade
+    Knowledge: 126 findings accumulated
+  Polymarket:  /home/yuji/Desktop/Yuji Project/polymarket-bot
+    Knowledge: 85 findings accumulated
+
+  Cycles:      1 (alternating freqtrade/polymarket)
+  Analyst:     sonnet (deep research)
+  Implementer: sonnet (code changes)
+  Session:     tp-hunter-20260424T075601Z
+  Terse mode:  ON (token-saving output)
+
+  Pipeline:    Assess → Research → Implement → Backtest → Record
+  Est. calls:  ~2 claude calls
+
+╔══════════════════════════════════════════════╗
+║  TRADEPRACTICE LAUNCHED                      ║
+╚══════════════════════════════════════════════╝
+
+  View:      tmux attach -t tp-hunter-20260424T075601Z
+  Stop:      ./stop.sh
+  Knowledge: ls knowledge/freqtrade/ knowledge/polymarket/
+  Logs:      tail -f /home/yuji/Desktop/Yuji Project/ai-core/tradepractice/state/log.jsonl
+
+Running in background. Knowledge accumulates in knowledge/ dir.
+[2026-04-24T08:00:01Z] LAUNCH domain=tradepractice-polymarket
+╔══════════════════════════════════════════════╗
+║     TRADEPRACTICE                             ║
+║     Trading Strategy Optimisation Loop        ║
+╚══════════════════════════════════════════════╝
+
+  Freqtrade:   /home/yuji/Desktop/Yuji Project/freqtrade
+    Knowledge: 126 findings accumulated
+  Polymarket:  /home/yuji/Desktop/Yuji Project/polymarket-bot
+    Knowledge: 85 findings accumulated
+
+  Cycles:      1 (alternating freqtrade/polymarket)
+  Analyst:     sonnet (deep research)
+  Implementer: sonnet (code changes)
+  Session:     tp-hunter-20260424T080001Z
+  Terse mode:  ON (token-saving output)
+
+  Pipeline:    Assess → Research → Implement → Backtest → Record
+  Est. calls:  ~2 claude calls
+
+╔══════════════════════════════════════════════╗
+║  TRADEPRACTICE LAUNCHED                      ║
+╚══════════════════════════════════════════════╝
+
+  View:      tmux attach -t tp-hunter-20260424T080001Z
+  Stop:      ./stop.sh
+  Knowledge: ls knowledge/freqtrade/ knowledge/polymarket/
+  Logs:      tail -f /home/yuji/Desktop/Yuji Project/ai-core/tradepractice/state/log.jsonl
+
+Running in background. Knowledge accumulates in knowledge/ dir.
+[2026-04-24T08:07:01Z] LAUNCH domain=tradepractice-polymarket
+╔══════════════════════════════════════════════╗
+║     TRADEPRACTICE                             ║
+║     Trading Strategy Optimisation Loop        ║
+╚══════════════════════════════════════════════╝
+
+  Freqtrade:   /home/yuji/Desktop/Yuji Project/freqtrade
+    Knowledge: 126 findings accumulated
+  Polymarket:  /home/yuji/Desktop/Yuji Project/polymarket-bot
+    Knowledge: 85 findings accumulated
+
+  Cycles:      1 (alternating freqtrade/polymarket)
+  Analyst:     sonnet (deep research)
+  Implementer: sonnet (code changes)
+  Session:     tp-hunter-20260424T080701Z
+  Terse mode:  ON (token-saving output)
+
+  Pipeline:    Assess → Research → Implement → Backtest → Record
+  Est. calls:  ~2 claude calls
+
+╔══════════════════════════════════════════════╗
+║  TRADEPRACTICE LAUNCHED                      ║
+╚══════════════════════════════════════════════╝
+
+  View:      tmux attach -t tp-hunter-20260424T080701Z
+  Stop:      ./stop.sh
+  Knowledge: ls knowledge/freqtrade/ knowledge/polymarket/
+  Logs:      tail -f /home/yuji/Desktop/Yuji Project/ai-core/tradepractice/state/log.jsonl
+
+Running in background. Knowledge accumulates in knowledge/ dir.
+[2026-04-24T08:14:01Z] LAUNCH domain=millionaire-crypto
+==> Project Millionaire — cycle 20260424T081401Z
+==> [1] scout-loop
+scout-loop: 0 pointer(s) in /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/inbox/scout/raw
+==> [2-7] conductor
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 16 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=0
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T081401Z-c1 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T081450Z-c2 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T081536Z-c3 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T081620Z-c4 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 12 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+==> cycle 20260424T081401Z done
+    log:       /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+    decisions: /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+[2026-04-24T08:21:01Z] LAUNCH domain=millionaire-equities
+==> Project Millionaire — cycle 20260424T082101Z
+==> [1] scout-loop
+scout-loop: 0 pointer(s) in /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/inbox/scout/raw
+==> [2-7] conductor
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 9 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T082101Z-c1 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T082145Z-c2 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T082231Z-c3 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T082315Z-c4 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 6 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+==> cycle 20260424T082101Z done
+    log:       /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+    decisions: /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+[2026-04-24T08:28:01Z] LAUNCH domain=millionaire-equities
+==> Project Millionaire — cycle 20260424T082801Z
+==> [1] scout-loop
+scout-loop: 0 pointer(s) in /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/inbox/scout/raw
+==> [2-7] conductor
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 2 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T082801Z-c1 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T082846Z-c2 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T082934Z-c3 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T083022Z-c4 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 299 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+==> cycle 20260424T082801Z done
+    log:       /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+    decisions: /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+[2026-04-24T08:35:01Z] LAUNCH domain=millionaire-polymarket
+==> Project Millionaire — cycle 20260424T083501Z
+==> [1] scout-loop
+scout-loop: 0 pointer(s) in /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/inbox/scout/raw
+==> [2-7] conductor
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 295 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T083501Z-c1 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T083547Z-c2 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T083630Z-c3 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T083719Z-c4 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 292 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+==> cycle 20260424T083501Z done
+    log:       /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+    decisions: /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+[2026-04-24T08:42:01Z] LAUNCH domain=tradepractice-freqtrade
+╔══════════════════════════════════════════════╗
+║     TRADEPRACTICE                             ║
+║     Trading Strategy Optimisation Loop        ║
+╚══════════════════════════════════════════════╝
+
+  Freqtrade:   /home/yuji/Desktop/Yuji Project/freqtrade
+    Knowledge: 129 findings accumulated
+  Polymarket:  /home/yuji/Desktop/Yuji Project/polymarket-bot
+    Knowledge: 85 findings accumulated
+
+  Cycles:      1 (alternating freqtrade/polymarket)
+  Analyst:     sonnet (deep research)
+  Implementer: sonnet (code changes)
+  Session:     tp-hunter-20260424T084201Z
+  Terse mode:  ON (token-saving output)
+
+  Pipeline:    Assess → Research → Implement → Backtest → Record
+  Est. calls:  ~2 claude calls
+
+╔══════════════════════════════════════════════╗
+║  TRADEPRACTICE LAUNCHED                      ║
+╚══════════════════════════════════════════════╝
+
+  View:      tmux attach -t tp-hunter-20260424T084201Z
+  Stop:      ./stop.sh
+  Knowledge: ls knowledge/freqtrade/ knowledge/polymarket/
+  Logs:      tail -f /home/yuji/Desktop/Yuji Project/ai-core/tradepractice/state/log.jsonl
+
+Running in background. Knowledge accumulates in knowledge/ dir.
+[2026-04-24T08:49:01Z] LAUNCH domain=tradepractice-freqtrade
+╔══════════════════════════════════════════════╗
+║     TRADEPRACTICE                             ║
+║     Trading Strategy Optimisation Loop        ║
+╚══════════════════════════════════════════════╝
+
+  Freqtrade:   /home/yuji/Desktop/Yuji Project/freqtrade
+    Knowledge: 131 findings accumulated
+  Polymarket:  /home/yuji/Desktop/Yuji Project/polymarket-bot
+    Knowledge: 85 findings accumulated
+
+  Cycles:      1 (alternating freqtrade/polymarket)
+  Analyst:     sonnet (deep research)
+  Implementer: sonnet (code changes)
+  Session:     tp-hunter-20260424T084901Z
+  Terse mode:  ON (token-saving output)
+
+  Pipeline:    Assess → Research → Implement → Backtest → Record
+  Est. calls:  ~2 claude calls
+
+╔══════════════════════════════════════════════╗
+║  TRADEPRACTICE LAUNCHED                      ║
+╚══════════════════════════════════════════════╝
+
+  View:      tmux attach -t tp-hunter-20260424T084901Z
+  Stop:      ./stop.sh
+  Knowledge: ls knowledge/freqtrade/ knowledge/polymarket/
+  Logs:      tail -f /home/yuji/Desktop/Yuji Project/ai-core/tradepractice/state/log.jsonl
+
+Running in background. Knowledge accumulates in knowledge/ dir.
+[2026-04-24T08:56:01Z] LAUNCH domain=tradepractice-polymarket
+╔══════════════════════════════════════════════╗
+║     TRADEPRACTICE                             ║
+║     Trading Strategy Optimisation Loop        ║
+╚══════════════════════════════════════════════╝
+
+  Freqtrade:   /home/yuji/Desktop/Yuji Project/freqtrade
+    Knowledge: 131 findings accumulated
+  Polymarket:  /home/yuji/Desktop/Yuji Project/polymarket-bot
+    Knowledge: 85 findings accumulated
+
+  Cycles:      1 (alternating freqtrade/polymarket)
+  Analyst:     sonnet (deep research)
+  Implementer: sonnet (code changes)
+  Session:     tp-hunter-20260424T085601Z
+  Terse mode:  ON (token-saving output)
+
+  Pipeline:    Assess → Research → Implement → Backtest → Record
+  Est. calls:  ~2 claude calls
+
+╔══════════════════════════════════════════════╗
+║  TRADEPRACTICE LAUNCHED                      ║
+╚══════════════════════════════════════════════╝
+
+  View:      tmux attach -t tp-hunter-20260424T085601Z
+  Stop:      ./stop.sh
+  Knowledge: ls knowledge/freqtrade/ knowledge/polymarket/
+  Logs:      tail -f /home/yuji/Desktop/Yuji Project/ai-core/tradepractice/state/log.jsonl
+
+Running in background. Knowledge accumulates in knowledge/ dir.
+[2026-04-24T09:00:01Z] LAUNCH domain=millionaire-crypto
+==> Project Millionaire — cycle 20260424T090001Z
+==> [1] scout-loop
+scout-loop: 0 pointer(s) in /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/inbox/scout/raw
+==> [2-7] conductor
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 270 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T090002Z-c1 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T090058Z-c2 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T090142Z-c3 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T090229Z-c4 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 267 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+==> cycle 20260424T090001Z done
+    log:       /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+    decisions: /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+[2026-04-24T09:07:01Z] LAUNCH domain=millionaire-crypto
+==> Project Millionaire — cycle 20260424T090701Z
+==> [1] scout-loop
+scout-loop: 0 pointer(s) in /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/inbox/scout/raw
+==> [2-7] conductor
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 263 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T090701Z-c1 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T090747Z-c2 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T090835Z-c3 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T090936Z-c4 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 260 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+==> cycle 20260424T090701Z done
+    log:       /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+    decisions: /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+[2026-04-24T09:14:01Z] LAUNCH domain=millionaire-equities
+==> Project Millionaire — cycle 20260424T091401Z
+==> [1] scout-loop
+scout-loop: 0 pointer(s) in /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/inbox/scout/raw
+==> [2-7] conductor
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 256 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T091401Z-c1 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T091443Z-c2 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T091533Z-c3 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T091617Z-c4 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 253 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+==> cycle 20260424T091401Z done
+    log:       /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+    decisions: /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+[2026-04-24T09:21:01Z] LAUNCH domain=millionaire-polymarket
+==> Project Millionaire — cycle 20260424T092101Z
+==> [1] scout-loop
+scout-loop: 0 pointer(s) in /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/inbox/scout/raw
+==> [2-7] conductor
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 249 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T092102Z-c1 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T092151Z-c2 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T092235Z-c3 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T092321Z-c4 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 246 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+==> cycle 20260424T092101Z done
+    log:       /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+    decisions: /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+[2026-04-24T09:28:01Z] LAUNCH domain=millionaire-polymarket
+==> Project Millionaire — cycle 20260424T092801Z
+==> [1] scout-loop
+scout-loop: 0 pointer(s) in /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/inbox/scout/raw
+==> [2-7] conductor
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 242 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T092802Z-c1 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T092851Z-c2 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T092939Z-c3 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+distill: sources=0 failed=0 prims=0
+regime-stamp: approved=0 rejected=0 failed=0
+select: crypto=2026-04-24-github-strategies--volume-pairlist-momentum-concentration(ice=36) equities=2026-04-23-academic--earnings-call-speaker-weighted-sentiment(ice=48) polymarket=2026-04-23-pro-traders--polymarket-binary-mean-reversion(ice=47.25)
+implement: v0.1 passthrough handoffs=3
+validate: pass=0 fail=3 errored=0
+deploy: emitted=0
+=== cycle 20260424T093031Z-c4 summary ===
+  decisions today:  0
+  approved pool:    15
+  rejected pool:    8
+  validator queue:  0
+  log:              /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+  decisions:        /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl
+  Budget: $0.00 / $30.00 (0%)
+  Stop at: 70%
+  Cycles this window: 0
+  Window resets in: 239 min
+
+  Cost model (from recent runs):
+    opus_analyst: ~$3.50 (0 samples)
+    sonnet_analyst: ~$0.50 (0 samples)
+    sonnet_implementer: ~$0.45 (0 samples)
+==> cycle 20260424T092801Z done
+    log:       /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/log.jsonl
+    decisions: /home/yuji/Desktop/Yuji Project/ai-core/millionaire/state/millionaire-decisions.jsonl

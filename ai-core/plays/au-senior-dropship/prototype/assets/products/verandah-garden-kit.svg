@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Verandah Garden Kit — ratchet secateurs, 76cm reacher, soft-grip peeler on weatherboard with cuttings">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F4EDE0"/>
+      <stop offset="1" stop-color="#E8DFC8"/>
+    </linearGradient>
+    <pattern id="boards" width="800" height="48" patternUnits="userSpaceOnUse">
+      <rect width="800" height="48" fill="#EDE4CF"/>
+      <line x1="0" y1="47.5" x2="800" y2="47.5" stroke="#D6CDB9"/>
+    </pattern>
+    <filter id="soft" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="4"/>
+      <feOffset dx="2" dy="6" result="off"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.25"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <rect y="380" width="800" height="420" fill="url(#boards)"/>
+  <!-- eucalyptus cutting -->
+  <g transform="translate(520 120) rotate(20)" opacity=".95">
+    <line x1="0" y1="0" x2="0" y2="320" stroke="#3F5A3F" stroke-width="4"/>
+    <g fill="#5A7A5A">
+      <ellipse cx="-30" cy="40" rx="26" ry="12" transform="rotate(-30 -30 40)"/>
+      <ellipse cx="30" cy="80" rx="26" ry="12" transform="rotate(30 30 80)"/>
+      <ellipse cx="-30" cy="120" rx="26" ry="12" transform="rotate(-30 -30 120)"/>
+      <ellipse cx="30" cy="160" rx="26" ry="12" transform="rotate(30 30 160)"/>
+      <ellipse cx="-30" cy="200" rx="26" ry="12" transform="rotate(-30 -30 200)"/>
+      <ellipse cx="30" cy="240" rx="26" ry="12" transform="rotate(30 30 240)"/>
+    </g>
+  </g>
+  <!-- secateurs -->
+  <g transform="translate(80 420) rotate(-12)" filter="url(#soft)">
+    <!-- red-green handles -->
+    <path d="M0 40 Q-10 80 30 120 L90 90 L60 50 Z" fill="#5A7A5A"/>
+    <path d="M0 40 Q-10 0 30 -40 L90 -10 L60 30 Z" fill="#2A2A28"/>
+    <!-- blades -->
+    <path d="M80 20 L240 -40 L250 -20 L90 40 Z" fill="#C9C9C9"/>
+    <path d="M80 40 L240 80 L230 100 L80 60 Z" fill="#7A7A78"/>
+    <circle cx="82" cy="40" r="10" fill="#2A2A28"/>
+    <circle cx="82" cy="40" r="4" fill="#5A7A5A"/>
+  </g>
+  <!-- reacher -->
+  <g transform="translate(110 560) rotate(-6)" filter="url(#soft)">
+    <rect width="540" height="18" rx="8" fill="#2A2A28"/>
+    <rect width="540" height="8" rx="4" fill="#5A7A5A"/>
+    <!-- handle trigger end -->
+    <rect x="-10" y="-6" width="80" height="40" rx="10" fill="#2A2A28"/>
+    <rect x="0" y="34" width="30" height="40" rx="6" fill="#5A7A5A"/>
+    <!-- gripper end -->
+    <g transform="translate(530 9)">
+      <path d="M0 0 L40 -20 L60 -18 L40 0 Z" fill="#2A2A28"/>
+      <path d="M0 0 L40 20 L60 18 L40 0 Z" fill="#2A2A28"/>
+    </g>
+  </g>
+  <!-- Y-peeler -->
+  <g transform="translate(560 500) rotate(8)" filter="url(#soft)">
+    <path d="M0 0 L80 0 L80 70 L90 70 L90 160 L70 160 L70 70 L60 70 Z" fill="#2A2A28"/>
+    <rect x="-4" y="0" width="88" height="14" fill="#5A7A5A"/>
+    <line x1="10" y1="72" x2="80" y2="72" stroke="#999" stroke-width="3"/>
+  </g>
+  <text x="40" y="770" font-family="DM Sans, sans-serif" font-size="18" fill="#4A4A47" opacity=".75">prototype render · replace with photo before launch</text>
+</svg>

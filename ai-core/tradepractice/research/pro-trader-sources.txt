@@ -1,0 +1,12 @@
+# Pro-trader RSS/Atom feed sources for scrape-pro-traders.sh
+# Format: name|feed_url|category
+# Lines beginning with # are ignored. Blank lines ignored.
+# Prefer primary quant-research voices (data-driven) over pundits.
+Flirting with Models (Newfound)|https://blog.thinknewfound.com/feed/|systematic
+Logica Capital|https://logicacapitaladvisors.com/feed/|tail-risk
+QuantPedia|https://quantpedia.com/feed/|library
+Euan Sinclair (Volatility Trading)|https://www.volatilitytrading.net/feed|options-vol
+Delphi Digital|https://members.delphidigital.io/feed|crypto-research
+Alpha Architect|https://alphaarchitect.com/feed/|factor-research
+Robot Wealth|https://robotwealth.com/feed/|systematic-education
+QuantStart|https://www.quantstart.com/articles/feed/|systematic-education

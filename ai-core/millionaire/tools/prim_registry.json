@@ -1,0 +1,5185 @@
+[
+  {
+    "name": "anchor-event-recency-bias-fade",
+    "axis": null,
+    "file_path": "freqtrade/prims/sophisticated/anchor-event-recency-bias-fade.md",
+    "project": "polymarket",
+    "tier": "sophisticated",
+    "timeframes": null,
+    "pairs": null,
+    "signal_class": "availability-bias fade signal (directional NO position, polymarket)",
+    "activation": {
+      "summary": "Polymarket NO entry when GDELT salience spike (\u226590th percentile 48h count) pairs with target market YES in range and geographic/entity separation gates pass.",
+      "required_indicators": [
+        "gdelt_48h_count",
+        "gdelt_category_baseline_180d",
+        "yes_probability",
+        "resolution_date_days",
+        "geographic_distance_km",
+        "cosine_similarity_nlp",
+        "concurrent_anchor_count_14d",
+        "annual_category_frequency",
+        "casualty_estimate"
+      ],
+      "required_external_data": [
+        "GDELT event feed",
+        "Polymarket market data",
+        "NOAA hazard level at target location",
+        "USGS magnitude at target location",
+        "ACLED conflict delta",
+        "sentence-transformers/all-MiniLM-L6-v2"
+      ],
+      "tiers": [
+        {
+          "name": "Mode A (natural disaster)",
+          "condition_text": "gdelt_48h_count \u2265 90th pctl (180d rolling) AND geographic_distance > 500km AND NOAA < MODERATE AND USGS < 4.5 AND yes_probability in [0.15,0.50] AND resolution_date_days > 14",
+          "direction": "NO position (fade)",
+          "stoploss": 0.15,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Mode B (political violence)",
+          "condition_text": "gdelt_48h_count \u2265 87th pctl AND ACLED_delta < 20% AND distinct_actor AND distinct_conflict_system AND yes_probability in [0.15,0.55] AND resolution_date_days > 21",
+          "direction": "NO position at 0.75x size",
+          "stoploss": 0.15,
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "NLP cosine gate \u2265 0.72 for same-category match (\u22650.80 for thin category)",
+        "SAM salience asymmetry multiplier [0.85,1.15]",
+        "Kelly deflation via N_eff when \u22652 concurrent events"
+      ]
+    },
+    "n_eff_correlations": null,
+    "failure_modes": [
+      {
+        "code": "F1",
+        "description": "Genuine risk update misclassified as availability bias",
+        "mitigation": "Post-entry GDELT monitoring of target location, 0.75x size in 500-1000km border zone"
+      },
+      {
+        "code": "F2",
+        "description": "Salience reactivation during hold window",
+        "mitigation": "Active monitoring; extend hold 3d and tighten stop if reactivation"
+      },
+      {
+        "code": "F3",
+        "description": "Cross-category cognitive contamination",
+        "mitigation": "Max 3 simultaneous positions per anchor event"
+      },
+      {
+        "code": "F4",
+        "description": "YES floor violation during hold (YES < 0.08)",
+        "mitigation": "Auto-exit"
+      },
+      {
+        "code": "F5",
+        "description": "Resolution event during hold window",
+        "mitigation": "Stoploss at entry_yes + 15pp"
+      },
+      {
+        "code": "F6",
+        "description": "GDELT data lag",
+        "mitigation": "Use 72h rolling window"
+      },
+      {
+        "code": "F7",
+        "description": "NLP model distribution shift on emerging categories",
+        "mitigation": "Raise cosine threshold to 0.80 for thin categories"
+      },
+      {
+        "code": "F8",
+        "description": "GDELT baseline inflation from media noise",
+        "mitigation": "Require current count > 200% of prior 30d rolling mean"
+      }
+    ],
+    "escape_hatches": [
+      "AE1 WR collapse <42% rolling 20 trades",
+      "AE2 Mode separation failure",
+      "AE3 N_eff compounding failure"
+    ],
+    "deployment_gates": [
+      "G_DATA_GDELT",
+      "G_NLP",
+      "G1_A_FREQUENCY",
+      "G1_B_POLYMARKET_MATCH",
+      "G2_IS_WR",
+      "G3_PAPER_TRADE"
+    ],
+    "wr_targets_by_tier": {
+      "Mode A": {
+        "is_target": 0.6,
+        "oos_floor": 0.48
+      },
+      "Mode B": {
+        "is_target": 0.55,
+        "oos_floor": 0.44
+      }
+    },
+    "confidence_base": 0.8,
+    "notes": "Polymarket prediction market prim filed in freqtrade bank; uses sentence-transformers NLP classifier; base_kelly_fraction 0.10 Mode A / 0.08 Mode B; hard cap 3 concurrent same-category positions"
+  },
+  {
+    "name": "bollinger-squeeze-breakout",
+    "axis": null,
+    "file_path": "freqtrade/prims/sophisticated/bollinger-squeeze-breakout.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "4h"
+    ],
+    "pairs": [
+      "BTC/USDT:USDT",
+      "ETH/USDT:USDT"
+    ],
+    "signal_class": "volatility compression \u2192 forced expansion",
+    "activation": {
+      "summary": "BBW percentile <20th for \u22658 consecutive bars + BB inside KC + 4h EMA200 slope positive + ADX_4h<35, release bar close>open with volume \u22651.5x SMA20 and CVD positive.",
+      "required_indicators": [
+        "BBW_percentile_125",
+        "bollinger_bands",
+        "keltner_channel",
+        "ema200_4h",
+        "adx_4h",
+        "volume_sma20",
+        "cvd_3bar",
+        "rsi"
+      ],
+      "required_external_data": null,
+      "tiers": [
+        {
+          "name": "release",
+          "condition_text": "BBW pctl<0.20 for \u22658 bars AND BB inside KC (kc_scalar 1.5-2.0) AND EMA200_4h slope>0 AND ADX_4h<35 AND release close>open AND volume\u22651.5x SMA20 AND CVD 3bar positive AND next-candle close>release_high.shift(1) AND close>bbm.shift(1)",
+          "direction": "long",
+          "stoploss": null,
+          "target": null,
+          "rr": "\u22651:2"
+        }
+      ],
+      "regime_filters": [
+        "parabolic exclusion: ADX_4h>35 suppresses",
+        "45-cell plateau: duration in [5,8,10,12,15] x kc_scalar in [1.5,1.75,2.0] x bbw_pctl in [0.15,0.20,0.25]"
+      ]
+    },
+    "n_eff_correlations": {
+      "axis_14_RV_term_structure": null,
+      "axis_29_cross_pair_correlation": null
+    },
+    "failure_modes": [
+      {
+        "code": "FM1",
+        "description": "Duration <5 bars micro-squeeze",
+        "mitigation": "Enforce 8-bar minimum"
+      },
+      {
+        "code": "FM2",
+        "description": "EMA200 slope negative (downtrend release)",
+        "mitigation": "EMA200 slope positive gate"
+      },
+      {
+        "code": "FM3",
+        "description": "ADX_4h>35 parabolic",
+        "mitigation": "ADX hard block"
+      },
+      {
+        "code": "FM4",
+        "description": "Volume <1.5x SMA (no absorption)",
+        "mitigation": "Volume gate"
+      },
+      {
+        "code": "FM5",
+        "description": "CVD net negative pre-release",
+        "mitigation": "CVD positive gate"
+      },
+      {
+        "code": "FM6",
+        "description": "Release candle bearish",
+        "mitigation": "Body direction gate"
+      },
+      {
+        "code": "FM7",
+        "description": "BB inside KC but BBW pctl >25th",
+        "mitigation": "BBW percentile gate"
+      },
+      {
+        "code": "FM8",
+        "description": "Repeated micro-squeezes (\u22653 in 20 bars)",
+        "mitigation": "Stack filter"
+      },
+      {
+        "code": "FM9",
+        "description": "No plateau in 45-cell grid",
+        "mitigation": "Anti-prim B"
+      },
+      {
+        "code": "FM10",
+        "description": "Sub-1h timeframe (fee drag lethal)",
+        "mitigation": "4h floor"
+      },
+      {
+        "code": "FM11",
+        "description": "Signal freq n<15 in 3yr",
+        "mitigation": "Anti-prim A"
+      },
+      {
+        "code": "FM12",
+        "description": "Live WR <48% after 30 trades",
+        "mitigation": "Anti-prim C"
+      }
+    ],
+    "escape_hatches": [
+      "AP_A frequency <15 signals/3yr",
+      "AP_B plateau WR<52% across all cells",
+      "AP_C live WR<48% after 30 trades"
+    ],
+    "deployment_gates": [
+      "Intermediate gates applied",
+      "Sophisticated research",
+      "Empirical frequency count",
+      "45-cell CPCV+DSR plateau",
+      "Fee-adjusted R:R \u22651:2",
+      "Walk-forward paper trade \u226530 signals"
+    ],
+    "wr_targets_by_tier": {
+      "release": {
+        "is_target": 0.55,
+        "oos_floor": 0.48
+      }
+    },
+    "confidence_base": 0.75,
+    "notes": "WR ladder 50%->67% through 8-gate stack; GARCH amplification 2.11x at K=8 (BTC); N_eff 1.3/signal for BTC+ETH; n_eff=30 requires 4-6 years"
+  },
+  {
+    "name": "btc-dominance-regime-signal",
+    "axis": 31,
+    "file_path": "freqtrade/prims/sophisticated/btc-dominance-regime-signal.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "daily"
+    ],
+    "pairs": null,
+    "signal_class": "intra-crypto capital rotation (meta-signal \u2014 no standalone entries)",
+    "activation": {
+      "summary": "BTC.D_adj z-score (stablecoin-excluded denominator) triggers SUPPRESS non-BTC when >+1.5 and AMPLIFY when <-1.5, with ETH lag model and post-ETF conditional scalars.",
+      "required_indicators": [
+        "btc_mcap",
+        "stablecoin_mcap",
+        "total_mcap_adj",
+        "btcd_adj",
+        "btcd_z_adj",
+        "rho_dynamic_31_29"
+      ],
+      "required_external_data": [
+        "CoinGecko /api/v3/global",
+        "CoinGecko /api/v3/coins/categories?id=stablecoins",
+        "CMC pro (fallback)"
+      ],
+      "tiers": [
+        {
+          "name": "MODE_A_RISING (SUPPRESS)",
+          "condition_text": "btcd_z_adj>+1.5 AND BTC.D_adj in [42%,72%]",
+          "direction": "suppress non-BTC",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "MODE_A_FALLING (AMPLIFY)",
+          "condition_text": "btcd_z_adj<-1.5 AND BTC.D_adj in [42%,72%]",
+          "direction": "amplify non-BTC (ETH delayed)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "pre-ETF scalars AMPLIFY 1.07x / SUPPRESS 0.87x",
+        "post-ETF scalars AMPLIFY 1.05x / SUPPRESS 0.88x (provisional)",
+        "ETH lag ramp: day0 1.00x, days1-2 1.03x, day\u22653 full AMPLIFY"
+      ]
+    },
+    "n_eff_correlations": {
+      "axis_17": {
+        "rho": 0.3,
+        "tier": "C",
+        "amp_cap": 1.08,
+        "sup_floor": 0.86
+      },
+      "axis_27": {
+        "rho": 0.2,
+        "tier": "D",
+        "amp_cap": 1.1,
+        "sup_floor": 0.85
+      },
+      "axis_29": {
+        "rho": 0.38,
+        "tier": "B/C/D dynamic",
+        "amp_cap_B": 1.05,
+        "amp_cap_C": 1.07,
+        "amp_cap_D": 1.12,
+        "sup_floor_B": 0.9,
+        "sup_floor_C": 0.88,
+        "sup_floor_D": 0.83
+      },
+      "axis_30": {
+        "rho": 0.15,
+        "tier": "D",
+        "amp_cap": 1.12,
+        "sup_floor": 0.83
+      },
+      "axis_25": {
+        "rho": 0.2,
+        "tier": "D",
+        "sup_floor": 0.86
+      }
+    },
+    "failure_modes": [
+      {
+        "code": "FM1",
+        "description": "Stablecoin supply distortion",
+        "mitigation": "Stablecoin-adjusted denominator (CoinGecko categories endpoint)"
+      },
+      {
+        "code": "FM2",
+        "description": "Continuous threshold noise",
+        "mitigation": "\u00b11.5\u03c3 gate with HyperOpt 1.2/1.5/1.8"
+      },
+      {
+        "code": "FM3",
+        "description": "New chain dilution",
+        "mitigation": "90d rolling baseline absorbs"
+      },
+      {
+        "code": "FM4",
+        "description": "Post-ETF regime shift",
+        "mitigation": "Epoch-conditional scalars (pre/post Jan 2024)"
+      },
+      {
+        "code": "FM5",
+        "description": "CoinGecko API outage",
+        "mitigation": "CMC fallback + prior-day stablecoin_mcap"
+      }
+    ],
+    "escape_hatches": [
+      "AP_A frequency <4 activations/year",
+      "AP_B directional null WR delta \u22640",
+      "AP_C axis 29 merger at \u03c1>0.65 sustained 60d",
+      "AP_D validity bounds failure",
+      "AP_E post-ETF deactivation if H5 fails"
+    ],
+    "deployment_gates": [
+      "G_DATA_31",
+      "G1_31A SUPPRESS WR delta \u2265+1.0pp",
+      "G1_31B AMPLIFY WR delta \u2265+1.0pp",
+      "G1_31C stablecoin correction H3",
+      "G1_31D validity bounds H6",
+      "G1_31_ETH H4",
+      "G1_31_POST H5",
+      "INDEP_31",
+      "G2_31 18-cell CPCV+DSR"
+    ],
+    "wr_targets_by_tier": null,
+    "confidence_base": 0.7,
+    "notes": "Meta-signal only; DCC-GARCH dynamic rho(31,29); H5 post-ETF degradation flag; 18-cell hyperopt z_threshold x validity_lower x hold_period"
+  },
+  {
+    "name": "btc-etf-institutional-flow",
+    "axis": 21,
+    "file_path": "freqtrade/prims/sophisticated/btc-etf-institutional-flow.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "daily (broadcast)"
+    ],
+    "pairs": [
+      "BTC/USDT",
+      "ETH/USDT (secondary 0.70x)"
+    ],
+    "signal_class": "institutional demand flow (meta-signal \u2014 no standalone entries)",
+    "activation": {
+      "summary": "Net US BTC ETF flow (GBTC-excluded, AUM-normalized, 30d z-score) with day-indexed Coval-Stafford decay; ETH co-fire bonus; RSI_4h\u226538 direction gate for amplify.",
+      "required_indicators": [
+        "btc_flow_pct_z",
+        "eth_flow_pct_z",
+        "rsi_4h",
+        "decay_index",
+        "cluster_consecutive"
+      ],
+      "required_external_data": [
+        "CoinGlass ETF flow + AUM per product",
+        "Binance spot ETF products (IBIT, FBTC, ARKB, BITB)",
+        "ETH ETF products (ETHA, FETH, ETHW)"
+      ],
+      "tiers": [
+        {
+          "name": "IMPULSE_STD",
+          "condition_text": "btc_flow_pct_z>+1.5, 3-day window",
+          "direction": "amplify",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "IMPULSE_LARGE",
+          "condition_text": "btc_flow_pct_z>+2.5, 5-day window",
+          "direction": "amplify",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "CLUSTER_ACTIVE",
+          "condition_text": "3+ consecutive days btc_flow_pct_z>+0.75 (1.10x non-decaying)",
+          "direction": "amplify",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "SUPPRESS_STD",
+          "condition_text": "btc_flow_pct_z<-1.5, 3-day window",
+          "direction": "suppress",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "SUPPRESS_LARGE",
+          "condition_text": "btc_flow_pct_z<-2.5, 5-day window",
+          "direction": "suppress",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "Decay schedule IMPULSE_STD [1.08,1.06,1.04]",
+        "IMPULSE_LARGE [1.12,1.09,1.06,1.04,1.02]",
+        "ETH co-fire bonus +0.04x (cap 1.16x)",
+        "ETH-only echo 1.04x"
+      ]
+    },
+    "n_eff_correlations": {
+      "axis_7": {
+        "rho": 0.35,
+        "tier": "C",
+        "cap": 1.12
+      },
+      "axis_18": {
+        "rho": 0.2,
+        "tier": "D",
+        "cap": 1.14
+      },
+      "axis_22": {
+        "rho": 0.55,
+        "tier": "B",
+        "cap": 1.1
+      }
+    },
+    "failure_modes": [
+      {
+        "code": "F1",
+        "description": "Data lag",
+        "mitigation": "Decay schedule models residual drift T+1-T+5"
+      },
+      {
+        "code": "F2",
+        "description": "Momentum conflict",
+        "mitigation": "RSI_4h\u226538 gate"
+      },
+      {
+        "code": "F3",
+        "description": "Short data history (27 months)",
+        "mitigation": "Sub-period stability gate in G2"
+      },
+      {
+        "code": "F4",
+        "description": "AUM scale dependency",
+        "mitigation": "Flow_pct normalization"
+      },
+      {
+        "code": "F5",
+        "description": "Non-AP secondary market noise",
+        "mitigation": "AUM normalization + high-z threshold"
+      },
+      {
+        "code": "F6",
+        "description": "GBTC distortion",
+        "mitigation": "GBTC excluded"
+      },
+      {
+        "code": "F7",
+        "description": "Flat modifier overstates days 2+",
+        "mitigation": "Coval-Stafford decay schedule"
+      },
+      {
+        "code": "F8",
+        "description": "ETH co-fire false positive (coordinated noise)",
+        "mitigation": "Co-fire bonus amplify-only"
+      }
+    ],
+    "escape_hatches": [
+      "Gate A frequency insufficient (<8 amplify/window)",
+      "Gate B lagging-signal null",
+      "Gate C funding-rate redundant",
+      "Gate D stablecoin redundant",
+      "Gate E ETH co-fire vacuous"
+    ],
+    "deployment_gates": [
+      "G_DATA_21 CoinGlass access",
+      "G1_21A T+2 slope + p<0.20",
+      "G1_21B GBTC excl WR",
+      "G1_ETH_21 co-fire n\u22656",
+      "G2_IS_TEST 25-cell CPCV+DSR"
+    ],
+    "wr_targets_by_tier": {
+      "MR_sisters": {
+        "is_target": 0.55,
+        "oos_floor": null
+      },
+      "trend_sisters": {
+        "is_target": 0.52,
+        "oos_floor": null
+      }
+    },
+    "confidence_base": 0.75,
+    "notes": "Kelly \u03b1=0.12 pending G2; IS Sharpe \u22650.90 raw / DSR \u22650.65 deflated; Barberis-Shleifer-Wurgler co-movement grounds co-fire; sub-period stability 2024/2025-2026"
+  },
+  {
+    "name": "bullish-rsi-divergence",
+    "axis": null,
+    "file_path": "freqtrade/prims/sophisticated/bullish-rsi-divergence.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "4h"
+    ],
+    "pairs": [
+      "BTC/USDT",
+      "ETH/USDT"
+    ],
+    "signal_class": "exhaustion / late-bear reversal",
+    "activation": {
+      "summary": "RSI divergence with 12-gate confluence stack including next-candle structure break, volume-thinning, pivot-separation, CVD confirmation.",
+      "required_indicators": [
+        "rsi_14",
+        "argrelextrema_pivots",
+        "ema_200",
+        "adx_4h",
+        "macd",
+        "volume"
+      ],
+      "required_external_data": null,
+      "tiers": [
+        {
+          "name": "confluence",
+          "condition_text": "True 5-bar pivot + pivot separation 10-60 candles + AND-gate (not OR) + regime exclusion ~(ema200_slope>0 & adx>35) + next-candle structure break + volume-thinning pivot2<0.8*pivot1 + divergence throttle + whitelist BTC/ETH excl persistent uptrend + 4h TF + fee-aware R:R\u22651:2",
+          "direction": "long",
+          "stoploss": null,
+          "target": null,
+          "rr": "\u22651:2"
+        }
+      ],
+      "regime_filters": [
+        "persistent uptrend exclusion on BTC/ETH",
+        "sub-1h TF banned (friction sign-flip)"
+      ]
+    },
+    "n_eff_correlations": null,
+    "failure_modes": [
+      {
+        "code": "FM1",
+        "description": "Persistent uptrend on majors (PMC9920669 #1)",
+        "mitigation": "whitelist exclusion"
+      },
+      {
+        "code": "FM2",
+        "description": "Single-oscillator signal",
+        "mitigation": "MACD+RSI double-confirmation"
+      },
+      {
+        "code": "FM3",
+        "description": "Rolling-min pivot detection",
+        "mitigation": "true 5-bar argrelextrema pivot"
+      },
+      {
+        "code": "FM4",
+        "description": "Same-candle entry",
+        "mitigation": "Next-candle confirmation"
+      },
+      {
+        "code": "FM5",
+        "description": "Sub-1h timeframe",
+        "mitigation": "4h primary"
+      },
+      {
+        "code": "FM6",
+        "description": "No volume-thinning filter",
+        "mitigation": "Volume ratio gate"
+      },
+      {
+        "code": "FM7",
+        "description": "No divergence throttle",
+        "mitigation": "State variable"
+      },
+      {
+        "code": "FM8",
+        "description": "Curve-fit magic numbers",
+        "mitigation": "Parameter plateau test"
+      },
+      {
+        "code": "FM9",
+        "description": "OOS Sharpe loss >30%",
+        "mitigation": "McLean-Pontiff gate"
+      },
+      {
+        "code": "FM10",
+        "description": "Multiple-testing inflation >20 cells without DSR",
+        "mitigation": "CPCV+DSR"
+      },
+      {
+        "code": "FM11",
+        "description": "News capitulation (RSI<20)",
+        "mitigation": "RSI floor"
+      },
+      {
+        "code": "FM12",
+        "description": "Whitelist filter inactive on BTC/ETH uptrend",
+        "mitigation": "Regime exclusion"
+      }
+    ],
+    "escape_hatches": [
+      "Plateau fails (no profitable region across 20 cells) \u2192 anti-prim"
+    ],
+    "deployment_gates": [
+      "Own-data walk-forward bull->bear->accumulation BTC/ETH 4h",
+      "Parameter plateau test",
+      "CPCV+DSR correction",
+      "Direct comparison vs PMC9920669",
+      "Friction-adjusted OOS Sharpe within 30% of IS",
+      "Head-to-head vs hidden-divergence"
+    ],
+    "wr_targets_by_tier": {
+      "is": {
+        "is_target": 0.55,
+        "oos_floor": 0.48
+      },
+      "live": {
+        "is_target": 0.52,
+        "oos_floor": 0.48
+      }
+    },
+    "confidence_base": 0.55,
+    "notes": "ONLY sophisticated prim with unambiguous anti-prim escape hatch; peer-reviewed negative evidence (PMC9920669); no own-data backtest; 20-cell grid at PBO threshold"
+  },
+  {
+    "name": "capitulation-exhaustion-reversal",
+    "axis": null,
+    "file_path": "freqtrade/prims/sophisticated/capitulation-exhaustion-reversal.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "1h"
+    ],
+    "pairs": [
+      "BTC/USDT",
+      "ETH/USDT",
+      "5-pair pool"
+    ],
+    "signal_class": "panic capitulation / exhaustion reversal",
+    "activation": {
+      "summary": "Dual speed-gate: 10%/\u22645 bars (mature-market) OR 15%/\u226410 bars (legacy crash); extreme oscillators + vol spike; wick-low stop with R:R\u22651:3.",
+      "required_indicators": [
+        "price_velocity_5bar",
+        "atr",
+        "rsi",
+        "volume_sma20",
+        "wick_low"
+      ],
+      "required_external_data": null,
+      "tiers": [
+        {
+          "name": "mature-market",
+          "condition_text": "price drop \u226510% in \u22645 bars + extreme oscillator + volume spike",
+          "direction": "long",
+          "stoploss": "wick_low",
+          "target": null,
+          "rr": "\u22651:3"
+        },
+        {
+          "name": "legacy-crash",
+          "condition_text": "price drop \u226515% in \u226410 bars + extreme oscillator",
+          "direction": "long",
+          "stoploss": "wick_low",
+          "target": null,
+          "rr": "\u22651:3"
+        }
+      ],
+      "regime_filters": [
+        "position sizing: 2% bankroll / |entry-wick_low|",
+        "27-cell plateau 3x3x3"
+      ]
+    },
+    "n_eff_correlations": {
+      "BTC_ETH_pool": {
+        "rho": 0.9,
+        "n_eff_per_panic": 1.3
+      }
+    },
+    "failure_modes": [
+      {
+        "code": "FM1",
+        "description": "Frequency collapse (market maturation)",
+        "mitigation": "5-pair pool; anti-prim A"
+      },
+      {
+        "code": "FM2",
+        "description": "Plateau fails (no WR>55% cell)",
+        "mitigation": "anti-prim B"
+      },
+      {
+        "code": "FM3",
+        "description": "Slippage-dominant friction (~47% Sharpe erosion)",
+        "mitigation": "R:R\u22651:3 requirement"
+      }
+    ],
+    "escape_hatches": [
+      "A Frequency collapse n<15 signals in 5y across 5-pair pool",
+      "B Plateau fails no cell WR>55% across 27-cell grid",
+      "C Live WR<48% over first 30 events"
+    ],
+    "deployment_gates": [
+      "9-gap implementation in YujiExtinctionBurstStrategy",
+      "Signal count on BTC/ETH 1h 2020-2025",
+      "27-cell plateau + DSR correction"
+    ],
+    "wr_targets_by_tier": null,
+    "confidence_base": 0.5,
+    "notes": "ZERO peer-reviewed crypto anchor; n_eff=50 requires 4-8y multi-asset; crash amplitude declining 87%->84%->77%->50%; structural anti-prim risk quantified"
+  },
+  {
+    "name": "cross-asset-macro-correlation-regime",
+    "axis": 17,
+    "file_path": "freqtrade/prims/sophisticated/cross-asset-macro-correlation-regime.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "daily"
+    ],
+    "pairs": null,
+    "signal_class": "cross-asset macro correlation regime (meta-signal)",
+    "activation": {
+      "summary": "DCC-GARCH rolling correlation BTC-SPX with 4 sub-regimes: crypto_native, neutral_coupled, fear_driven, momentum_driven; prim-class modifier lookup.",
+      "required_indicators": [
+        "rho_t_dcc_garch",
+        "vix",
+        "btc_returns",
+        "spx_returns"
+      ],
+      "required_external_data": [
+        "yfinance BTC-USD",
+        "yfinance ^GSPC",
+        "VIX data"
+      ],
+      "tiers": [
+        {
+          "name": "crypto_native",
+          "condition_text": "rho_t<0.35",
+          "direction": "baseline (0pp MR, 0pp momentum)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "neutral_coupled",
+          "condition_text": "rho\u22650.40 VIX 20-28",
+          "direction": "MR -5pp, momentum -2pp",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "fear_driven",
+          "condition_text": "VIX>28 + rho\u22650.40",
+          "direction": "MR -8pp, momentum -5pp",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "momentum_driven",
+          "condition_text": "VIX<20 + rho\u22650.40",
+          "direction": "MR -3pp, momentum +3pp",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "event_spike",
+          "condition_text": "rho_t jump >0.12 in 3 days (~1/year)",
+          "direction": "causation bypass",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "DCC threshold 0.40 (vs Pearson 0.50 inflated)",
+        "RV ratio causation bypass at 2.5x (LUNA 4.4x, FTX 7.0x)"
+      ]
+    },
+    "n_eff_correlations": null,
+    "failure_modes": null,
+    "escape_hatches": [
+      "A1 causation bypass",
+      "A2 panic-bottom buy-trigger at capitulation + fear_driven exit",
+      "A3 boundary hysteresis at rho 0.38-0.42 oscillation"
+    ],
+    "deployment_gates": [
+      "D1 DCC sanity check",
+      "D2 DCC verification",
+      "D3/G2 conditional WR scan",
+      "D4 CPCV/DSR",
+      "D5 paper trading"
+    ],
+    "wr_targets_by_tier": null,
+    "confidence_base": 0.7,
+    "notes": "Engle 2002 DCC-GARCH replaces Pearson; detects regime 5-8d earlier; fear_driven ~27d/yr, momentum_driven ~26d/yr, event_spike ~1/yr"
+  },
+  {
+    "name": "cross-exchange-funding-divergence-signal",
+    "axis": 32,
+    "file_path": "freqtrade/prims/sophisticated/cross-exchange-funding-divergence-signal.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "8h settlement"
+    ],
+    "pairs": [
+      "BTC/USDT",
+      "ETH/USDT",
+      "SOL/USDT"
+    ],
+    "signal_class": "cross-venue leverage fragmentation (meta-signal \u2014 no standalone entries)",
+    "activation": {
+      "summary": "Cross-venue funding rate MAD spread >2x 30d rolling with 2x2 venue-tier x OI-direction regime matrix and Bouchaud t^-0.5 decay.",
+      "required_indicators": [
+        "cross_funding_mad_ratio",
+        "high_funding_venue",
+        "oi_delta_pct",
+        "venue_tier",
+        "regime",
+        "t_elapsed_h"
+      ],
+      "required_external_data": [
+        "Binance /fapi/v1/fundingRate + openInterest",
+        "OKX /api/v5/public/funding-rate-history + open-interest",
+        "Bybit /v5/market/funding/history + open-interest"
+      ],
+      "tiers": [
+        {
+          "name": "R1_STRONG",
+          "condition_text": "retail high-funding venue + OI rising \u2265+2%",
+          "direction": "bearish SUPPRESS 0.88x",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "R1_WEAK",
+          "condition_text": "retail venue + OI flat/falling",
+          "direction": "mild SUPPRESS 0.93x",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "R2_MODERATE",
+          "condition_text": "institutional venue + OI rising",
+          "direction": "momentum AMPLIFY 1.07x",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "NEUTRAL",
+          "condition_text": "institutional venue + OI flat/falling",
+          "direction": "1.00x",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "Bouchaud t^-0.5 decay (tau_half 4h or 8h)",
+        "Hard reset at 8h settlement",
+        "venues_reporting \u22653 (stale guard 30min)",
+        "spot-perp basis <0.5%"
+      ]
+    },
+    "n_eff_correlations": {
+      "axis_7": {
+        "rho": 0.45,
+        "tier": "B/C/D dynamic",
+        "amp_cap_B": 1.04,
+        "amp_cap_C": 1.07,
+        "amp_cap_D": 1.1,
+        "sup_floor_B": 0.95,
+        "sup_floor_C": 0.88,
+        "sup_floor_D": 0.86
+      },
+      "axis_11": {
+        "rho": 0.35,
+        "tier": "C",
+        "amp_cap": 1.07,
+        "sup_floor": 0.88
+      },
+      "axis_13": {
+        "rho": 0.2,
+        "tier": "D",
+        "amp_cap": 1.1,
+        "sup_floor": 0.86
+      },
+      "axis_6": {
+        "rho": 0.25,
+        "tier": "D",
+        "amp_cap": 1.1,
+        "sup_floor": 0.86
+      },
+      "axis_25": {
+        "rho": 0.15,
+        "tier": "D",
+        "sup_floor": 0.88
+      }
+    },
+    "failure_modes": [
+      {
+        "code": "FM1",
+        "description": "8h settlement discretisation",
+        "mitigation": "OI_LOOKBACK hyperopt 1/4/8h"
+      },
+      {
+        "code": "FM2",
+        "description": "Regime misclassification (~40% to ~25%)",
+        "mitigation": "2x2 matrix F1\u22650.60 gate"
+      },
+      {
+        "code": "FM3",
+        "description": "OI data quality (wash-trading inflation)",
+        "mitigation": "2% threshold directional gate"
+      },
+      {
+        "code": "FM4",
+        "description": "Venue basket staleness",
+        "mitigation": "Quarterly review + venue_change_event flag"
+      },
+      {
+        "code": "FM5",
+        "description": "Bouchaud gamma calibration",
+        "mitigation": "H4 gate vs flat modifier"
+      }
+    ],
+    "escape_hatches": [
+      "AP_A frequency <5/year per regime",
+      "AP_B WR delta \u22640 after n\u226520",
+      "AP_C G1_32B F1<0.60 \u2192 revert OI-only",
+      "AP_D decay rejected \u2192 revert flat modifier",
+      "AP_E rho(32,7)\u22650.70 sustained 45d \u2192 merger with axis 7"
+    ],
+    "deployment_gates": [
+      "G_DATA_32",
+      "G1_32A CPCV IS 2020-2024 WR delta \u2265+2.0pp R1 / +1.5pp R2",
+      "G1_32B regime F1\u22650.60",
+      "G1_32C rho(32,7) measurement",
+      "G1_32D Bouchaud decay vs flat",
+      "INDEP_32",
+      "G2_32 18-cell CPCV+DSR"
+    ],
+    "wr_targets_by_tier": null,
+    "confidence_base": 0.7,
+    "notes": "Venue-tier as Bayesian prior; retail venues {bybit,gate,mexc,bitget}; institutional {okx,deribit,cme,binance}; 18-cell grid MAD x OI_lookback x decay_halflife"
+  },
+  {
+    "name": "cross-pair-correlation-regime",
+    "axis": 29,
+    "file_path": "freqtrade/prims/sophisticated/cross-pair-correlation-regime.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "4h"
+    ],
+    "pairs": [
+      "BTC/USDT",
+      "ETH/USDT",
+      "SOL/USDT",
+      "BNB/USDT"
+    ],
+    "signal_class": "cross-pair synchronization / N_eff modifier (meta-signal \u2014 no standalone entries)",
+    "activation": {
+      "summary": "DCC-GARCH rolling rho_avg (6 pairwise correlations BTC/ETH/SOL/BNB 180-bar) classifies HIGH_CORR/NORMAL/LOW_CORR; graduated duration decay.",
+      "required_indicators": [
+        "rho_avg_dcc_garch",
+        "rho_avg_pearson_180bar",
+        "days_in_regime",
+        "adx_4h"
+      ],
+      "required_external_data": null,
+      "tiers": [
+        {
+          "name": "HIGH_CORR (Mode A)",
+          "condition_text": "rho_avg\u22650.70 (DCC) or \u22650.78 (Pearson)",
+          "direction": "suppress ETH/SOL/BNB",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "NORMAL",
+          "condition_text": "0.40\u2264rho_avg<threshold",
+          "direction": "1.00x all pairs",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "LOW_CORR (Mode B)",
+          "condition_text": "rho_avg<0.40",
+          "direction": "amplify alts (empirically AP_D triggered - no LOW_CORR observed)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "Duration decay: full Days 1-14; 0.85x interp Days 15-45; 1.00x Day 46+",
+        "ADX>30 adjustment: 0.92x instead of 0.88x (ETH suppress)"
+      ]
+    },
+    "n_eff_correlations": {
+      "axis_5_BBW": {
+        "rho": 0.5,
+        "tier": "B",
+        "ap_c_trigger": 0.7,
+        "cap": 1.1
+      },
+      "axis_7_funding": {
+        "rho": 0.38,
+        "tier": "C",
+        "combined_floor": 0.8
+      },
+      "axis_14_RV_term": {
+        "rho": 0.4,
+        "tier": "B/C",
+        "cap": 1.08
+      },
+      "axis_20_VRP": {
+        "rho": 0.35,
+        "tier": "C",
+        "cap": 1.09
+      },
+      "axis_28_session": {
+        "rho": 0.05,
+        "tier": "D"
+      }
+    },
+    "failure_modes": null,
+    "escape_hatches": [
+      "AP_A <4 HIGH_CORR episodes/year",
+      "AP_B ETH WR delta HIGH_CORR<0.5pp",
+      "AP_C rho(29,5 BBW)\u22650.70 merge",
+      "AP_D LOW_CORR uplift<0.5pp (TRIGGERED empirically)",
+      "AP_E sub-period 2 ETH WR<0.5pp",
+      "AP_F duration calibration"
+    ],
+    "deployment_gates": [
+      "G_DATA_29 CLEARED",
+      "G1_29A HIGH_CORR ETH WR \u22651.0pp (EMPIRICAL FAIL -0.0025)",
+      "G1_29B \u22654 episodes/year (PASS 9.51)",
+      "G1_29C rho vs axis5 BBW<0.70 (PASS 0.0016)",
+      "G1_29D LOW_CORR uplift (FAIL n_low=0)",
+      "INDEP_29",
+      "G2_29 18-cell CPCV+DSR"
+    ],
+    "wr_targets_by_tier": {
+      "Mode_A_ETH": {
+        "is_target": null,
+        "oos_floor": null
+      }
+    },
+    "confidence_base": 0.45,
+    "notes": "G1 EMPIRICAL FAIL; G1_29A reversed direction at 4h horizon; AP_D active; Mode B neutral 1.00x; salvage paths: test 24h/48h horizon, lower threshold to 0.65"
+  },
+  {
+    "name": "cross-venue-semantic-arb",
+    "axis": null,
+    "file_path": "polymarket/prims/sophisticated/cross-venue-semantic-arb.md",
+    "project": "polymarket",
+    "tier": "sophisticated",
+    "timeframes": null,
+    "pairs": null,
+    "signal_class": "prediction market arbitrage (geopolitics x Kalshi Political)",
+    "activation": {
+      "summary": "LLM semantic classifier + Type A/B/C/D/E keyword veto + dynamic friction floor + Class 1 buffer + staged bilateral fill <5s + Rule 6.3(c) loss model.",
+      "required_indicators": [
+        "sentence_transformer_embedding",
+        "llm_classifier_score",
+        "bid_ask_spread"
+      ],
+      "required_external_data": [
+        "Polymarket API",
+        "Kalshi API",
+        "Kalshi Rule 6.3(c) settlement data"
+      ],
+      "tiers": [
+        {
+          "name": "Class 1",
+          "condition_text": "embedding\u22650.92 + Type A/B/C/D/E veto passed + friction floor (0.07+PM_fee)\u00d7p(1-p)+0.0215 + 2.5% buffer",
+          "direction": "arb",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Class 1 Type D scope",
+          "condition_text": "same + 3.5% buffer (Rule 6.3(c) cushion)",
+          "direction": "arb",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "gap \u2265 4.5% post-fees",
+        "gap persistence 2-7 seconds",
+        "geopolitics x Kalshi Political only"
+      ]
+    },
+    "n_eff_correlations": null,
+    "failure_modes": null,
+    "escape_hatches": [
+      "A Gap compression: rolling 30d median gap<2.5%",
+      "B Rule 6.3(c) rate>15%",
+      "C Filter failure: 2+ semantic divergence losses in 12 months"
+    ],
+    "deployment_gates": [
+      "Labelled corpus \u226550 co-listed events",
+      "LLM classifier calibration Class 0/1/2"
+    ],
+    "wr_targets_by_tier": null,
+    "confidence_base": 0.65,
+    "notes": "Polymarket prim; 5-type classifier (A quantitative, B time window, C documentation, D scope, E info source); 3 cases empirically anchored; LLM accuracy 60-70%"
+  },
+  {
+    "name": "cvd-executed-flow-imbalance",
+    "axis": 26,
+    "file_path": "freqtrade/prims/sophisticated/cvd-executed-flow-imbalance.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "1h"
+    ],
+    "pairs": [
+      "BTC/USDT",
+      "ETH/USDT"
+    ],
+    "signal_class": "microstructure / executed taker flow (meta-signal \u2014 no standalone entries)",
+    "activation": {
+      "summary": "Hour-stratified composite CVD z-score (Binance+OKX 0.75/0.25) two-mode: Mode A spike (|z|>1.5 2 bars) vs Mode B sustained (z>1.0 5 bars); Bouchaud power-law decay + axis 24 causal-sequence co-fire.",
+      "required_indicators": [
+        "cvd_z_bnb_hourly_stratified",
+        "cvd_z_composite",
+        "adx_1h",
+        "axis24_state",
+        "mode_b_long_counter",
+        "mode_b_short_counter",
+        "bars_in_amplify",
+        "bars_in_suppress"
+      ],
+      "required_external_data": [
+        "Binance /fapi/v1/klines field[9]",
+        "OKX /api/v5/market/candles + trades aggregation"
+      ],
+      "tiers": [
+        {
+          "name": "MODE_A_LONG",
+          "condition_text": "composite cvd_z_bnb>+1.5 for \u22652 bars + OKX sign agrees + hour-stratified",
+          "direction": "amplify (ranging 1.066x, trending 1.048x)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "MODE_A_SHORT",
+          "condition_text": "composite cvd_z_bnb<-1.5 for \u22652 bars + OKX sign agrees",
+          "direction": "suppress (ranging 0.923x, trending 0.975x)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "MODE_B_LONG",
+          "condition_text": "cvd_z_bnb>+1.0 for \u22655 bars + OKX non-negative all 5",
+          "direction": "1.05x 5-bar flat then decay",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "MODE_B_SHORT",
+          "condition_text": "cvd_z_bnb<-1.0 for \u22655 bars",
+          "direction": "0.94x 5-bar flat then decay",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "MODE_AB",
+          "condition_text": "A AND B simultaneous",
+          "direction": "1.09x long / 0.91x short",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "ADX<20 ranging 1.10x factor",
+        "ADX>25 trending 0.80x factor",
+        "Volume gate >0.5x SMA 30d",
+        "axis 24 ABSORPTION \u22643 bars ago = causal confirm (+0.014x escalation)"
+      ]
+    },
+    "n_eff_correlations": {
+      "axis_24_OBI": {
+        "rho": 0.4,
+        "tier": "B",
+        "cap_amp": 1.1,
+        "cap_sup": 0.9
+      },
+      "axis_13_basis": {
+        "rho": 0.2,
+        "tier": "D",
+        "cap": 1.14
+      },
+      "axis_11_OI": {
+        "rho": 0.25,
+        "tier": "C",
+        "cap": 1.11
+      },
+      "axis_7_funding": {
+        "rho": 0.3,
+        "tier": "C",
+        "cap_amp": 1.1,
+        "cap_sup": 0.91
+      }
+    },
+    "failure_modes": [
+      {
+        "code": "FM1",
+        "description": "Wash trading",
+        "mitigation": "2-bar filter + multi-venue composite"
+      },
+      {
+        "code": "FM2",
+        "description": "MM hedging artefacts",
+        "mitigation": "Mode B 5-bar + OKX composite"
+      },
+      {
+        "code": "FM3",
+        "description": "VWAP execution slicing",
+        "mitigation": "VWAP distance gate"
+      },
+      {
+        "code": "FM4",
+        "description": "Trend-following noise",
+        "mitigation": "ADX mode conditioning + causal-sequence"
+      },
+      {
+        "code": "FM5",
+        "description": "Low-volume distortion",
+        "mitigation": "Volume gate 0.5x SMA"
+      },
+      {
+        "code": "FM6",
+        "description": "Intraday periodicity artefacts",
+        "mitigation": "Hour-of-day stratified baselines"
+      },
+      {
+        "code": "FM7",
+        "description": "Axis 24 co-movement risk",
+        "mitigation": "Causal-sequence co-fire detection + INDEP_26 rho gate"
+      },
+      {
+        "code": "FM8",
+        "description": "OKX taker volume latency",
+        "mitigation": "Net-price-direction proxy fallback"
+      }
+    ],
+    "escape_hatches": [
+      "AP1 G_DATA_26 fails",
+      "AP2 WR\u226450% both modes",
+      "AP3 rho(24)\u22650.55 merge",
+      "AP4 ADX conditioning useless",
+      "AP5 volume gate harmful",
+      "AP6 stratification no FP reduction",
+      "AP7 composite no improvement"
+    ],
+    "deployment_gates": [
+      "G_DATA_26",
+      "G1_26A Mode A WR\u226553% n\u226515",
+      "G1_26B Mode B WR\u226552% n\u226510",
+      "G1_26C ADX conditioning",
+      "G1_26D volume gate",
+      "G1_26E stratification FP",
+      "G1_26F composite",
+      "INDEP_26",
+      "G2_26 36-cell CPCV+DSR"
+    ],
+    "wr_targets_by_tier": {
+      "MODE_A": {
+        "is_target": 0.53,
+        "oos_floor": 0.52
+      },
+      "MODE_B": {
+        "is_target": 0.52,
+        "oos_floor": null
+      }
+    },
+    "confidence_base": 0.75,
+    "notes": "Kelly \u03b1=0.09; Cont 2014 OFI R^2=0.65 at 10s; 36-cell grid 4 threshold x 3 decay x 3 horizon; DSR \u22650.85 IS / 0.64 OOS"
+  },
+  {
+    "name": "dealer-gamma-exposure-regime-signal",
+    "axis": 16,
+    "file_path": "freqtrade/prims/sophisticated/dealer-gamma-exposure-regime-signal.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "4h"
+    ],
+    "pairs": [
+      "BTC/USDT",
+      "ETH/USDT"
+    ],
+    "signal_class": "options dealer gamma exposure (meta-signal)",
+    "activation": {
+      "summary": "Five-state composite classifier using GEX magnitude + sign + 2x4h confirmation + flip proximity; produces S1-S5 states + MODE_C override.",
+      "required_indicators": [
+        "gex_magnitude",
+        "gex_sign",
+        "gex_4h_consecutive_refreshes",
+        "flip_proximity"
+      ],
+      "required_external_data": [
+        "Deribit get_book_summary_by_currency",
+        "Deribit options instruments"
+      ],
+      "tiers": [
+        {
+          "name": "S1 short gamma squeeze",
+          "condition_text": "strong negative GEX sustained",
+          "direction": "momentum amplify 1.15x",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "S5 long gamma suppression",
+          "condition_text": "strong positive GEX sustained",
+          "direction": "momentum suppress 0.88x",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "MODE_C flip",
+          "condition_text": "GEX flip proximity + confirmation",
+          "direction": "momentum 0.95x / MR 1.05x",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "Axis 15 IV-skew conflict resolution (Q4 2021 call-skew euphoria)"
+      ]
+    },
+    "n_eff_correlations": {
+      "axis_15_IV_skew": {
+        "interaction": "4 quadrant matrix; call-skew + long-gamma -> 1.00x neutral"
+      }
+    },
+    "failure_modes": null,
+    "escape_hatches": [
+      "AP_A Mode A frequency",
+      "AP_B directional null",
+      "AP_C axis 15 merger",
+      "AP_D Deribit data disruption (NEW: <50 valid instruments freeze 8h)"
+    ],
+    "deployment_gates": [
+      "D1 24h data quality",
+      "D2 30-day state frequency audit",
+      "D5 dry-run integration"
+    ],
+    "wr_targets_by_tier": null,
+    "confidence_base": 0.7,
+    "notes": "Winkel-Schmid-Zagst 2023 + Alexander-Deng-Chen 2023 crypto-specific; BTC short-gamma episodes show 23% larger moves; estimated 6-9 flips/year (equity 8-12); 4 BTC cross-validation episodes (Q4 2021, Jan 2022, Nov 2022 FTX, March 2024)"
+  },
+  {
+    "name": "dxy-dollar-strength-regime",
+    "axis": 30,
+    "file_path": "freqtrade/prims/sophisticated/dxy-dollar-strength-regime.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "weekly/daily"
+    ],
+    "pairs": [
+      "BTC/USDT",
+      "ETH/USDT"
+    ],
+    "signal_class": "dollar monetary regime (meta-signal \u2014 no standalone entries)",
+    "activation": {
+      "summary": "DXY 30d z-score (90d baseline) with crash-override gate and Mode B power-law decay.",
+      "required_indicators": [
+        "dxy_z",
+        "btc_roc_24h",
+        "mode_a_active",
+        "mode_b_consecutive",
+        "days_since_mode_exit"
+      ],
+      "required_external_data": [
+        "yfinance DX-Y.NYB",
+        "yfinance BTC-USD"
+      ],
+      "tiers": [
+        {
+          "name": "MODE_A_SUPPRESS",
+          "condition_text": "dxy_z>+1.5",
+          "direction": "suppress 0.88x (crash-override if btc_roc_24h<-6%)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "MODE_A_AMPLIFY",
+          "condition_text": "dxy_z<-1.5",
+          "direction": "amplify 1.06x",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "MODE_B_SUPPRESS",
+          "condition_text": "Mode A suppress \u22655 consecutive",
+          "direction": "escalated 0.85x",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "MODE_B_AMPLIFY",
+          "condition_text": "Mode A amplify \u22655 consecutive",
+          "direction": "escalated 1.09x",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "Mode B decay: 7-day power-law \u03b3=0.5 (scaled_mod = 1.0 + (peak-1)*(1-day/7)^0.5)",
+        "crash-override withholds SUPPRESS when BTC down \u22656% in 24h"
+      ]
+    },
+    "n_eff_correlations": {
+      "axis_17_macro": {
+        "rho": 0.35,
+        "tier": "C",
+        "co_suppress": 0.73,
+        "co_amplify": 1.09
+      },
+      "axis_20_VRP": {
+        "rho": 0.45,
+        "tier": "B (CONFLICT)",
+        "rule": "VRP AMPLIFY + DXY SUPPRESS both withheld 1.00x"
+      },
+      "axis_21_stablecoin": {
+        "rho": 0.15,
+        "tier": "D",
+        "co_amplify": 1.11
+      },
+      "axis_22_miner": {
+        "rho": 0.12,
+        "tier": "D",
+        "rule": "compound freely"
+      }
+    },
+    "failure_modes": [
+      {
+        "code": "F1",
+        "description": "Acute risk-off conflation (RESOLVED)",
+        "mitigation": "crash-override gate btc_roc_24h<-6%"
+      },
+      {
+        "code": "F2",
+        "description": "Threshold ambiguity",
+        "mitigation": "90-week rolling baseline"
+      },
+      {
+        "code": "F3",
+        "description": "Lag ambiguity 7d forward window",
+        "mitigation": "Bouri 2018 IRF 5d"
+      },
+      {
+        "code": "F4",
+        "description": "Axis-17 independence uncertain",
+        "mitigation": "G1_30C H4 test"
+      },
+      {
+        "code": "F5",
+        "description": "Sub-period correlation sign flips",
+        "mitigation": "Escape hatch B catches"
+      },
+      {
+        "code": "F6",
+        "description": "DXY composition drift",
+        "mitigation": "Long-run structural risk"
+      },
+      {
+        "code": "F7",
+        "description": "yfinance data latency",
+        "mitigation": "1-day delay acceptable"
+      },
+      {
+        "code": "F8",
+        "description": "Mode B consecutive counter precision",
+        "mitigation": "deque(maxlen=7)"
+      },
+      {
+        "code": "F9",
+        "description": "Grid collapse to same plateau",
+        "mitigation": "27-cell plateau"
+      },
+      {
+        "code": "F10",
+        "description": "McLean-Pontiff OOS degradation",
+        "mitigation": "52-60% live floor"
+      }
+    ],
+    "escape_hatches": [
+      "A G1_30A frequency collapse n<10 episodes",
+      "B G1_30A direction null Mann-Whitney p>0.10 both",
+      "C Live conditional WR split<5pp after 30 episodes"
+    ],
+    "deployment_gates": [
+      "D1 G1_30A frequency+direction",
+      "D2 G1_30B Mode B amplification H3",
+      "D3 G1_30C axis-17 independence H4",
+      "D4 Conditional WR split \u22658pp",
+      "D5 27-cell CPCV+DSR"
+    ],
+    "wr_targets_by_tier": {
+      "Mode_A_IS": {
+        "is_target": 0.64,
+        "oos_floor": 0.56
+      },
+      "Mode_B_IS": {
+        "is_target": 0.67,
+        "oos_floor": 0.6
+      }
+    },
+    "confidence_base": 0.7,
+    "notes": "27-cell grid suppress_z x amplify_z x b_consecutive; Bouri 2018 VAR IRF -2.1%/+1sigma DXY at 5d; Klein 2018/Urquhart-Zhang 2019 crash inversion grounds F1"
+  },
+  {
+    "name": "ema-pullback-dynamic-support",
+    "axis": null,
+    "file_path": "freqtrade/prims/sophisticated/ema-pullback-dynamic-support.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "1h",
+      "4h"
+    ],
+    "pairs": [
+      "BTC/USDT",
+      "ETH/USDT"
+    ],
+    "signal_class": "trending EMA pullback",
+    "activation": {
+      "summary": "EMA alignment \u22653 + ADX 25-35 rising + first pullback to 21 EMA only + 4h bullish + bullish candle + MACD hist rising + RSI 40-65 + volume > 0.8x SMA + fixed stop below swing low. TRENDING regime only.",
+      "required_indicators": [
+        "ema_8",
+        "ema_21",
+        "ema_55",
+        "ema_200",
+        "adx_4h",
+        "macd_histogram",
+        "rsi",
+        "volume_sma"
+      ],
+      "required_external_data": null,
+      "tiers": [
+        {
+          "name": "trending_pullback",
+          "condition_text": "EMA alignment\u22653 + ADX 25-35 rising + first pullback to 21 EMA + 4h bullish + bullish candle + MACD hist rising + RSI 40-65 + volume>0.8x SMA",
+          "direction": "long",
+          "stoploss": "swing_low",
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "TRENDING only (ADX 25-35)",
+        "fixed stop (NOT ATR trail - PF crash 2.0\u21920.603)"
+      ]
+    },
+    "n_eff_correlations": null,
+    "failure_modes": [
+      {
+        "code": "FM1",
+        "description": "57-76% false signals without regime filter",
+        "mitigation": "ADX gate mandatory"
+      },
+      {
+        "code": "FM2",
+        "description": "ATR trailing stop kills edge",
+        "mitigation": "Fixed stop below swing low"
+      },
+      {
+        "code": "FM3",
+        "description": "Underperforms B&H in bull markets",
+        "mitigation": "Edge is drawdown avoidance"
+      },
+      {
+        "code": "FM4",
+        "description": "25-50% OOS degradation",
+        "mitigation": "Walk-forward validation"
+      }
+    ],
+    "escape_hatches": null,
+    "deployment_gates": [
+      "Own-data backtest (no walk-forward yet)"
+    ],
+    "wr_targets_by_tier": {
+      "live": {
+        "is_target": 0.48,
+        "oos_floor": null
+      }
+    },
+    "confidence_base": 0.7,
+    "notes": "PF ~2.0 BTC 1h (range 1.61-2.68); WR ~48% (range 35.7-57.7%); DD 5.77-27.01%; 25-50% OOS expected; no own-data backtest unit tested; 8 sources"
+  },
+  {
+    "name": "ensemble-forecast-edge",
+    "axis": null,
+    "file_path": "polymarket/prims/sophisticated/ensemble-forecast-edge.md",
+    "project": "polymarket",
+    "tier": "sophisticated",
+    "timeframes": null,
+    "pairs": null,
+    "signal_class": "weather/numerical forecast arbitrage on Polymarket",
+    "activation": {
+      "summary": "ECMWF + GFS consensus + EMOS calibration + horizon-gated net edge + market efficiency clear.",
+      "required_indicators": [
+        "ecmwf_mean",
+        "gfs_mean",
+        "ensemble_std",
+        "emos_calibration",
+        "station_distance_km"
+      ],
+      "required_external_data": [
+        "ECMWF NWP",
+        "GFS NWP",
+        "EMOS historical",
+        "station-observation archives",
+        "Polymarket weather market data"
+      ],
+      "tiers": [
+        {
+          "name": "day_1-2",
+          "condition_text": "directional gap \u22642C + model run <6h + ensemble_std\u22643C + station distance \u226415km (\u22645km complex) + EMOS Phi + net edge \u22657%",
+          "direction": "long mispriced bracket",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "day_3-5",
+          "condition_text": "same + net edge \u226512%",
+          "direction": "long mispriced bracket",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "day_6+",
+          "condition_text": "skip (WR~50%)",
+          "direction": "skip",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "Skip if liq>$50k AND spread<$0.02 (efficient market)",
+        "1.2x spread inflation fallback for convective"
+      ]
+    },
+    "n_eff_correlations": null,
+    "failure_modes": null,
+    "escape_hatches": [
+      "A Market saturation: rolling 20-trade mean net edge<5%",
+      "B WR plateau failure: WR<55% at day 1-2 despite all gates"
+    ],
+    "deployment_gates": null,
+    "wr_targets_by_tier": {
+      "Day_1": {
+        "is_target": 0.85,
+        "oos_floor": null
+      },
+      "Day_2": {
+        "is_target": 0.75,
+        "oos_floor": null
+      },
+      "Day_3": {
+        "is_target": 0.65,
+        "oos_floor": null
+      },
+      "Day_4-5": {
+        "is_target": 0.55,
+        "oos_floor": null
+      },
+      "Day_6+": {
+        "is_target": 0.5,
+        "oos_floor": null
+      }
+    },
+    "confidence_base": 0.65,
+    "notes": "Polymarket prim; NWP accuracy ladder by horizon; EMOS CRPS improvement 15-25%; edge compression 30%/yr (2024 15-20% gaps -> 2026 5-8%); minimum WR 52.5% at 5% fee 1:1 R:R"
+  },
+  {
+    "name": "exchange-netflow-regime-signal",
+    "axis": 23,
+    "file_path": "freqtrade/prims/sophisticated/exchange-netflow-regime-signal.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "daily (weekly refresh)"
+    ],
+    "pairs": [
+      "BTC/USDT"
+    ],
+    "signal_class": "on-chain supply dynamics / selling intent proxy (meta-signal \u2014 no standalone entries)",
+    "activation": {
+      "summary": "BTC exchange reserve 7d net change z-score (90d baseline) two-mode + SUPPLY_FLOOR_TAIL; day-indexed Coval-Stafford/Frazzini-Lamont decay.",
+      "required_indicators": [
+        "netflow_z",
+        "mode_b_weeks_active",
+        "supply_floor_eligible",
+        "multi_exchange_outflow",
+        "institutional_settlement_mode"
+      ],
+      "required_external_data": [
+        "Glassnode balance_exchanges (BTC aggregate + per-exchange: binance, coinbase, okex)"
+      ],
+      "tiers": [
+        {
+          "name": "MODE_A_AMP",
+          "condition_text": "netflow_z<-1.5 AND multi_exchange_outflow AND NOT institutional_settlement",
+          "direction": "amplify [1.06,1.04,1.02,1.01] over 4 days",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "MODE_AB_AMP",
+          "condition_text": "Mode A within active Mode B",
+          "direction": "amplify [1.10,1.08,1.06] over 3 days then back to MODE_B_AMP",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "MODE_B_AMP",
+          "condition_text": "netflow_z<-1.0 for \u22653 consecutive weeks",
+          "direction": "1.05x non-decaying while active",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "MODE_B_TAIL",
+          "condition_text": "Mode B (3-4 weeks) ended",
+          "direction": "1.03x wk1, 1.02x wk2",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "SUPPLY_FLOOR_TAIL",
+          "condition_text": "Mode B (\u22655 weeks) ended",
+          "direction": "1.03x wk1, 1.02x wk2",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "MODE_A_SUP",
+          "condition_text": "netflow_z>+1.5",
+          "direction": "suppress [0.92,0.94,0.96] over 3 days",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "INSTITUTIONAL_SETTLEMENT_MODE filter withholds suppress + caps amplify at 1.03x",
+        "multi_exchange outflow confirmation (Binance AND OKX 7d reserve decrease)"
+      ]
+    },
+    "n_eff_correlations": {
+      "axis_7_funding": {
+        "rho": 0.25,
+        "tier": "C",
+        "cap_amp": 1.06,
+        "cap_sup": 0.89
+      },
+      "axis_18_on_chain": {
+        "rho": 0.35,
+        "tier": "C",
+        "cap": 1.09
+      },
+      "axis_19_miner": {
+        "rho": 0.4,
+        "tier": "B",
+        "cap_amp": 1.08,
+        "cap_sup": 0.92
+      },
+      "axis_22_stablecoin": {
+        "rho": 0.1,
+        "tier": "D",
+        "cap": 1.14
+      }
+    },
+    "failure_modes": [
+      {
+        "code": "F1",
+        "description": "OTC settlement",
+        "mitigation": "INSTITUTIONAL_SETTLEMENT_MODE filter"
+      },
+      {
+        "code": "F2",
+        "description": "Arb flows",
+        "mitigation": "Multi-exchange confirmation"
+      },
+      {
+        "code": "F3",
+        "description": "Miner confound",
+        "mitigation": "N_eff Tier B axis 19"
+      },
+      {
+        "code": "F4",
+        "description": "LTH cap lag",
+        "mitigation": "Decay vector schedule"
+      },
+      {
+        "code": "F5",
+        "description": "Coverage gaps (Hyperliquid)",
+        "mitigation": "Z-score robust to level"
+      },
+      {
+        "code": "F6",
+        "description": "Mode B false continuation",
+        "mitigation": "Binance-specific filter"
+      },
+      {
+        "code": "F7",
+        "description": "Mode AB sample size",
+        "mitigation": "1.10x cap + transition to MODE_B_AMP"
+      },
+      {
+        "code": "F8",
+        "description": "SUPPLY_FLOOR_TAIL false activation (low-level drift)",
+        "mitigation": "Require max netflow_z<-1.3 at least once in 5w window"
+      }
+    ],
+    "escape_hatches": [
+      "A N<8 episodes in 75-month",
+      "B WR\u22640.50 at N\u226510",
+      "C rho axis 18 MVRV_z\u22650.60 merge",
+      "D rho axis 19 Puell_z\u22650.60 merge",
+      "E both modes WR\u226450%",
+      "F INSTITUTIONAL_SETTLEMENT WR\u2265non-settlement+2pp",
+      "G long-episode tail \u2264 short-episode tail"
+    ],
+    "deployment_gates": [
+      "G_DATA_23 Glassnode balance_exchanges",
+      "G1_23 Mode A WR\u226552% n\u226510",
+      "G1_23_MODE Mode B + Mode AB",
+      "G1_23_SETTLE settlement filter",
+      "G1_23_LAG peak WR horizon",
+      "G1_23_TAIL long-episode uplift",
+      "INDEP_23",
+      "G2_23 9-cell CPCV+DSR"
+    ],
+    "wr_targets_by_tier": {
+      "MR_sisters": {
+        "is_target": 0.54,
+        "oos_floor": null
+      },
+      "trend_sisters": {
+        "is_target": 0.52,
+        "oos_floor": null
+      }
+    },
+    "confidence_base": 0.75,
+    "notes": "Kelly \u03b1=0.09; 9-cell grid Mode A threshold x Mode B streak; DSR\u22650.60 at central; 3 sub-period stability (2020-2021, 2022-2023, 2024-2026); Ante 2023 Granger p<0.05"
+  },
+  {
+    "name": "fair-value-gap-price-discovery",
+    "axis": null,
+    "file_path": "freqtrade/prims/sophisticated/fair-value-gap-price-discovery.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "4h"
+    ],
+    "pairs": [
+      "BTC/USDT",
+      "ETH/USDT"
+    ],
+    "signal_class": "price imbalance completion / FVG fill",
+    "activation": {
+      "summary": "Three-candle bullish FVG 0.3%-2.5% + CVD ratio\u22650.65 (mandatory at sophisticated) + formation volume\u22651.5x SMA20 + rigorous stacked exclusion + age\u226415 bars + next-candle body enters zone + HTF 4h bullish + ADX<40 + fee-adjusted R:R\u22651.5:1 (prior swing high target).",
+      "required_indicators": [
+        "fvg_bull_top",
+        "fvg_bull_bottom",
+        "fvg_bull_size",
+        "cvd_ratio_candle",
+        "volume_sma20",
+        "fvg_count_30",
+        "fvg_age",
+        "ema_200_4h_slope",
+        "adx",
+        "swing_high_20",
+        "fvg_rr"
+      ],
+      "required_external_data": null,
+      "tiers": [
+        {
+          "name": "qualified",
+          "condition_text": "high.shift(2)<low AND gap 0.3-2.5% AND volume\u22651.5x SMA20 AND CVD_ratio\u22650.65 AND <2 stacked FVGs in 30 bars AND age\u226415 bars AND next-candle body enters AND HTF bullish AND ADX<40 AND R:R\u22651.5:1",
+          "direction": "long",
+          "stoploss": "fvg_bottom",
+          "target": "swing_high_20",
+          "rr": "\u22651.5:1"
+        }
+      ],
+      "regime_filters": [
+        "Stacked FVG exclusion \u00b12% zone overlap prior 30 bars"
+      ]
+    },
+    "n_eff_correlations": null,
+    "failure_modes": [
+      {
+        "code": "L1",
+        "description": "No peer-reviewed crypto FVG study",
+        "mitigation": "52-58% IS target vs equity 67%"
+      },
+      {
+        "code": "L2",
+        "description": "ICT practitioner-only framework",
+        "mitigation": "Anchored to Stoll/Kyle/Cont/Amihud"
+      },
+      {
+        "code": "L3",
+        "description": "Signal frequency unknown",
+        "mitigation": "n<30 total \u2192 anti-prim A"
+      },
+      {
+        "code": "L4",
+        "description": "Gap size bounds unempirical",
+        "mitigation": "Plateau test"
+      },
+      {
+        "code": "L5",
+        "description": "Max age 15 bars arbitrary",
+        "mitigation": "Plateau [5,10,15,20]"
+      },
+      {
+        "code": "L6",
+        "description": "Fill definition standardisation",
+        "mitigation": "body-in-zone entry + close>fvg_top exit"
+      },
+      {
+        "code": "L7",
+        "description": "CVD proxy coarse OFI (RESOLVED)",
+        "mitigation": "Mandatory CVD\u22650.65 gate"
+      }
+    ],
+    "escape_hatches": [
+      "A Insufficient signal frequency (20-cell scan n<30)",
+      "B No viable cell in 80-cell plateau (WR<52% or Sharpe<0.70 DSR)",
+      "C Live WR<45% at 30 trades"
+    ],
+    "deployment_gates": [
+      "Frequency scan 20-cell",
+      "Full 80-cell plateau + CPCV+DSR",
+      "CPCV walk-forward OOS\u226570% IS Sharpe",
+      "Fee+slippage audit breakeven\u226550%",
+      "Paper trading 30 signals WR\u226550%",
+      "Live small-size escape hatch C monitoring"
+    ],
+    "wr_targets_by_tier": {
+      "IS": {
+        "is_target": 0.58,
+        "oos_floor": 0.5
+      },
+      "Live": {
+        "is_target": 0.52,
+        "oos_floor": 0.5
+      }
+    },
+    "confidence_base": 0.65,
+    "notes": "80-cell plateau 5x4x4 (fvg_min_size x fvg_max_age x fvg_vol_mult); CPCV+DSR mandatory; IS Sharpe\u22650.70; 11 academic anchors"
+  },
+  {
+    "name": "financial-market-lead-lag",
+    "axis": null,
+    "file_path": "polymarket/prims/sophisticated/financial-market-lead-lag.md",
+    "project": "polymarket",
+    "tier": "sophisticated",
+    "timeframes": null,
+    "pairs": null,
+    "signal_class": "CME-Polymarket FOMC lead-lag arbitrage",
+    "activation": {
+      "summary": "Mode A second-wave T+5-30 min post-release; Mode B persistent drift over 3+ consecutive trading days.",
+      "required_indicators": [
+        "cme_fedwatch_shift",
+        "pm_lag",
+        "bid_ask_spread",
+        "gap_percent"
+      ],
+      "required_external_data": [
+        "CME FedWatch tool",
+        "Polymarket FOMC contracts",
+        "CPI/NFP/PCE/FOMC release calendar"
+      ],
+      "tiers": [
+        {
+          "name": "Mode A (Second-wave)",
+          "condition_text": "CME FedWatch \u22655pp shift within 30min CPI/NFP/PCE or 15min FOMC + PM lags + bid-ask\u22652% + gap\u22656% + skip first 5min HFT burst",
+          "direction": "enter T+5 to T+30 min",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Mode B (Persistent drift)",
+          "condition_text": "CME leads PM \u22653 consecutive trading days + gap\u22658% + bid-ask\u22653% + no data release within 48h",
+          "direction": "buy PM in CME direction",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "Single-meeting binary PM only (specific FOMC date, \u226525bp bracket)",
+        "liquidity \u2265$10k",
+        "resolution >2h",
+        "fomc_pm_mapper.py classifier BLOCKING"
+      ]
+    },
+    "n_eff_correlations": null,
+    "failure_modes": null,
+    "escape_hatches": [
+      "A Gap compression rolling 20 Mode A events median gap at T+5<4%",
+      "B Null WR 30 combined trades WR<52%",
+      "C Calendar collapse <2 Mode A events/year for \u22653 consecutive years"
+    ],
+    "deployment_gates": [
+      "fomc_pm_mapper.py classifier (BLOCKING)"
+    ],
+    "wr_targets_by_tier": {
+      "safe": {
+        "is_target": 0.57,
+        "oos_floor": null
+      },
+      "breakeven": {
+        "is_target": 0.525,
+        "oos_floor": null
+      }
+    },
+    "confidence_base": 0.7,
+    "notes": "Polymarket prim; Kelly \u03b1 0.10 floor; Mode A 2-4/year; Mode B 2-3/year; N=30 requires 4-8 years; Kuttner 2001 JME + Wolfers-Zitzewitz 2004 JEP grounding"
+  },
+  {
+    "name": "funding-rate-crowding-reversal",
+    "axis": 7,
+    "file_path": "freqtrade/prims/sophisticated/funding-rate-crowding-reversal.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "8h settlement"
+    ],
+    "pairs": [
+      "BTC/USDT",
+      "ETH/USDT"
+    ],
+    "signal_class": "derivatives crowding (meta-signal / sister-prim modifier)",
+    "activation": {
+      "summary": "Funding >0.06%/8h (recalibrated from 0.10% cycle 33) for \u22653 consecutive periods + OI_24h<+2% + ADX<45 + RSI>55.",
+      "required_indicators": [
+        "funding_rate_8h",
+        "oi_24h_change",
+        "adx_4h",
+        "rsi"
+      ],
+      "required_external_data": [
+        "Binance /fapi/v1/fundingRate",
+        "Binance /fapi/v1/openInterestHist",
+        "CoinGlass OI (subscription)"
+      ],
+      "tiers": [
+        {
+          "name": "SUPPRESS_LONG",
+          "condition_text": "funding>0.06%/8h + OI_24h<+2% + 3+ consecutive + ADX<45 + RSI>55",
+          "direction": "suppress sister prim long entries 72h",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "AMPLIFY_LONG",
+          "condition_text": "funding<-0.05%",
+          "direction": "amplify sister prim confidence",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "BYPASS",
+          "condition_text": "OI_24h>+5% (parabolic)",
+          "direction": "skip suppression",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "OI divergence gate parabolic exclusion",
+        "Duration filter 3+ consecutive vs aggregation artifact"
+      ]
+    },
+    "n_eff_correlations": {
+      "BTC_ETH_per_event": {
+        "rho": 0.85,
+        "n_eff": 1.2
+      }
+    },
+    "failure_modes": null,
+    "escape_hatches": [
+      "A Frequency post-filter n<8 on BTC 5-year",
+      "B Null effect conditional sister-prim WR crowding-on\u2265crowding-off (INCONCLUSIVE)",
+      "C Parabolic contamination >50% events pass OI bypass (FLAGGED)"
+    ],
+    "deployment_gates": [
+      "Source actual OI history (CoinGlass subscription) for 2022-2026",
+      "Re-run escape hatch B with real OI"
+    ],
+    "wr_targets_by_tier": null,
+    "confidence_base": 0.55,
+    "notes": "SUSPENDED cycle 32, recalibrated cycle 33 to 0.06%; escape hatch B INCONCLUSIVE (volume proxy over-fires parabolic gate); 75-cell grid funding_extreme_high x suppression_window x duration_min; 3-5 events/year BTC+ETH; n_eff=30 requires 5-8 years"
+  },
+  {
+    "name": "hidden-bullish-rsi-divergence",
+    "axis": null,
+    "file_path": "freqtrade/prims/sophisticated/hidden-bullish-rsi-divergence.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "4h"
+    ],
+    "pairs": [
+      "BTC/USDT",
+      "ETH/USDT"
+    ],
+    "signal_class": "trending momentum (anti-prim)",
+    "activation": {
+      "summary": "Hidden bullish RSI divergence with EMA ribbon + ADX 20-45 + RSI>50 + Wyckoff vol + Fibonacci pullback. EMPIRICALLY ANTI-PRIM.",
+      "required_indicators": [
+        "rsi_14",
+        "ema_ribbon",
+        "adx",
+        "wyckoff_volume",
+        "fib_pullback"
+      ],
+      "required_external_data": null,
+      "tiers": [
+        {
+          "name": "anti-prim",
+          "condition_text": "EMA ribbon \u22653 + ADX 20-45 rising + RSI>50 + Wyckoff vol\u226450% impulse peak + Fibonacci pullback\u226450%",
+          "direction": "RETIRED (28-cell plateau: 0/28 cells PF>1, WR 27.3-40.0%)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "rsi_hidden_min_gap non-discriminating"
+      ]
+    },
+    "n_eff_correlations": null,
+    "failure_modes": null,
+    "escape_hatches": [
+      "A Plateau test TRIGGERED: 0/28 cells profitable across BTC/ETH 4h 2023-2024"
+    ],
+    "deployment_gates": null,
+    "wr_targets_by_tier": {
+      "backtest_actual": {
+        "is_target": 0.4,
+        "oos_floor": 0.27
+      }
+    },
+    "confidence_base": 0.2,
+    "notes": "ANTI-PRIM - structural failure; do not re-refine; PMC9920669 momentum-side alignment did not translate to backtest edge; retained for documentary value"
+  },
+  {
+    "name": "intraday-session-asymmetry-regime",
+    "axis": 28,
+    "file_path": "freqtrade/prims/sophisticated/intraday-session-asymmetry-regime.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "1h classification, 4h entries"
+    ],
+    "pairs": [
+      "BTC/USDT:USDT",
+      "ETH/USDT:USDT (0.90x discount)"
+    ],
+    "signal_class": "temporal / session (meta-signal \u2014 no standalone entries)",
+    "activation": {
+      "summary": "DST-aware 7-label session classification (NY/OVERLAP_EARLY/OVERLAP_LATE/LONDON/ASIAN/DEAD/WEEKEND) with empirically-calibrated scalars.",
+      "required_indicators": [
+        "session_label",
+        "utc_dow",
+        "adx_4h"
+      ],
+      "required_external_data": null,
+      "tiers": [
+        {
+          "name": "NY",
+          "condition_text": "NY active (8-17 NY local) only",
+          "direction": "+0.08 (WR 53.19%)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "OVERLAP_EARLY",
+          "condition_text": "NY+London overlap, London<15 local",
+          "direction": "-0.02 mild suppression",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "OVERLAP_LATE",
+          "condition_text": "NY+London overlap, London\u226515 local (London-close)",
+          "direction": "-0.06 (sequential selling)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "LONDON",
+          "condition_text": "London only",
+          "direction": "-0.06 (WR 48.28%)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "ASIAN",
+          "condition_text": "UTC 0-8 non-overlap",
+          "direction": "+0.02 (WR 51.40%)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "DEAD",
+          "condition_text": "non-overlap non-active hours",
+          "direction": "-0.02",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "WEEKEND",
+          "condition_text": "Sat/Sun",
+          "direction": "0.00 neutral",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "DOW multipliers: Monday 1.025, Friday 0.975, Tue-Thu 1.000",
+        "Class B ADX scaling: ADX<25:0.85, ADX 25-35:0.50, ADX>35:0.25",
+        "Pair discount: BTC 1.00, ETH 0.90, other 0.75"
+      ]
+    },
+    "n_eff_correlations": {
+      "axis_27_social": {
+        "rho": 0.05,
+        "tier": "D"
+      },
+      "axis_7_funding": {
+        "rho": 0.02,
+        "tier": "D"
+      },
+      "axis_26_CVD": {
+        "rho": 0.1,
+        "tier": "D"
+      },
+      "axis_29_cross_pair": {
+        "rho": 0.05,
+        "tier": "D"
+      }
+    },
+    "failure_modes": [
+      {
+        "code": "FM1",
+        "description": "DST transition misclassification",
+        "mitigation": "zoneinfo tzdata + 0.50x weight during \u00b13d transitions"
+      },
+      {
+        "code": "FM2",
+        "description": "OVERLAP_LATE boundary misfire on holidays",
+        "mitigation": "CPCV absorbs <5% noise"
+      },
+      {
+        "code": "FM3",
+        "description": "Strong trending regime vs Class B",
+        "mitigation": "ADX>35 Class B weight 0.25 (correct)"
+      },
+      {
+        "code": "FM4",
+        "description": "ASIAN regime shift (pre-2022 negative)",
+        "mitigation": "G1_28D sub-period; revert to -0.02 if fails"
+      },
+      {
+        "code": "FM5",
+        "description": "Weekend shock events",
+        "mitigation": "Weekend neutral"
+      },
+      {
+        "code": "FM6",
+        "description": "ETH session divergence",
+        "mitigation": "AP_D lower ETH discount to 0.75x"
+      }
+    ],
+    "escape_hatches": [
+      "AP_B NY WR<50% for MR n\u226520",
+      "AP_C DOW null<0.5pp differential",
+      "AP_D ETH rho<0.70 empirically"
+    ],
+    "deployment_gates": [
+      "G_DATA_28 CLEARED",
+      "G1_28A NY vs LONDON \u2265+2pp (PASS +4.91pp)",
+      "G1_28B DOW (PASS Monday +1.06pp)",
+      "G1_28C_v2 OVERLAP split",
+      "G1_28D sub-period stability 2022/2023/2024+",
+      "INDEP_28",
+      "G2_28 24-cell CPCV+DSR"
+    ],
+    "wr_targets_by_tier": {
+      "empirical": {
+        "is_target": null,
+        "oos_floor": null
+      }
+    },
+    "confidence_base": 0.8,
+    "notes": "G1_28A hypothesis restructured cycle 177 (NY vs LONDON +4.91pp not NY+OVERLAP vs ASIAN); all 6 labels empirically corrected; OVERLAP split Early/Late at 15:00 London local; AP_A RETIRED"
+  },
+  {
+    "name": "liquidation-cascade-regime-signal",
+    "axis": 25,
+    "file_path": "freqtrade/prims/sophisticated/liquidation-cascade-regime-signal.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "1h"
+    ],
+    "pairs": [
+      "BTC/USDT:USDT",
+      "ETH/USDT:USDT (0.85x weight)"
+    ],
+    "signal_class": "liquidation cascade event detector (meta-signal)",
+    "activation": {
+      "summary": "Long/Short liquidation detection with Phase 1 cascade propagation (candles +0 to +phase1) and Phase 2 exhaustion mean-reversion (+3 to +8).",
+      "required_indicators": [
+        "long_liq_usd_1h",
+        "short_liq_usd_1h",
+        "liq_ma_30d",
+        "oi_delta",
+        "atr_14",
+        "adx_1h"
+      ],
+      "required_external_data": [
+        "CoinGlass /public/v2/liquidation_history",
+        "Binance allForceOrders (30-day fallback)"
+      ],
+      "tiers": [
+        {
+          "name": "LC Phase 1",
+          "condition_text": "long liquidation>$50M/1h AND >2.5x 30d MA",
+          "direction": "SUPPRESS longs (Candle+0: 0.88x decay to 0.98x)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "LC Phase 2",
+          "condition_text": "Candles +3 to +8 post-LC",
+          "direction": "AMPLIFY longs (1.06x decay to 1.01x)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "SC Phase 1",
+          "condition_text": "short liquidation>$50M/1h AND >2.5x MA",
+          "direction": "AMPLIFY longs (1.08x decay to 1.01x)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "SC Phase 2",
+          "condition_text": "Candles +3 to +8 post-SC",
+          "direction": "SUPPRESS longs (0.94x decay to 0.99x)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "MC",
+          "condition_text": "LC AND SC both >$30M in same 1h",
+          "direction": "NEUTRAL 1.00x (FM2)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "Tier 1 small $10-50M: 0.50x weight scaling",
+        "Tier 2 $50-200M: full weight",
+        "Tier 3 >$200M: 1.15x escalation cap 1.25x / floor 0.80x",
+        "ADX_1h>25: Phase 1 extended +1 candle",
+        "ADX_1h>35: Phase 2 cancelled (parabolic bypass)",
+        "FM3 systemic: >$1B/24h suppress all"
+      ]
+    },
+    "n_eff_correlations": {
+      "axis_11_OI_div": {
+        "rho": 0.65,
+        "tier": "A",
+        "rule": "single-signal, use highest"
+      },
+      "axis_7_funding": {
+        "rho": 0.45,
+        "tier": "B",
+        "combined_floor": 0.78
+      },
+      "axis_13_basis": {
+        "rho": 0.35,
+        "tier": "C",
+        "cap": 1.2
+      },
+      "axis_24_OBI": {
+        "rho": 0.4,
+        "tier": "B",
+        "floor": 0.78
+      },
+      "axis_18_supply": {
+        "rho": 0.15,
+        "tier": "D"
+      },
+      "axis_21_ETF": {
+        "rho": 0.2,
+        "tier": "D"
+      }
+    },
+    "failure_modes": [
+      {
+        "code": "FM1",
+        "description": "Cascade extension Phase 2 re-triggers Phase 1",
+        "mitigation": "cascade_active flag reset"
+      },
+      {
+        "code": "FM2",
+        "description": "Mixed cascade (MC) - directional wash",
+        "mitigation": "NEUTRAL 1.00x"
+      },
+      {
+        "code": "FM3",
+        "description": "Systemic event (hack/contagion) >$1B/24h",
+        "mitigation": "FM3 flag suppress all"
+      },
+      {
+        "code": "FM4",
+        "description": "Thin liquidity 02-04 UTC",
+        "mitigation": "OI_total<$5B halve thresholds"
+      },
+      {
+        "code": "FM5",
+        "description": "Stale API >30min",
+        "mitigation": "Neutral + Binance fallback"
+      },
+      {
+        "code": "FM6",
+        "description": "Parabolic regime ADX>35",
+        "mitigation": "Phase 2 cancelled"
+      }
+    ],
+    "escape_hatches": [
+      "AP1 <12 Tier-2+ events/year (raise threshold)",
+      "AP2 Phase 2 WR\u226450% \u2192 RSI_1h<45 gate",
+      "AP3 Phase 1 >1 candle lag",
+      "AP4 FM3 events persist >3d"
+    ],
+    "deployment_gates": [
+      "G_DATA_25 BLOCKING CoinGlass 2yr + Binance API key",
+      "G1_25A frequency \u226515 Tier-2+/year",
+      "G1_25B Phase 2 WR\u226552% n\u226515",
+      "G1_25C mechanism (PRE-CONFIRMED)",
+      "G1_25D Phase 1 duration plateau",
+      "G1_25E FM3 n\u22653",
+      "INDEP_25 (PRE-CONFIRMED)",
+      "G2_25 36-cell CPCV+DSR",
+      "G5_25 Phase 2 n\u226520"
+    ],
+    "wr_targets_by_tier": {
+      "Phase_2": {
+        "is_target": 0.52,
+        "oos_floor": null
+      }
+    },
+    "confidence_base": 0.75,
+    "notes": "FIRST event-driven signal class; Kelly \u03b1 0.07 floor \u2192 0.10 post-G1 \u2192 0.13 cap post-G2 DSR\u22650.50; McLean-Pontiff OOS NOT applicable (cascade unpredictable ex-ante); Brunnermeier-Pedersen 2009 + Bian 2022 + Coval-Stafford 2007"
+  },
+  {
+    "name": "liquidity-sweep-reversal",
+    "axis": null,
+    "file_path": "freqtrade/prims/sophisticated/liquidity-sweep-reversal.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "1h",
+      "4h"
+    ],
+    "pairs": [
+      "BTC/USDT",
+      "ETH/USDT"
+    ],
+    "signal_class": "stop cluster sweep reversal",
+    "activation": {
+      "summary": "Wick \u22650.3% below swing low + bullish close + next-candle confirm + CVD divergence filter + vol>1.2x SMA + within 2% of VP POC/VAL + ADX<30 + fixed stop.",
+      "required_indicators": [
+        "wick_depth",
+        "swing_low",
+        "cvd_divergence",
+        "volume_sma20",
+        "vp_poc",
+        "vp_val",
+        "adx"
+      ],
+      "required_external_data": null,
+      "tiers": [
+        {
+          "name": "sweep",
+          "condition_text": "wick\u22650.3% below swing low + bullish close back above + next-candle confirm + CVD HL & price LL + volume>1.2x SMA + within 2% VP POC/VAL + ADX<30 + BTC/ETH 1h-4h",
+          "direction": "long to next VP level",
+          "stoploss": "wick_low",
+          "target": "next_VP",
+          "rr": "\u22651:2"
+        }
+      ],
+      "regime_filters": [
+        "RANGING-TO-MILD-TREND only ADX<30",
+        "fixed stop (NOT ATR trail)"
+      ]
+    },
+    "n_eff_correlations": null,
+    "failure_modes": [
+      {
+        "code": "FM1",
+        "description": "Strong trend ADX>35 \u2192 genuine breakdowns",
+        "mitigation": "ADX<30 regime gate"
+      },
+      {
+        "code": "FM2",
+        "description": "CVD in isolation underperforms",
+        "mitigation": "CVD as filter only not trigger"
+      },
+      {
+        "code": "FM3",
+        "description": "Parameter sensitivity HIGH",
+        "mitigation": "Walk-forward"
+      },
+      {
+        "code": "FM4",
+        "description": "OOS degradation /2 to /3 Sharpe",
+        "mitigation": "McLean-Pontiff accepted"
+      },
+      {
+        "code": "FM5",
+        "description": "Same-candle entry",
+        "mitigation": "Next-candle confirm"
+      },
+      {
+        "code": "FM6",
+        "description": "No VP anchor",
+        "mitigation": "POC/VAL mandatory"
+      },
+      {
+        "code": "FM7",
+        "description": "SMC automation gap ~70% capture",
+        "mitigation": "Mechanical 5-bar pivots"
+      },
+      {
+        "code": "FM8",
+        "description": "Base-rate ceiling 68%",
+        "mitigation": "Realistic 55-62%"
+      }
+    ],
+    "escape_hatches": null,
+    "deployment_gates": [
+      "Own-data walk-forward (BLOCKING; no 10-filter unit test)"
+    ],
+    "wr_targets_by_tier": {
+      "IS": {
+        "is_target": 0.68,
+        "oos_floor": 0.55
+      },
+      "Live": {
+        "is_target": 0.55,
+        "oos_floor": 0.48
+      }
+    },
+    "confidence_base": 0.75,
+    "notes": "Vol-confirmed SFP n=2,847 WR 68% PF 1.92 (QuantVPS); live BTC SMC leaderboard PF 1.51 n=82; naked POC 80% revisit in 10 sessions; 73% of liquidations within 2% of swing levels"
+  },
+  {
+    "name": "long-short-ratio-contrarian",
+    "axis": null,
+    "file_path": "freqtrade/prims/sophisticated/long-short-ratio-contrarian.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "5m snapshots, 4h entries"
+    ],
+    "pairs": [
+      "BTC/USDT:USDT",
+      "ETH/USDT:USDT"
+    ],
+    "signal_class": "retail positioning extremes contrarian (meta-signal)",
+    "activation": {
+      "summary": "Binance AND Bybit global LSR dual-exchange extreme + 30min persistence + delta + tiered ADX gate + bear-regime amplify guard.",
+      "required_indicators": [
+        "lsr_binance",
+        "lsr_bybit",
+        "lsr_delta_12h",
+        "adx_4h",
+        "funding_rate_4h",
+        "ema_200_4h"
+      ],
+      "required_external_data": [
+        "Binance /futures/data/globalLongShortAccountRatio",
+        "Bybit /v5/market/account-ratio",
+        "Coinglass historical LSR"
+      ],
+      "tiers": [
+        {
+          "name": "bull_suppress_full",
+          "condition_text": "LSR>1.50 both exchanges 6x5m + delta\u22650.15/12h + ADX<30",
+          "direction": "suppress sister longs 48h",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "bull_suppress_transition",
+          "condition_text": "LSR>1.50 both + delta\u22650.25/12h + funding>0 + ADX 30-40",
+          "direction": "suppress (carry stress confirmed)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "bear_amplify",
+          "condition_text": "LSR<0.67 both 6x5m + delta\u2264-0.15/12h + close>4h EMA200 + ADX<40",
+          "direction": "amplify 1.25x (1.50x with funding inverse)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "parabolic_block",
+          "condition_text": "ADX_4h\u226540",
+          "direction": "NO SIGNAL (hard block)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "Quarterly rollover exclusion (March/June/September/December week-4)"
+      ]
+    },
+    "n_eff_correlations": {
+      "axis_7_funding": {
+        "rho_assumed": 0.6,
+        "rule": "72h combined suppress window",
+        "caveat": "unvalidated"
+      }
+    },
+    "failure_modes": [
+      {
+        "code": "FM1",
+        "description": "Parabolic trending ADX\u226540 persists 30-120d",
+        "mitigation": "Hard block"
+      },
+      {
+        "code": "FM2",
+        "description": "ADX 30-40 without carry stress",
+        "mitigation": "Secondary gate funding_rate>0"
+      },
+      {
+        "code": "FM3",
+        "description": "Single-exchange manipulation 20-35% FP",
+        "mitigation": "Bybit cross-validation"
+      },
+      {
+        "code": "FM4",
+        "description": "Bian cascade timing 48-120h delay",
+        "mitigation": "48h window"
+      },
+      {
+        "code": "FM5",
+        "description": "Bear-regime amplify over-confidence",
+        "mitigation": "close>4h EMA200 guard"
+      },
+      {
+        "code": "FM6",
+        "description": "Exchange definition heterogeneity",
+        "mitigation": "Verify both APIs pre-deployment"
+      },
+      {
+        "code": "FM7",
+        "description": "12h delta slow-drift false negative",
+        "mitigation": "Accept residual"
+      },
+      {
+        "code": "FM8",
+        "description": "rho(LSR,funding)>0.75 redundant",
+        "mitigation": "Empirical \u03c1 before dual-signal"
+      },
+      {
+        "code": "FM9",
+        "description": "n_eff=30 requires 2.2-3.5 years",
+        "mitigation": "Multi-year rolling validation"
+      },
+      {
+        "code": "FM10",
+        "description": "McLean-Pontiff 25-50% Sharpe degradation",
+        "mitigation": "IS\u226560% required"
+      },
+      {
+        "code": "FM11",
+        "description": "Amplify timing (sister prim confidence multiplier architecture)",
+        "mitigation": "Implementation blocker"
+      },
+      {
+        "code": "FM12",
+        "description": "Quarterly rollover contamination",
+        "mitigation": "Exclude final week of each quarter"
+      }
+    ],
+    "escape_hatches": [
+      "A Frequency collapse <10 episodes/year",
+      "B Conditional WR null active-inactive<5pp at n\u226520",
+      "C Live fail<5pp after 30 episodes"
+    ],
+    "deployment_gates": [
+      "Bybit API implementation",
+      "Frequency scan BTC+ETH 2022-2025",
+      "Conditional WR split sister backtest",
+      "Empirical rho LSR-funding<0.75",
+      "9-cell plateau + CPCV",
+      "Live 30-episode escape hatch C"
+    ],
+    "wr_targets_by_tier": {
+      "IS_ADX_lt30": {
+        "is_target": 0.62,
+        "oos_floor": 0.55
+      },
+      "ADX_30_40": {
+        "is_target": 0.56,
+        "oos_floor": 0.52
+      },
+      "OOS": {
+        "is_target": null,
+        "oos_floor": 0.48
+      }
+    },
+    "confidence_base": 0.65,
+    "notes": "9-cell grid lsr_bull x lsr_bear; N_eff per event 1.15 at rho 0.85; Bian 2022 JF + Greenwood-Nagel 2009 + MOP 2012 + Sias 2004 anchors"
+  },
+  {
+    "name": "miner-supply-profitability-regime",
+    "axis": 19,
+    "file_path": "freqtrade/prims/sophisticated/miner-supply-profitability-regime.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "daily"
+    ],
+    "pairs": [
+      "BTC/USDT"
+    ],
+    "signal_class": "blockchain-native miner supply dynamics (meta-signal \u2014 no standalone entries)",
+    "activation": {
+      "summary": "Four-zone Puell Multiple (subsidy-only) gradient + Hash Ribbon dual-confirm + FM5 halving exclusion + asymmetric duration gate + PEW lead-lag state machine.",
+      "required_indicators": [
+        "puell_multiple_subsidy_only",
+        "hash_ribbon_30d_60d",
+        "hr_state",
+        "fm5_post_halving",
+        "days_in_amplify",
+        "days_in_suppress",
+        "pew_state",
+        "axis_18_zone"
+      ],
+      "required_external_data": [
+        "Glassnode /v1/metrics/mining/puell_multiple",
+        "Glassnode /v1/metrics/mining/hash_rate"
+      ],
+      "tiers": [
+        {
+          "name": "Zone 4 capitulation amplify",
+          "condition_text": "Puell<0.60 + NOT fm5 + velocity gate",
+          "direction": "amplify 1.07-1.10x (HR RECOVERING: 1.10, DECLINING: 1.07)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Zone 6 ultra-deep (NEW)",
+          "condition_text": "Puell<0.75 + LTH-MVRV<0.80 + SOPR<0.90",
+          "direction": "1.15x (velocity bypass)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Zone 3 distribution suppress",
+          "condition_text": "Puell\u22652.00 + HR NORMAL",
+          "direction": "suppress 0.87x (HR normal) / 0.91x (unconfirmed)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Zone 2 moderate suppress",
+          "condition_text": "Puell 1.50-2.00",
+          "direction": "0.93x",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Zone 1 neutral",
+          "condition_text": "Puell 0.60-1.50",
+          "direction": "1.00x",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "60d suppress / 45d amplify duration gate",
+        "FM5 30d post-halving exclusion for Zone 4",
+        "PEW early warning: Zone 4 fires + axis 18 NOT Zone 5 \u2192 MVRV Zone 5 expected within 1-4 months",
+        "MINER_HIGH_FEE_PERIOD flag: fees>30% \u2192 Zone 3 0.87\u21920.90"
+      ]
+    },
+    "n_eff_correlations": {
+      "axis_6_CER": {
+        "interaction": "Zone 5 deactivate CER; Zone 6 compound (full 1.15x)"
+      },
+      "axis_18_MVRV": {
+        "rule": "Zone 3 both floor 0.72x; Zone 5+4 both cap 1.15x"
+      },
+      "axis_20_VRP": {
+        "rho": 0.45,
+        "n_eff": 1.38,
+        "amp_cap": 1.15,
+        "sup_floor": 0.78
+      }
+    },
+    "failure_modes": null,
+    "escape_hatches": [
+      "A G1 frequency<3 Zone 4 non-halving episodes",
+      "B rho(18Zone5,19Zone4)>0.70 merge",
+      "C Hash Ribbon no information\u22642pp",
+      "D PEW fails \u22653 expirations",
+      "E Glassnode endpoint discontinued (fallbacks: CoinMetrics + blockchain.info)"
+    ],
+    "deployment_gates": [
+      "G_DATA_19 Glassnode free tier",
+      "G1_19 Zone 4 n\u22653 (PRE-CONFIRMED)",
+      "G2_19 Mann-Whitney WR delta\u22653pp",
+      "G3_19 15-cell CPCV+DSR IS Sharpe\u22651.20",
+      "G4_19 DRY_RUN 30d",
+      "G5_19 PEW n\u22651 live"
+    ],
+    "wr_targets_by_tier": null,
+    "confidence_base": 0.7,
+    "notes": "BTC/USDT only (no ETH Puell post-Merge); Puell locked to Glassnode subsidy-only; n\u22483-4 valid Zone 4 episodes 2018-2026; PEW state machine (ACTIVE/INACTIVE/EXPIRED); 8 academic anchors"
+  },
+  {
+    "name": "oi-price-divergence-signal",
+    "axis": 11,
+    "file_path": "freqtrade/prims/sophisticated/oi-price-divergence-signal.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "1h"
+    ],
+    "pairs": [
+      "BTC/USDT:USDT",
+      "ETH/USDT:USDT"
+    ],
+    "signal_class": "positioning exhaustion (OI rate-of-change vs price)",
+    "activation": {
+      "summary": "Three-tier (A rapid / B dual / C moderate) price new-low + OI decline + RSI 25-45 + CVD positive + tiered ADX + EMA200 slope + rollover exclusion + ETF AP gate.",
+      "required_indicators": [
+        "oi_change_10bar",
+        "oi_change_20bar",
+        "rsi_14",
+        "cvd_10bar",
+        "adx_4h",
+        "adx_4h_shift5",
+        "ema200_4h_slope_pct",
+        "price_20bar_low"
+      ],
+      "required_external_data": [
+        "Binance /fapi/v1/openInterestHist (30d fallback)",
+        "Coinglass 3-year OI archive (subscription)"
+      ],
+      "tiers": [
+        {
+          "name": "Tier A rapid",
+          "condition_text": "price 20bar new low + oi_change_10bar<-0.07 + RSI 25-45 + CVD_10bar>0 + regime gate + EMA200 slope>=-2% + NOT rollover + OI freshness\u22642 bars",
+          "direction": "long; stop -1.5xATR floor -8%",
+          "stoploss": "-0.08",
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Tier B dual",
+          "condition_text": "rapid AND oi_change_20bar<-0.05 simultaneously",
+          "direction": "long 1.5x size multiplier",
+          "stoploss": "-0.08",
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Tier C moderate",
+          "condition_text": "oi_change_20bar<-0.05 + full regime + CVD + post-2024 ETF AP gate |oi_change_10bar|<0.03",
+          "direction": "long (no size multiplier)",
+          "stoploss": "-0.08",
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "suppress meta-signal",
+          "condition_text": "price 20bar new HIGH + oi_change_20bar<-0.05",
+          "direction": "suppress sister longs 72h",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "ADX<30 full / ADX 30-35 + falling allow / rising suppress / >35 hard block",
+        "NOT capitulation-exhaustion active (RSI<25 + N\u22655 reds + vol>2.5x)",
+        "Binance quarterly expiry \u00b148h exclusion"
+      ]
+    },
+    "n_eff_correlations": {
+      "axis_9_LSR": {
+        "rho": 0.4,
+        "position_penalty": "-15%"
+      },
+      "axis_7_funding": {
+        "rho": 0.45,
+        "position_penalty": "-15%"
+      }
+    },
+    "failure_modes": [
+      {
+        "code": "L1",
+        "description": "No own-data backtest BLOCKING"
+      },
+      {
+        "code": "L2",
+        "description": "Binance openInterestHist 30-day BLOCKING G1"
+      },
+      {
+        "code": "L3",
+        "description": "Binance variable OI refresh (GitHub #12583)",
+        "mitigation": "Pre-backtest <5% missing bars check"
+      },
+      {
+        "code": "L4",
+        "description": "ETF AP contamination post-2024",
+        "mitigation": "Tier C ETF AP filter"
+      },
+      {
+        "code": "L5",
+        "description": "ADX directionality gate heuristic",
+        "mitigation": "5-bar shift at 4h resolution"
+      },
+      {
+        "code": "L6",
+        "description": "Quarterly rollover precision",
+        "mitigation": "Binance exact expiry \u00b148h"
+      },
+      {
+        "code": "L7",
+        "description": "McLean-Pontiff OOS",
+        "mitigation": "IS Sharpe\u22651.20 for live\u22650.70"
+      },
+      {
+        "code": "L8",
+        "description": "CVD gate alignment residual",
+        "mitigation": "Hatch D monitor"
+      },
+      {
+        "code": "L9",
+        "description": "Dual-gate interaction Tier B",
+        "mitigation": "Empirical verify"
+      },
+      {
+        "code": "L10",
+        "description": "Traditional futures \u2192 crypto transfer residual",
+        "mitigation": "48-cell plateau calibration"
+      }
+    ],
+    "escape_hatches": [
+      "A Live WR<50% rolling 30 trades",
+      "B Signal frequency collapse <10 Tier A+B/year",
+      "C ETF AP filter rate >40%",
+      "D CVD gate over-filter >60% Tier A blocked"
+    ],
+    "deployment_gates": [
+      "G1 Frequency scan Coinglass 3-year n\u226530/year",
+      "G2 Data quality <5% missing bars",
+      "G3 IS backtest WR\u226557% Sharpe\u22651.20 n\u226560",
+      "G4 48-cell CPCV+DSR",
+      "G5 Tier B empirical",
+      "G6 ETF AP calibration",
+      "G7 CVD gate validation",
+      "G8 Paper trading 30 signals"
+    ],
+    "wr_targets_by_tier": {
+      "Tier_A": {
+        "is_target": 0.57,
+        "oos_floor": 0.52
+      },
+      "IS_Sharpe": {
+        "is_target": 1.2,
+        "oos_floor": 0.7
+      }
+    },
+    "confidence_base": 0.7,
+    "notes": "48-cell grid (4 oi_rapid x 4 oi_lookback x 3 rsi_max); breakeven WR 43%+7pp=50%; BSIC 47% Sharpe erosion; Bian 2022 JF cascade peak + Glosten-Milgrom 1985 CVD + Moskowitz 2012 MOP"
+  },
+  {
+    "name": "on-chain-supply-dynamics-regime",
+    "axis": 18,
+    "file_path": "freqtrade/prims/sophisticated/on-chain-supply-dynamics-regime.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "daily (broadcast to 4h)"
+    ],
+    "pairs": [
+      "BTC/USDT",
+      "ETH/USDT (0.80x discount)"
+    ],
+    "signal_class": "blockchain-native supply dynamics (meta-signal \u2014 no standalone entries)",
+    "activation": {
+      "summary": "MVRV Velocity Gate + LTH/STH disaggregation + Mode A/B/C three-mechanism architecture + Zone 6 (MVRV<0.75).",
+      "required_indicators": [
+        "mvrv",
+        "mvrv_z",
+        "lth_mvrv",
+        "sth_mvrv",
+        "mvrv_velocity_7d",
+        "sopr",
+        "sopr_streak_below_1",
+        "netflow_7d_shock_ratio"
+      ],
+      "required_external_data": [
+        "Glassnode mvrv",
+        "Glassnode mvrv_z_score",
+        "Glassnode mvrv_long_term_holder_momentum (Advanced)",
+        "Glassnode mvrv_short_term_holder (Advanced)",
+        "Glassnode sopr",
+        "Glassnode exchange balance"
+      ],
+      "tiers": [
+        {
+          "name": "Zone 6 ultra-deep",
+          "condition_text": "MVRV<0.75 + LTH-MVRV<0.80 + SOPR<0.90",
+          "direction": "1.15x (velocity bypass)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Zone 5 capitulation",
+          "condition_text": "MVRV 0.75-1.0 + velocity\u22650 + DUAL_AMPLIFY LTH<1.10 AND STH<1.10",
+          "direction": "1.10x (SOPR<0.98) / 1.05x",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Zone 5 neutral_hot",
+          "condition_text": "MVRV<1.0 + velocity<0 (crash continuing)",
+          "direction": "1.00x (amplify withheld)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Zone 4 mild accum",
+          "condition_text": "MVRV 1.0-1.10",
+          "direction": "1.05x (dual/LTH) / 1.02x",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Zone 3 distribution",
+          "condition_text": "MVRV\u22652.5 + DUAL_SUPPRESS + SOPR>1.15",
+          "direction": "0.85x (dual) / 0.88x (LTH-only)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Zone 2 mild distribution",
+          "condition_text": "MVRV 2.0-2.5",
+          "direction": "0.92x (dual) / 0.94x (LTH-only)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Mode B netflow tactical",
+          "condition_text": "|netflow_7d shock_ratio|>2.5 regardless of MVRV",
+          "direction": "1.04x/1.06x amplify (outflow) or 0.92x/0.95x suppress (inflow)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Mode C SOPR pivot",
+          "condition_text": "SOPR crosses above 1.0 after \u22657 days below",
+          "direction": "1.05x for 7 days",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "90d suppress / 30d amplify duration + soft-cap decay (4%/week)",
+        "Zone 6 45-day duration cap"
+      ]
+    },
+    "n_eff_correlations": {
+      "axis_6_CER": {
+        "rho": 0.45,
+        "tier": "B",
+        "rule": "Zone 5 deactivate, Zone 6 compound"
+      },
+      "axis_7_funding": {
+        "rho": 0.4,
+        "tier": "B",
+        "combined_floor": 0.72
+      },
+      "axis_9_LSR": {
+        "rho": 0.3,
+        "tier": "C",
+        "sup_cap": 0.78
+      },
+      "axis_11_OI": {
+        "rho": 0.35,
+        "tier": "C"
+      },
+      "axis_15_IV": {
+        "rho": 0.25,
+        "tier": "D"
+      },
+      "axis_16_GEX": {
+        "rho": 0.15,
+        "tier": "D"
+      },
+      "axis_20_VRP": {
+        "rho": 0.3,
+        "tier": "C"
+      },
+      "axis_21_ETF": {
+        "rho": 0.2,
+        "tier": "D",
+        "cap": 1.14
+      },
+      "axis_22_stablecoin": {
+        "rho": 0.35,
+        "tier": "C"
+      },
+      "axis_23_netflow": {
+        "rho": 0.55,
+        "tier": "A",
+        "rule": "single-signal use higher"
+      }
+    },
+    "failure_modes": [
+      {
+        "code": "L1",
+        "description": "G_DATA paid tier for Advanced metrics"
+      },
+      {
+        "code": "L2",
+        "description": "G1 frequency scan pending Zone 2 \u226510"
+      },
+      {
+        "code": "L3",
+        "description": "SOPR practitioner metric (ADDRESSED H6 Hong-Stein)"
+      },
+      {
+        "code": "L4",
+        "description": "ETH MVRV reliability",
+        "mitigation": "0.80x discount"
+      },
+      {
+        "code": "L5",
+        "description": "N_eff 2 axes (RESOLVED)",
+        "mitigation": "9 overlapping axes with tiers"
+      },
+      {
+        "code": "L6",
+        "description": "Duration gate fixed (RESOLVED)",
+        "mitigation": "81-cell CPCV hyperopt"
+      },
+      {
+        "code": "L7",
+        "description": "Velocity gate absent (RESOLVED)",
+        "mitigation": "mvrv_velocity_7d\u22650 mandatory Z5"
+      },
+      {
+        "code": "L8",
+        "description": "Aggregate MVRV conflation (RESOLVED)",
+        "mitigation": "LTH/STH disaggregation"
+      },
+      {
+        "code": "L9",
+        "description": "Mode B additive (RESOLVED)",
+        "mitigation": "Standalone state machine"
+      },
+      {
+        "code": "L10",
+        "description": "SOPR zone-only (RESOLVED)",
+        "mitigation": "Mode C standalone pivot"
+      },
+      {
+        "code": "L11",
+        "description": "Zone 5 amplifies into declining (RESOLVED)",
+        "mitigation": "Velocity gate H4"
+      },
+      {
+        "code": "L12",
+        "description": "Ultra-deep informal (RESOLVED)",
+        "mitigation": "Zone 6 formalised"
+      }
+    ],
+    "escape_hatches": [
+      "A Zone 2 frequency<8 \u2192 retire Zone 2",
+      "B Mode A amplify DSR<0.35 \u2192 Zone 6 only",
+      "C Mode B suppress contra-mechanistic",
+      "D LTH/STH adds<1pp vs aggregate"
+    ],
+    "deployment_gates": [
+      "G_DATA Glassnode Advanced",
+      "G1 Zone 2-5 frequency scan",
+      "G2 81-cell CPCV+DSR IS Sharpe\u22650.90",
+      "LIVE"
+    ],
+    "wr_targets_by_tier": {
+      "Mode_A_suppress": {
+        "is_target": null,
+        "oos_floor": null,
+        "delta": "\u22653pp"
+      },
+      "Mode_A_amplify": {
+        "is_target": null,
+        "oos_floor": null,
+        "delta": "\u22654pp"
+      },
+      "Mode_B": {
+        "is_target": null,
+        "oos_floor": null,
+        "delta": "\u22652pp"
+      },
+      "Mode_C": {
+        "is_target": null,
+        "oos_floor": null,
+        "delta": "\u22654pp"
+      }
+    },
+    "confidence_base": 0.75,
+    "notes": "Kelly \u03b1=0.10; 81-cell grid 3x3x3x3 (zone_2 x zone_5 x suppress_window x amplify_window); hard caps 1.25x/0.72x; DSR\u22650.45 Mode A amplify / 0.55 suppress; 11 academic anchors"
+  },
+  {
+    "name": "options-iv-skew-regime-signal",
+    "axis": 15,
+    "file_path": "freqtrade/prims/sophisticated/options-iv-skew-regime-signal.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "4h (skew refresh), daily (DVOL)"
+    ],
+    "pairs": [
+      "BTC/USDT:USDT",
+      "ETH/USDT:USDT"
+    ],
+    "signal_class": "options-market meta-signal (dual direction fear-suppression + euphoria-amplification)",
+    "activation": {
+      "summary": "Mode B 25-delta skew separates put-fear (suppress momentum) from call-euphoria (amplify momentum); Mode A DVOL_dev fallback.",
+      "required_indicators": [
+        "skew_25d",
+        "dvol_dev_ma30",
+        "iv_put_25d",
+        "iv_call_25d",
+        "rsi_14_1h",
+        "adx_4h",
+        "ema200_4h"
+      ],
+      "required_external_data": [
+        "Deribit get_order_book options (25-delta interp)",
+        "Deribit get_instruments",
+        "Deribit get_index_price",
+        "Deribit DVOL"
+      ],
+      "tiers": [
+        {
+          "name": "put_spike (fear)",
+          "condition_text": "skew_25d>+5% sudden rise, first bar",
+          "direction": "AMPLIFY MR 1.10x; SUPPRESS momentum 0.85x",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "put_persistent",
+          "condition_text": "skew_25d>+5% for \u22652 hours",
+          "direction": "SUPPRESS momentum x suppress_weight (0.75-0.85)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "call_euphoria",
+          "condition_text": "skew_25d<-3% for \u22652 hours",
+          "direction": "AMPLIFY momentum x amplify_call_weight (1.05-1.10)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "normalising",
+          "condition_text": "skew_25d falling from >+5% to <+2% over \u22652 bars",
+          "direction": "AMPLIFY all 1.10x for 24h",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "neutral",
+          "condition_text": "-3%\u2264skew_25d\u2264+5%",
+          "direction": "1.00x",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "A3 strong trend bypass ADX_4h>35 + close>EMA200 overrides put-skew suppress",
+        "A4 mixed-signal: call-skew + DVOL_dev>+20 rising \u2192 NEUTRAL"
+      ]
+    },
+    "n_eff_correlations": {
+      "axis_7_funding": {
+        "rho": 0.4,
+        "tier": "C (expected)"
+      },
+      "axis_11_OI": {
+        "rho": 0.35,
+        "tier": "C"
+      },
+      "axis_14_RV_term": {
+        "rho": 0.4,
+        "tier": "C"
+      }
+    },
+    "failure_modes": [
+      {
+        "code": "L1",
+        "description": "Threshold uncalibrated (RESOLVED DVOL_dev>+12)"
+      },
+      {
+        "code": "L2",
+        "description": "Lead time unknown (regime classifier, not predictor)"
+      },
+      {
+        "code": "L3",
+        "description": "No regime gate (RESOLVED: spike/persistent/normalising/call_euphoria)"
+      },
+      {
+        "code": "L4",
+        "description": "Structural vs informational (RESOLVED Mode B)"
+      },
+      {
+        "code": "L5",
+        "description": "Data complexity (RESOLVED Mode B REST implementation)"
+      },
+      {
+        "code": "L6",
+        "description": "CME vs Deribit split (PARTIAL A4 covers)"
+      },
+      {
+        "code": "L7",
+        "description": "Expiry selection DTE<1% IV"
+      },
+      {
+        "code": "L8",
+        "description": "Correlation with existing prims \u03c1<0.55"
+      },
+      {
+        "code": "L9",
+        "description": "Retail speculation (RESOLVED Mode B put-call separation)"
+      },
+      {
+        "code": "L10",
+        "description": "No historical validation (ANALYTICALLY RESOLVED: 4 events + 5 anchors)"
+      }
+    ],
+    "escape_hatches": [
+      "A1 Panic spike + oversold override",
+      "A2 DVOL normalisation recovery",
+      "A3 Strong trend bypass",
+      "A4 Call-skew euphoria null (mixed-signal cancel)"
+    ],
+    "deployment_gates": [
+      "D1 DVOL_dev>+12 frequency 10-20%/days",
+      "D2 Mode B availability <5% missing",
+      "D3 H_put backtest Mann-Whitney p<0.10",
+      "D4 H_call backtest p<0.10",
+      "D5 36-cell grid IS Sharpe\u22650.70 / OOS\u226570% IS / DSR p<0.05",
+      "D6 A4 gate calibration"
+    ],
+    "wr_targets_by_tier": null,
+    "confidence_base": 0.75,
+    "notes": "36-cell stage 1 grid (skew_put x skew_call x suppress_weight x amplify_call_weight); 108-cell full; Winkel 2023 crypto-specific \u03c1=0.24-0.31; 10 academic anchors"
+  },
+  {
+    "name": "order-book-depth-imbalance",
+    "axis": 24,
+    "file_path": "freqtrade/prims/sophisticated/order-book-depth-imbalance.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "15m poll, 4h strategy"
+    ],
+    "pairs": [
+      "BTC/USDT",
+      "ETH/USDT"
+    ],
+    "signal_class": "microstructure / resting-order pressure (meta-signal \u2014 no standalone entries)",
+    "activation": {
+      "summary": "Multi-venue OBI composite (Binance 70% / Coinbase 20% / OKX 10%) with Mode A spike (onset) and Mode B sustained (6 polls); Bouchaud decay + CVD proxy co-fire.",
+      "required_indicators": [
+        "composite_ratio",
+        "bnb_ratio",
+        "cbp_ratio",
+        "okx_ratio",
+        "cvd_15m_z",
+        "mode_a_direction",
+        "mode_b_active",
+        "candle_counter",
+        "adx_1h",
+        "vwap_4h"
+      ],
+      "required_external_data": [
+        "Binance /api/v3/depth limit=500",
+        "Coinbase product_book limit=50",
+        "OKX /api/v5/market/books sz=20",
+        "Binance /api/v3/aggTrades (CVD proxy)"
+      ],
+      "tiers": [
+        {
+          "name": "Mode A ABSORPTION",
+          "condition_text": "composite ratio>2.0 with onset 3-poll confirmation + VWAP_4h anchor + adx<25",
+          "direction": "amplify decay [1.08,1.04,1.01] (ADX<15 factor 1.12; ADX>25 factor 0.85)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Mode A DISTRIBUTION",
+          "condition_text": "composite ratio<0.50 onset 3-poll",
+          "direction": "suppress decay [0.92,0.96,0.99]",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Mode B ABSORPTION",
+          "condition_text": "composite ratio>1.50 mean over 6 polls all>1.30",
+          "direction": "1.05x while active + tail [1.03,1.01]",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Mode B DISTRIBUTION",
+          "condition_text": "composite<0.67 mean 6 polls all<0.77",
+          "direction": "0.95x while active + tail [0.97,0.99]",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "CVD co-fire bonus: Mode A + cvd_z>+0.5 \u2192 +0.02x (cap 1.10x); <-0.5 \u2192 -0.02x (floor 1.00x)",
+        "VWAP_4h distance decay: far>1.5% neutral; partial>0.5% 0.50x",
+        "Thin-book FM5: composite depth<$5M neutral",
+        "Basis FM4: basis_modifier<0.90 neutral"
+      ]
+    },
+    "n_eff_correlations": {
+      "axis_6_VWAP": {
+        "rho": 0.3,
+        "tier": "C",
+        "cap_amp": 1.12,
+        "cap_sup": 0.88
+      },
+      "axis_7_funding": {
+        "rho": 0.35,
+        "tier": "C",
+        "cap_amp": 1.1
+      },
+      "axis_11_OI": {
+        "rho": 0.25,
+        "tier": "C",
+        "cap_amp": 1.12
+      },
+      "axis_13_basis": {
+        "rho": 0.2,
+        "tier": "D",
+        "cap_amp": 1.15
+      }
+    },
+    "failure_modes": [
+      {
+        "code": "FM1",
+        "description": "Spoofed walls",
+        "mitigation": "Onset-detection + multi-venue composite"
+      },
+      {
+        "code": "FM2",
+        "description": "REST polling lag",
+        "mitigation": "Decay schedule 15m->4h horizon"
+      },
+      {
+        "code": "FM3",
+        "description": "Cross-exchange blind",
+        "mitigation": "Multi-venue composite + disagreement protocol"
+      },
+      {
+        "code": "FM4",
+        "description": "Funding dislocation",
+        "mitigation": "axis 13 output<0.90 disable"
+      },
+      {
+        "code": "FM5",
+        "description": "Thin-book regime",
+        "mitigation": "Total depth<$5M neutral"
+      },
+      {
+        "code": "FM6",
+        "description": "CVD wash-trade inflation",
+        "mitigation": "Matched-pair filter (<1s, \u00b11% size); AP5 if>30%"
+      }
+    ],
+    "escape_hatches": [
+      "AP1 <5 Mode A ABSORPTION events in 30d live",
+      "AP2 3 consecutive Mode A inverse failures",
+      "AP3 Coinbase disagrees>60%",
+      "AP4 Onset-filter degradation",
+      "AP5 CVD FM6>30% deactivate co-fire",
+      "AP6 G1_24G decay adds no value"
+    ],
+    "deployment_gates": [
+      "G_DATA_24 CLEARED",
+      "G1_24A frequency \u226510 Mode A/year (PRE-CONFIRMED)",
+      "G1_24B WR\u226553% Mode A / \u226552% Mode B (PRE-CONFIRMED)",
+      "G1_24C onset vs raw +1pp",
+      "G1_24D ADX conditioning +2pp",
+      "G1_24E composite FP<Binance-only -2pp",
+      "G1_24F CVD co-fire +2pp",
+      "G1_24G decay vs flat +0.03 Sharpe",
+      "INDEP_24",
+      "G2_24 96-cell CPCV+DSR"
+    ],
+    "wr_targets_by_tier": {
+      "Mode_A_ABSORPTION": {
+        "is_target": 0.55,
+        "oos_floor": 0.52
+      },
+      "Mode_B_ABSORPTION": {
+        "is_target": 0.56,
+        "oos_floor": 0.54
+      }
+    },
+    "confidence_base": 0.75,
+    "notes": "Kelly \u03b1=0.09 cap 0.12; 96-cell grid (2x2x2 base x 3 CVD x 2 BAND x 2 decay); IS Sharpe\u22650.70 central / DSR\u22650.50; 6 academic anchors"
+  },
+  {
+    "name": "perp-spot-basis-divergence",
+    "axis": 13,
+    "file_path": "freqtrade/prims/sophisticated/perp-spot-basis-divergence.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "1h signal, 4h regime"
+    ],
+    "pairs": [
+      "BTC/USDT:USDT",
+      "ETH/USDT:USDT"
+    ],
+    "signal_class": "derivatives microstructure (4-tier meta-signal)",
+    "activation": {
+      "summary": "4-tier basis: Tier A pre-emptive 0.06-0.12%, Tier B confirmed\u22650.12%, Tier C collapse restoration, Tier D parabolic amplification; H4 adaptive ATR-scaled thresholds.",
+      "required_indicators": [
+        "basis_pct_mark_index",
+        "basis_4h_avg",
+        "adx_1h",
+        "ema_alignment",
+        "close_vs_ema200_4h",
+        "atr_close_ratio"
+      ],
+      "required_external_data": [
+        "Binance /fapi/v1/premiumIndex",
+        "Binance /fapi/v1/fundingRate (TWAP-lag)",
+        "Binance /fapi/v1/fundingInfo (FM3 interval)",
+        "Binance /fapi/v1/exchangeInfo (quarterly expiry)"
+      ],
+      "tiers": [
+        {
+          "name": "Tier A pre-emptive",
+          "condition_text": "0.06%\u2264|basis|<0.12% + delta_4h>0.03pp + lastFundingRate\u22640.04%",
+          "direction": "mean-reversion; stop 0.10%; target 0.20%",
+          "stoploss": 0.001,
+          "target": 0.002,
+          "rr": "1:2"
+        },
+        {
+          "name": "Tier B confirmed",
+          "condition_text": "|basis|\u22650.12%",
+          "direction": "mean-reversion; stop 0.15%; target 0.35%",
+          "stoploss": 0.0015,
+          "target": 0.0035,
+          "rr": "1:2.3"
+        },
+        {
+          "name": "Tier C collapse restoration",
+          "condition_text": "|basis|<0.02% + prior 4h avg basis>0.04% (FM7)",
+          "direction": "1.15x re-entry; stop 0.12%; target 0.18%",
+          "stoploss": 0.0012,
+          "target": 0.0018,
+          "rr": "1:1.5"
+        },
+        {
+          "name": "Tier D parabolic",
+          "condition_text": "ADX_1h>35 + EMA alignment\u22653 + close>EMA200_4h + vol>1.5x SMA20",
+          "direction": "trend-following direction of basis expansion; stop 0.20%; target 0.60%",
+          "stoploss": 0.002,
+          "target": 0.006,
+          "rr": "1:3"
+        }
+      ],
+      "regime_filters": [
+        "H4 ATR-scaled: <0.003 multiplier 0.75x, 0.003-0.008 1.0x, >0.008 1.30x",
+        "FM3 funding interval !=8h suspend",
+        "FM4 max 1 concurrent BTC+ETH",
+        "FM8 latency>5min skip",
+        "Quarterly expiry \u00b148h exclusion"
+      ]
+    },
+    "n_eff_correlations": {
+      "axis_7_funding": {
+        "rho": 0.3,
+        "tier": "C at Tier A (funding prim inactive)",
+        "n_eff": 1.54,
+        "combined": 0.78
+      },
+      "axis_7_funding_Tier_B": {
+        "rho": 0.85,
+        "tier": "merged single event"
+      },
+      "axis_7_funding_Tier_D": {
+        "rho": 0.1,
+        "tier": "D",
+        "n_eff": 1.9,
+        "combined": 1.24
+      }
+    },
+    "failure_modes": [
+      {
+        "code": "FM1",
+        "description": "Basis spike from exchange anomaly (not carry-arb)",
+        "mitigation": "\u22652 consecutive 1h bars"
+      },
+      {
+        "code": "FM2",
+        "description": "Parabolic mis-classification (blow-off top)",
+        "mitigation": "Volume>1.5x MA confirmation"
+      },
+      {
+        "code": "FM3",
+        "description": "Funding regime change",
+        "mitigation": "fundingInfo guard"
+      },
+      {
+        "code": "FM4",
+        "description": "Correlated ETH/BTC double-count",
+        "mitigation": "Max 1 concurrent; second pair queued"
+      },
+      {
+        "code": "FM5",
+        "description": "H_L breaks post-ETF 2024+",
+        "mitigation": "Re-run G2 on 2024 subsample"
+      },
+      {
+        "code": "FM6",
+        "description": "Low-vol false precision (ATR/close<0.002)",
+        "mitigation": "H4 suspend"
+      },
+      {
+        "code": "FM7",
+        "description": "Tier C into continuing collapse (backwardation)",
+        "mitigation": "Prior 4h avg basis>0.04% check"
+      },
+      {
+        "code": "FM8",
+        "description": "REST latency",
+        "mitigation": "Timestamp validation"
+      },
+      {
+        "code": "FM9",
+        "description": "Multi-strategy position conflict",
+        "mitigation": "max_open_trades cap"
+      },
+      {
+        "code": "FM10",
+        "description": "Backtest lookahead",
+        "mitigation": "Shift +1 bar in backtest mode"
+      }
+    ],
+    "escape_hatches": [
+      "AE1 H_L empirical reject <60% co-occurrence OR median lead<2 bars",
+      "AE2 IS plateau fail CPCV-12 Sharpe range>0.40",
+      "AE3 OOS Sharpe floor miss<0.35"
+    ],
+    "deployment_gates": [
+      "G1 Frequency scan Binance klines BTC/ETH 2021-2025",
+      "G2 H_L cross-correlation \u226560% + median\u22652 bars",
+      "G3 IS CPCV-12 per-tier WR vs ladder",
+      "G4 Walk-forward OOS 2025 Sharpe\u22650.45",
+      "G5 ADX bypass validation 2024 ETF subsample"
+    ],
+    "wr_targets_by_tier": {
+      "Tier_A": {
+        "is_target": 0.52,
+        "oos_floor": 0.42
+      },
+      "Tier_B": {
+        "is_target": 0.55,
+        "oos_floor": 0.45
+      },
+      "Tier_C": {
+        "is_target": 0.58,
+        "oos_floor": 0.48
+      },
+      "Tier_D": {
+        "is_target": 0.48,
+        "oos_floor": 0.38
+      }
+    },
+    "confidence_base": 0.75,
+    "notes": "TWAP-lag proof: median lead=4 bars (Lemma 2); Chou-Wang 2020 literature anchor; Bian 2022 cascade 90% complete in 6h calibrates Tier C 6-bar lookback; 10 academic anchors; 12-cell plateau (<PBO threshold)"
+  },
+  {
+    "name": "realized-volatility-term-structure",
+    "axis": 14,
+    "file_path": "freqtrade/prims/sophisticated/realized-volatility-term-structure.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "1h signal, 4h regime"
+    ],
+    "pairs": [
+      "BTC/USDT:USDT",
+      "ETH/USDT:USDT (G3 cross-pair stability)"
+    ],
+    "signal_class": "volatility regime classifier (meta-signal)",
+    "activation": {
+      "summary": "RV term structure slope RV_S/RV_L (24-bar/168-bar) with prior trend gate + declining ratio momentum + 5-bar persistence + hot-regime ADX exception.",
+      "required_indicators": [
+        "rv_ratio",
+        "rv_coiling_persistent",
+        "rv_ratio_declining",
+        "rv_uptrend_confirmed",
+        "rv_volume_active",
+        "rv_adx_ok",
+        "rv_coiling_hysteresis",
+        "rv_coiling_soph",
+        "rv_hot_soph",
+        "rv_coiling_episodes_14d",
+        "rv_coiling_suspended"
+      ],
+      "required_external_data": null,
+      "tiers": [
+        {
+          "name": "Coiling amplify",
+          "condition_text": "rv_coiling_active + uptrend + volume + ADX ok + hysteresis + declining",
+          "direction": "amplify sister prims 1.15x (BBW dual-confirm +1.15x extra)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Hot suppress",
+          "condition_text": "rv_hot_soph + RSI<hot_rsi_threshold + ADX ok + NOT CER active",
+          "direction": "suppress 0.85x (momentum prims)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "14-day rolling episode counter: >5 in 14d suspend 7-day cooldown (F1)",
+        "Global amplification cap 1.30x (F10)",
+        "CER hard exclusion during panic"
+      ]
+    },
+    "n_eff_correlations": null,
+    "failure_modes": [
+      {
+        "code": "F1",
+        "description": "Sustained contango drift 60-90d",
+        "mitigation": "14-day rolling episode counter"
+      },
+      {
+        "code": "F2",
+        "description": "Type-C drift misclassified as type-A",
+        "mitigation": "close>EMA200_4h secondary"
+      },
+      {
+        "code": "F3",
+        "description": "Fake compression rebound",
+        "mitigation": "Hysteresis cancel at threshold+0.05"
+      },
+      {
+        "code": "F4",
+        "description": "Warmup NaN artifact",
+        "mitigation": "rv_long.notna() pre-condition"
+      },
+      {
+        "code": "F5",
+        "description": "Post-crash false coiling",
+        "mitigation": "OI-price divergence bearish check"
+      },
+      {
+        "code": "F6",
+        "description": "Microstructure noise low-liquidity hours",
+        "mitigation": "Volume_ma_24h>0.8x weekly"
+      },
+      {
+        "code": "F7",
+        "description": "Cross-asset contagion macro shock",
+        "mitigation": "Accepted residual"
+      },
+      {
+        "code": "F8",
+        "description": "Threshold parameter fitting",
+        "mitigation": "DSR+CPCV if >20 cells"
+      },
+      {
+        "code": "F9",
+        "description": "BBW correlation creep",
+        "mitigation": "Annual \u03c1 re-run"
+      },
+      {
+        "code": "F10",
+        "description": "Amplification stacking",
+        "mitigation": "Global cap 1.30x"
+      },
+      {
+        "code": "F11",
+        "description": "Declining slope false positives",
+        "mitigation": "AND gate persistent + declining"
+      },
+      {
+        "code": "F12",
+        "description": "ADX threshold gap (RESOLVED)",
+        "mitigation": "Unified rv_adx_threshold [32,42]"
+      }
+    ],
+    "escape_hatches": [
+      "AE1 G1 frequency<9/year \u2192 COLLAPSE into BBW prim",
+      "AE2 G2 p\u22650.05 all horizons \u2192 RETIRE amplification",
+      "AE3 G4 rho(BBW)\u22650.70 \u2192 MERGE into BBW"
+    ],
+    "deployment_gates": [
+      "Step 1 data acquisition 4 pairs 2022-2026",
+      "Step 2 G1 frequency scan 18 combinations \u22659/year",
+      "Step 3 G2 Mann-Whitney 12/24/48h p<0.05",
+      "Step 4 G4 BBW independence rho<0.70",
+      "Step 5 G3 cross-pair threshold stability",
+      "Step 6 144-cell plateau DSR+CPCV"
+    ],
+    "wr_targets_by_tier": {
+      "coiling_uplift": {
+        "is_target": 0.58,
+        "oos_floor": 0.54
+      },
+      "minimum_uplift": {
+        "is_target": 0.025,
+        "oos_floor": null
+      }
+    },
+    "confidence_base": 0.65,
+    "notes": "Meta-signal amplification; 144-cell grid triggers DSR+CPCV; min uplift 2.5% WR; Corsi 2009 HAR-RV R^2=0.47; BTC GARCH half-life ~21.3 days"
+  },
+  {
+    "name": "resolution-confirmation-arbitrage",
+    "axis": null,
+    "file_path": "polymarket/prims/sophisticated/resolution-confirmation-arbitrage.md",
+    "project": "polymarket",
+    "tier": "sophisticated",
+    "timeframes": null,
+    "pairs": null,
+    "signal_class": "wire-to-contract pre-oracle arbitrage",
+    "activation": {
+      "summary": "Mode A $0.85-$0.93 gate + gap_age<90s + dual independent wire (Reuters/AP/Bloomberg) + convergence speed model.",
+      "required_indicators": [
+        "contract_price",
+        "wire_timestamp",
+        "gap_age",
+        "wire_source_count"
+      ],
+      "required_external_data": [
+        "Reuters wire",
+        "AP wire",
+        "Bloomberg wire",
+        "Polymarket UMA oracle monitor"
+      ],
+      "tiers": [
+        {
+          "name": "W1 Mode A prime (T+5-20 min)",
+          "condition_text": "factual binary + dual wire + $0.85-$0.93 + gap_age<90s",
+          "direction": "buy YES",
+          "stoploss": null,
+          "target": "oracle settlement",
+          "rr": null
+        },
+        {
+          "name": "W1 Mode A tail (T+30 min)",
+          "condition_text": "30-50% gap remaining",
+          "direction": "buy YES (lighter competition)",
+          "stoploss": null,
+          "target": "settlement",
+          "rr": null
+        },
+        {
+          "name": "W2 Mode A only",
+          "condition_text": "named-entity criteria with scope qualifier (dispute_risk 2-3%)",
+          "direction": "buy Mode A only",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Mode B (T+60 min)",
+          "condition_text": "10-25% gap remaining",
+          "direction": "buy",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "EV formula: gross_ev=(1-p)(1-1.1*dispute_rate); net_ev=gross_ev-fee*p*(1-p)",
+        "Anti-prim C: median T+5 price>$0.93 halt Mode A"
+      ]
+    },
+    "n_eff_correlations": {
+      "same_election_night": {
+        "rho": "0.6-0.8",
+        "n_eff": "2-3 with 10 markets"
+      }
+    },
+    "failure_modes": null,
+    "escape_hatches": [
+      "Anti-prim (C) tightened: median T+5 price>$0.93"
+    ],
+    "deployment_gates": [
+      "wire_to_contract_matcher.py confidence\u22650.90 BLOCKING",
+      "uma_oracle_monitor.py BLOCKING",
+      "news_wire_monitor.py BLOCKING"
+    ],
+    "wr_targets_by_tier": null,
+    "confidence_base": 0.75,
+    "notes": "Polymarket prim; 90-140/year combined (80-120 Mode A + 10-20 Mode B); N=30 in 2-4 months; 8 academic sources (Tetlock 2004 + Berg/Nelson/Rietz 2008); dispute_rate ~10% Type W; single-source retraction rate ~0.2%"
+  },
+  {
+    "name": "rsi-oversold-mean-reversion",
+    "axis": null,
+    "file_path": "freqtrade/prims/sophisticated/rsi-oversold-mean-reversion.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "4h"
+    ],
+    "pairs": [
+      "BTC/USDT",
+      "ETH/USDT"
+    ],
+    "signal_class": "ranging mean-reversion",
+    "activation": {
+      "summary": "RSI 25-35 plateau zone + RANGING (ADX<20 + BBW pctl<40) + price>1h EMA200 + confirming oscillator + volume>0.8x SMA + fee+slippage-adjusted edge>2x friction.",
+      "required_indicators": [
+        "rsi_14",
+        "adx",
+        "bbw_percentile",
+        "ema_200_1h",
+        "volume_sma20"
+      ],
+      "required_external_data": null,
+      "tiers": [
+        {
+          "name": "ranging_MR",
+          "condition_text": "RSI(14) in 25-35 AND ADX<20 AND BBW pctl<40 AND price>1h EMA200 AND confirming oscillator AND volume>0.8x SMA AND 4h primary AND fee-adjusted edge>2x friction",
+          "direction": "long to BB middle",
+          "stoploss": null,
+          "target": "BB_middle",
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "Sub-1h TF lethal (friction sign-flip)",
+        "PMC9920669: ungated -97.5pp vs B&H",
+        "Parameter plateau PF variance<20% across RSI 25-35"
+      ]
+    },
+    "n_eff_correlations": null,
+    "failure_modes": [
+      {
+        "code": "FM1",
+        "description": "Trending regime without gate",
+        "mitigation": "ADX+BBW regime gate"
+      },
+      {
+        "code": "FM2",
+        "description": "Parameter curve-fit magic numbers",
+        "mitigation": "Plateau verification 25-35"
+      },
+      {
+        "code": "FM3",
+        "description": "Transaction cost/slippage 47% Sharpe erosion",
+        "mitigation": "4h primary"
+      },
+      {
+        "code": "FM4",
+        "description": "Low-TF noise",
+        "mitigation": "Drop 15m/5m"
+      },
+      {
+        "code": "FM5",
+        "description": "OOS cliff +28.4%\u2192-79.3%",
+        "mitigation": "CPCV+DSR"
+      },
+      {
+        "code": "FM6",
+        "description": "Multiple-testing inflation",
+        "mitigation": "PBO threshold"
+      },
+      {
+        "code": "FM7",
+        "description": "BB squeeze \u2192 expansion (trend birth)",
+        "mitigation": "BBW pctl gate"
+      },
+      {
+        "code": "FM8",
+        "description": "Bitcoin-specific fail",
+        "mitigation": "3-source convergent verdict"
+      },
+      {
+        "code": "FM9",
+        "description": "News capitulation",
+        "mitigation": "Regime gate"
+      },
+      {
+        "code": "FM10",
+        "description": "IS/OOS regime flip",
+        "mitigation": "Walk-forward"
+      }
+    ],
+    "escape_hatches": null,
+    "deployment_gates": [
+      "Plateau test RSI 25-35",
+      "Walk-forward bull\u2192bear\u2192accumulation",
+      "Friction-adjusted OOS Sharpe within 30% IS"
+    ],
+    "wr_targets_by_tier": {
+      "BTC_4h_regime_gated": {
+        "is_target": 0.6,
+        "oos_floor": null,
+        "sharpe": 5.13
+      },
+      "live_realistic": {
+        "is_target": null,
+        "oos_floor": 0.52
+      }
+    },
+    "confidence_base": 0.65,
+    "notes": "YujiRegimeStrategy + YujiMultiSignalStrategy buy_1 BLOCKING regime gate; AtomicScript 4h Sharpe 5.13 WR 60% PF 2.09; 5m WR 34.7%; Efe Arda SSRN 5775962 + PMC9920669 + QuantifiedStrategies 3-source Bitcoin verdict"
+  },
+  {
+    "name": "semantic-correlation-pair-trade",
+    "axis": null,
+    "file_path": "polymarket/prims/sophisticated/semantic-correlation-pair-trade.md",
+    "project": "polymarket",
+    "tier": "sophisticated",
+    "timeframes": null,
+    "pairs": null,
+    "signal_class": "prediction market cross-market combinatorial arbitrage",
+    "activation": {
+      "summary": "Granger causality pre-screen + LLM semantic re-rank + embedding\u22650.82 + 4-class taxonomy + oracle veto + Bregman/KL-divergence Frank-Wolfe position sizing.",
+      "required_indicators": [
+        "granger_causality",
+        "llm_score",
+        "embedding_similarity",
+        "class_taxonomy",
+        "kl_distance"
+      ],
+      "required_external_data": [
+        "Polymarket API",
+        "Kalshi API",
+        "Granger causality toolkit",
+        "sentence-transformers"
+      ],
+      "tiers": [
+        {
+          "name": "Class 3 Temporal Chain",
+          "condition_text": "P(event by Tn)\u2265P(event by T1) mathematical constraint",
+          "direction": "long beachhead (near-zero downside)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Class 1 Implication",
+          "condition_text": "P(B)\u2265P(A)*P(B|A)",
+          "direction": "conditional arb with prior calibration",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Class 4 Anti-correlation",
+          "condition_text": "\u03a3P(A)+P(B)<$1",
+          "direction": "moderate downside arb",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Class 2 Positive Correlation",
+          "condition_text": "Granger-confirmed causation",
+          "direction": "highest downside (breakdowns asymmetric)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "LLM re-rank: downside risk reduction mechanism; 2x PnL at 7-day horizon (arxiv 2602.07048)",
+        "Friction floor 4.5%+",
+        "Asymmetric stop by class",
+        "14-day hard stop OR convergence<1.5%"
+      ]
+    },
+    "n_eff_correlations": {
+      "same_event_cluster": {
+        "rho": 0.8,
+        "n_eff": 1.1
+      }
+    },
+    "failure_modes": null,
+    "escape_hatches": [
+      "A Net edge<4.5% rolling 20-trade \u2192 anti-prim",
+      "B Breakdown rate>25% \u2192 rebuild classifier",
+      "C Convergence failure>40% within 14-day windows"
+    ],
+    "deployment_gates": [
+      "Class 3 Temporal Chain scanner (first own-data validation)"
+    ],
+    "wr_targets_by_tier": null,
+    "confidence_base": 0.7,
+    "notes": "Polymarket prim; $40M extracted Apr2024-Apr2025 7,000+ markets (IMDEA AFT 2025); 13 logical pairs in 2024 election, 5 profitable; hybrid 60-70% LLM accuracy; persistent mispricing 2-4%; 7-day median hold"
+  },
+  {
+    "name": "social-sentiment-narrative-momentum",
+    "axis": 27,
+    "file_path": "freqtrade/prims/sophisticated/social-sentiment-narrative-momentum.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "daily refresh, 1h/4h entries"
+    ],
+    "pairs": [
+      "BTC/USDT:USDT",
+      "ETH/USDT:USDT (0.75x)"
+    ],
+    "signal_class": "behavioral / sentiment (meta-signal \u2014 no standalone entries)",
+    "activation": {
+      "summary": "Multi-source composite (F&G 60% + Santiment social_vol 25% + Google Trends 15%) z-score with 3 modes (A extremes, B social velocity, C Trends velocity); weekend stratification.",
+      "required_indicators": [
+        "composite_z",
+        "fg_z",
+        "social_vol_z",
+        "gtrends_z",
+        "adx_4h",
+        "btc_dom",
+        "is_weekend",
+        "price_change_24h",
+        "price_change_7d"
+      ],
+      "required_external_data": [
+        "Alternative.me F&G API",
+        "Santiment social_volume_total (paid)",
+        "pytrends Google Trends BTC-USD"
+      ],
+      "tiers": [
+        {
+          "name": "Mode A-Long full",
+          "condition_text": "composite_z>+2.0 + ADX<25 + BTC.D 42-68%",
+          "direction": "amplify 1.12x (1.18x weekend)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Mode A-Long partial",
+          "condition_text": "composite_z +1.5 to +2.0",
+          "direction": "1.08x / 1.14x weekend",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Mode A-Short full",
+          "condition_text": "composite_z<-2.0 + gates",
+          "direction": "suppress 0.82x (0.78x weekend)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Mode B-Suppress",
+          "condition_text": "social_vol_z>+2.5 + price_chg_24h<-1% + composite_z neutral",
+          "direction": "0.88x (Santiment) / 0.94x (proxy)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Mode B-Amplify",
+          "condition_text": "social_vol_z<-1.5 + price_chg_24h<-3% + composite_z neutral",
+          "direction": "1.07x / 1.035x proxy",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Mode C-Amplify",
+          "condition_text": "gtrends_z<-1.8 + price_change_7d<-10% + composite_z in [0,+1.5]",
+          "direction": "1.05x (14d)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Mode C-Suppress",
+          "condition_text": "gtrends_z>+2.2 + price_change_7d>+15% + composite_z in [-1.5,0]",
+          "direction": "0.93x (10d)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "DOW multipliers: Monday 1.025, Friday 0.975",
+        "Pair discount BTC 1.00 / ETH 0.90 / other 0.75",
+        "Class A vs Class B weights"
+      ]
+    },
+    "n_eff_correlations": {
+      "axis_7_funding": {
+        "rho": 0.35,
+        "tier": "C",
+        "co_amp": 1.18,
+        "co_sup": 0.84
+      },
+      "axis_11_OI": {
+        "rho": 0.4,
+        "tier": "B/C"
+      },
+      "axis_18_supply": {
+        "rho": 0.2,
+        "tier": "D",
+        "three_axis_cap": 1.2
+      },
+      "axis_21_ETF": {
+        "rho": 0.25,
+        "tier": "D"
+      },
+      "axis_25_cascade": {
+        "rho": 0.15,
+        "tier": "D"
+      }
+    },
+    "failure_modes": [
+      {
+        "code": "FM1",
+        "description": "Trending regime ADX>25",
+        "mitigation": "Mode A deactivated"
+      },
+      {
+        "code": "FM2",
+        "description": "Major macro event (GDELT>500 articles/24h)",
+        "mitigation": "All modes neutral"
+      },
+      {
+        "code": "FM3",
+        "description": "Alternative.me API outage",
+        "mitigation": "Retain <48h stale else 1.00x"
+      },
+      {
+        "code": "FM4",
+        "description": "Altseason BTC.D<42%",
+        "mitigation": "All modes neutral"
+      },
+      {
+        "code": "FM5",
+        "description": "composite_z sustained >14d/10d",
+        "mitigation": "Duration cap + cooldown 7d"
+      },
+      {
+        "code": "FM6",
+        "description": "Santiment unavailable",
+        "mitigation": "Mode B 0.50x scalar + Trends proxy"
+      },
+      {
+        "code": "FM7",
+        "description": "Google Trends gap (pytrends rate limit)",
+        "mitigation": "Mode C deactivate"
+      },
+      {
+        "code": "FM8",
+        "description": "Post-2022 IS Sharpe decay (AP-E)",
+        "mitigation": "Kelly \u03b1 cap 0.08"
+      }
+    ],
+    "escape_hatches": [
+      "A composite_z>+2.0 events/year<3",
+      "B Mode A WR\u226450% n=20",
+      "C Mode B FP>60%",
+      "D rho vs axis 7\u22650.60 merge",
+      "E Post-2022 IS Sharpe<0.60x pre-2022",
+      "F Weekend-weekday WR<+3pp"
+    ],
+    "deployment_gates": [
+      "G_DATA_27A F&G CLEARED",
+      "G_DATA_27C Google Trends CLEARED",
+      "G1_27A frequency proxy F&G<15",
+      "G1_27B H1 WR\u226555% n\u226515",
+      "G1_27C H2 n\u226510 WR\u226555%",
+      "G1_27D Mode B co-occurrence",
+      "G1_27E weekend\u2265+3pp",
+      "INDEP_27",
+      "G2_27 36-cell CPCV+DSR",
+      "G2_27_SUBPERIOD stability ratio\u22650.60"
+    ],
+    "wr_targets_by_tier": {
+      "IS_Sharpe_Mode_A_Long": {
+        "is_target": 0.9,
+        "oos_floor": 0.4
+      },
+      "IS_Sharpe_Mode_A_Short": {
+        "is_target": 0.85,
+        "oos_floor": null
+      },
+      "IS_Sharpe_Mode_B": {
+        "is_target": 0.75,
+        "oos_floor": null
+      },
+      "IS_Sharpe_Mode_C": {
+        "is_target": null,
+        "oos_floor": null,
+        "delta": "\u22654pp"
+      }
+    },
+    "confidence_base": 0.7,
+    "notes": "Kelly \u03b1 tiers: 0.06 floor \u2192 0.09 G1 \u2192 0.12 G2 DSR\u22650.55 \u2192 0.15 cap (AP-E caps 0.08); 36-cell grid F&G threshold x hold x 4 CPCV folds; hard caps 1.20x/0.78x; 11 academic anchors; Admati-Pfleiderer 1988 weekend stratification"
+  },
+  {
+    "name": "stablecoin-supply-momentum-signal",
+    "axis": 22,
+    "file_path": "freqtrade/prims/sophisticated/stablecoin-supply-momentum-signal.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "daily"
+    ],
+    "pairs": [
+      "BTC/USDT"
+    ],
+    "signal_class": "crypto-market liquidity proxy (meta-signal \u2014 no standalone entries)",
+    "activation": {
+      "summary": "2-window composite (3d+7d, weights 0.60/0.40; dropped 14d post-Merge) + USDT/USDC mode + saturation gate + duration cap.",
+      "required_indicators": [
+        "composite_z",
+        "z_3d",
+        "z_7d",
+        "usdt_usdc_ratio",
+        "sc_mode",
+        "supply_level_z",
+        "saturation_gate_active",
+        "duration_state",
+        "amplify_day_count"
+      ],
+      "required_external_data": [
+        "DeFiLlama /stablecoincharts/all?stablecoin=1 (USDT) & stablecoin=2 (USDC)"
+      ],
+      "tiers": [
+        {
+          "name": "AMPLIFY_STRONG",
+          "condition_text": "composite_z>+1.5 AND z_3d>+1.0 AND z_7d>+1.0 AND NOT saturation AND NOT duration_cap",
+          "direction": "1.08x (BALANCED) / 1.10x (USDC_DOM) / 1.05x (USDT_DOM)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "AMPLIFY",
+          "condition_text": "composite_z>+1.5 AND NOT saturation AND NOT duration_cap",
+          "direction": "1.06x / 1.08x / 1.03x by mode",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "SATURATION_CAP",
+          "condition_text": "composite_z>+1.5 AND saturation_gate_active (supply_level_z>2.0)",
+          "direction": "1.03x",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "DURATION_CAP",
+          "condition_text": "amplify_count\u226542 days",
+          "direction": "1.01x",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "SUPPRESS_STRONG",
+          "condition_text": "composite_z<-1.5 AND z_3d<0 AND z_7d<0",
+          "direction": "0.90x",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "SUPPRESS",
+          "condition_text": "composite_z<-1.5",
+          "direction": "0.92x",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "SUPPRESS_SOFT",
+          "condition_text": "composite_z in (-1.5,-1.0)",
+          "direction": "0.97x",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "Duration cap: 42 days default [30,55]; reset 4 days [2,7]",
+        "Saturation: supply_level_z>2.0 (2-year baseline)"
+      ]
+    },
+    "n_eff_correlations": {
+      "axis_7_funding": {
+        "rho": 0.3,
+        "cap_amp": 1.15,
+        "floor_sup": 0.82
+      },
+      "axis_21_ETF": {
+        "rho": 0.55,
+        "rule": "near-redundant; use higher; cap 1.08x",
+        "conflict": "axis 21 precedence; 1.00x"
+      }
+    },
+    "failure_modes": null,
+    "escape_hatches": [
+      "H1 Frequency <8 events in 75-month",
+      "H2 Mechanism WR\u22640.50 at n\u226510 OR p\u22650.20",
+      "H3 Live validation <45% at n\u226530 90-day DRY_RUN"
+    ],
+    "deployment_gates": [
+      "G_DATA_22 DeFiLlama daily snapshots Jan 2020-present",
+      "G1_22 n\u226510 composite_z>+1.5 events (PRE-CONFIRMED n\u224811)",
+      "G1_22_MULTI 2-window beats z_7d by \u22651pp BOTH sub-periods",
+      "G1_22_MODE USDC\u2265USDT by 2pp",
+      "G2_22 6-cell CPCV+DSR centre DSR\u22650.85",
+      "G2_22_OOS 2025 WR delta\u22651.5pp",
+      "INDEP_22 rho<0.70"
+    ],
+    "wr_targets_by_tier": {
+      "IS": {
+        "is_target": null,
+        "oos_floor": null,
+        "delta": "\u22653pp"
+      },
+      "OOS": {
+        "is_target": null,
+        "oos_floor": null,
+        "delta": "\u22651.5pp"
+      }
+    },
+    "confidence_base": 0.7,
+    "notes": "Kelly \u03b1=0.06; sophisticated dropped 14d window (DeFi recycling defunct post-Merge Sep 2022); 6-cell plateau (3 threshold x 3 baseline_window); Ante 2021 FRL T+1-T+3 VAR + Griffin-Shams 2020 JF"
+  },
+  {
+    "name": "token-vesting-unlock-signal",
+    "axis": 33,
+    "file_path": "freqtrade/prims/sophisticated/token-vesting-unlock-signal.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "1h/4h entries, daily refresh"
+    ],
+    "pairs": [
+      "SOL",
+      "ARB",
+      "OP",
+      "STRK",
+      "AVAX",
+      "APT",
+      "SUI",
+      "INJ",
+      "TIA"
+    ],
+    "signal_class": "token vesting / supply unlock (meta-signal)",
+    "activation": {
+      "summary": "Exponential time-decay suppressor(t)=S_min+(1-S_min)*(1-exp(-t/\u03c4)); VC fund-cluster amplifier; OTC absorption discount.",
+      "required_indicators": [
+        "cliff_date",
+        "cliff_pct",
+        "recipient_class",
+        "unlock_usd",
+        "days_since_cliff",
+        "fund_name",
+        "otc_fraction"
+      ],
+      "required_external_data": [
+        "TokenUnlocks.app /api/v1/unlocks",
+        "DeFiLlama /protocol/{slug}/unlocks",
+        "Kaiko large-trade filter (OTC proxy)",
+        "Arkham entity labels (OTC wallet proxy)"
+      ],
+      "tiers": [
+        {
+          "name": "Mode A seed/VC/private (S_min 0.85, \u03c4=2.5d)",
+          "condition_text": "cliff_pct\u22655% + days_to_unlock\u22647d + recipient VC + unlock_usd\u2265$10M",
+          "direction": "suppress 0.85x decaying",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Mode A private_large (S_min 0.82, \u03c4=2.0d)",
+          "condition_text": "cliff_pct\u226510%",
+          "direction": "deeper suppress 0.82x decaying fast",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Mode A team/foundation (S_min 0.91, \u03c4=5.0d)",
+          "condition_text": "cliff_pct\u22655% + team/foundation recipient",
+          "direction": "suppress 0.91x slower decay",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Mode B VC class (S_min 0.91)",
+          "condition_text": "(cliff_pct 2-5% + days_to_unlock\u226414d) OR (linear_pct_7d\u22652% + 14d)",
+          "direction": "suppress 0.91x flat (linear)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "Mode B team class (S_min 0.94)",
+          "condition_text": "Mode B + team/foundation",
+          "direction": "0.94x flat",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "VC fund cluster: \u22652 tokens same fund \u00b114d \u2192 cluster_factor (\u03c1=0.45, \u03b4=0.08)",
+        "OTC absorption: unlock\u2265$50M + otc_fraction proxy",
+        "Hard floor axis-25 co-active 0.88x",
+        "Cluster absolute floor 0.78x"
+      ]
+    },
+    "n_eff_correlations": {
+      "axis_23_netflow": {
+        "rho": 0.25,
+        "tier": "C",
+        "cap": 1.07
+      },
+      "axis_25_cascade": {
+        "rho": 0.1,
+        "tier": "D",
+        "co_suppress_floor": 0.88
+      },
+      "axis_31_BTC_dom": {
+        "rho": 0.05,
+        "tier": "D"
+      },
+      "axis_22_stablecoin": {
+        "rho": 0.1,
+        "tier": "D"
+      },
+      "intra_33_cluster": {
+        "rho": 0.45,
+        "rule": "internal not double-counted"
+      }
+    },
+    "failure_modes": null,
+    "escape_hatches": [
+      "AP_A-AP_E inherited from intermediate",
+      "AP_F_TAU: fitted \u03c4 outside [1.0-4.0 seed] revert to flat",
+      "AP_F_OTC: G1_33E accuracy<60% disable OTC",
+      "AP_F_CLUSTER: same-fund co-fire WR delta\u22640 disable"
+    ],
+    "deployment_gates": [
+      "G_DATA_33 \u2192 G1_33A\u2013D \u2192 G1_33F \u03c4 calibration \u2192 G1_33E OTC proxy n\u226510 \u226560% accuracy \u2192 G1_33G cluster n\u226510 WR delta \u2192 INDEP_33 \u2192 G2_33 9-cell CPCV+DSR"
+    ],
+    "wr_targets_by_tier": {
+      "IS_Sharpe": {
+        "is_target": 1.2,
+        "oos_floor": 0.6
+      },
+      "WR_delta": {
+        "is_target": null,
+        "oos_floor": null,
+        "delta": "\u2265+3pp Mann-Whitney p<0.10"
+      }
+    },
+    "confidence_base": 0.72,
+    "notes": "FIRST tokenomics supply-structure signal at sophisticated; Kelly \u03b1=0 pre-G2, 0.10 post-G2, 0.11 clustered; 9-cell grid unlock_pct x T_horizon; 8 academic anchors (Lou 2012 + Gromb-Vayanos 2002 + Collin-Dufresne-Fos 2015 NEW); exponential decay over flat window; linear vestings retain flat intermediate modifier"
+  },
+  {
+    "name": "volatility-risk-premium-regime-signal",
+    "axis": 20,
+    "file_path": "freqtrade/prims/sophisticated/volatility-risk-premium-regime-signal.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "4h refresh"
+    ],
+    "pairs": [
+      "BTC/USDT:USDT",
+      "ETH/USDT:USDT (0.90x discount amplify only)"
+    ],
+    "signal_class": "cross-domain vol regime classifier (meta-signal)",
+    "activation": {
+      "summary": "VRP_30d = RV_30d_YZ - DVOL_30d; z-scored 90d; RV direction gate (mandatory) + Mode B 25-delta skew routing + N_eff compounding.",
+      "required_indicators": [
+        "vrp_z",
+        "rv_30d_yz",
+        "rv_7d_trend",
+        "dvol_30d",
+        "put_skew_25d",
+        "call_skew_25d",
+        "days_active",
+        "vrp_mode"
+      ],
+      "required_external_data": [
+        "Deribit /get_volatility_index_data (DVOL)",
+        "Deribit /get_book_summary_by_currency (25d IV)",
+        "Daily OHLCV for YZ-RV"
+      ],
+      "tiers": [
+        {
+          "name": "amplify_confirmed_extreme",
+          "condition_text": "VRP_z>+2.0 AND rv_7d_trend<0 AND put_skew>+3% (A2 if RSI<25)",
+          "direction": "1.20x (A2) / 1.15x",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "amplify_confirmed_standard",
+          "condition_text": "VRP_z>+1.5 AND rv_7d_trend<0 AND put_skew>+3%",
+          "direction": "1.12x",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "amplify_unconfirmed",
+          "condition_text": "VRP_z>+1.5 AND rv_7d_trend<0 AND put_skew\u22643%",
+          "direction": "1.08x (reduced Mode B uncertainty)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "neutral_hot (direction gate)",
+          "condition_text": "VRP_z>+1.5 AND rv_7d_trend\u22650 (crash continuing)",
+          "direction": "1.00x (amplify withheld)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "suppress_call_euphoria",
+          "condition_text": "VRP_z<-1.5 AND call_skew>+3%",
+          "direction": "MR 0.85x; momentum 1.00x (Mode B exempt)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "suppress_put_driven",
+          "condition_text": "VRP_z<-1.5 AND call_skew\u22643%",
+          "direction": "all 0.85x",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "suppress_extreme",
+          "condition_text": "VRP_z<-2.0",
+          "direction": "0.82x (call-exempt momentum)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "Duration gate: amplify 30d soft-cap 1.04x (5%/week decay); suppress 45d soft-cap 0.93x (3%/week decay)",
+        "N_eff combined axes 14/16/20 cap 1.25x / floor 0.80x (rho_avg=0.35)"
+      ]
+    },
+    "n_eff_correlations": {
+      "axis_14_RV_term": {
+        "rho": "0.30-0.40",
+        "tier": "B/C"
+      },
+      "axis_16_IV_skew": {
+        "rho": "0.35-0.45",
+        "tier": "B"
+      },
+      "three_axis_14_16_20": {
+        "n_eff": 1.85,
+        "combined_cap": 1.25
+      }
+    },
+    "failure_modes": [
+      {
+        "code": "L1",
+        "description": "G1 frequency unconfirmed",
+        "mitigation": "Direction gate 4.6/year; IS scan required"
+      },
+      {
+        "code": "L2",
+        "description": "H_direction unconfirmed",
+        "mitigation": "Direction gate H2 empirically testable"
+      },
+      {
+        "code": "L3",
+        "description": "Regime independence (RESOLVED)",
+        "mitigation": "D5 empirical rho\u22640.70; N_eff handles residual"
+      },
+      {
+        "code": "L4",
+        "description": "ETH VRP unscanned",
+        "mitigation": "0.90x discount; D6 required"
+      },
+      {
+        "code": "L5",
+        "description": "No anti-prim structure (SUPERSEDED)",
+        "mitigation": "Mode B routing replaces A1"
+      },
+      {
+        "code": "L6",
+        "description": "No prim-class differentiation (SUPERSEDED)",
+        "mitigation": "Mode B call-vs-put routing"
+      },
+      {
+        "code": "L7",
+        "description": "Call-vs-put conflation (RESOLVED)",
+        "mitigation": "Mode B 25-delta separates"
+      },
+      {
+        "code": "L8",
+        "description": "IS calibration (RESOLVED)",
+        "mitigation": "D1/D2/D3 protocol"
+      },
+      {
+        "code": "L9",
+        "description": "Direction gate absent (RESOLVED)",
+        "mitigation": "rv_7d_trend<0 mandatory"
+      },
+      {
+        "code": "L10",
+        "description": "Over-compounding (RESOLVED)",
+        "mitigation": "N_eff framework cap 1.25x"
+      }
+    ],
+    "escape_hatches": [
+      "A1 Panic spike + oversold (retained)",
+      "A2 extreme capitulation RSI<25 + VRP_z>+1.5 \u2192 1.20x"
+    ],
+    "deployment_gates": [
+      "D1 H1 IS direction-gated amplify WR\u226552% n\u226512 p<0.10",
+      "D2 H2 neutral_hot WR\u226450%",
+      "D3 Mode B suppress IS Deribit 25d data",
+      "D4 81-cell CPCV+DSR Sharpe\u22650.70 / OOS\u226570%",
+      "D5 rho(axis 14/16) empirical<0.70",
+      "D6 ETH VRP IS scan"
+    ],
+    "wr_targets_by_tier": null,
+    "confidence_base": 0.75,
+    "notes": "81-cell grid 3^4; DSR formula Bailey-Lopez de Prado; Carr-Wu 2009 VRP peak first 2-3 weeks post-spike grounds 30d duration cap; Dew-Becker 2017 short-run VRP dominance 1-week horizon; 8 academic anchors (+Prokopczuk 2019 +Bollerslev 2014 +Amaya 2015 NEW)"
+  },
+  {
+    "name": "vwap-deviation-mean-reversion",
+    "axis": null,
+    "file_path": "freqtrade/prims/sophisticated/vwap-deviation-mean-reversion.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": null,
+    "pairs": null,
+    "signal_class": "price-vs-benchmark deviation x order flow imbalance",
+    "activation": {
+      "summary": "close\u2264VWAP-1.25\u03c3_D + CVD ratio\u22650.55 + |VWAP_slope_12h|<1.0% + ADX<25 + close>1h EMA200 + 4h RSI>25.",
+      "required_indicators": [
+        "vwap",
+        "vwap_dev",
+        "sigma_d",
+        "vwap_lower1",
+        "vwap_slope_12h",
+        "adx",
+        "ema_200",
+        "rsi_4h",
+        "cvd_ratio_candle"
+      ],
+      "required_external_data": null,
+      "tiers": [
+        {
+          "name": "sophisticated_MR",
+          "condition_text": "close\u2264VWAP-1.25\u03c3_D AND CVD_ratio\u22650.55 AND |VWAP_slope_12h|<1.0% AND ADX<25 AND close>1h EMA200 AND 4h RSI>25",
+          "direction": "LONG to VWAP; custom stoploss VWAP-2.0\u03c3_D; min 3-bar hold",
+          "stoploss": "VWAP-2.0*sigma_D",
+          "target": "VWAP",
+          "rr": "~1.6:1"
+        }
+      ],
+      "regime_filters": [
+        "3-bar minimum hold via custom_exit",
+        "Mutual exclusivity with trend-following prims sharing ADX<25"
+      ]
+    },
+    "n_eff_correlations": null,
+    "failure_modes": [
+      {
+        "code": "FM1",
+        "description": "Informed selling (permanent component)",
+        "mitigation": "CVD\u22650.55 gate"
+      },
+      {
+        "code": "FM2",
+        "description": "Trending VWAP",
+        "mitigation": "slope<1.0% gate"
+      },
+      {
+        "code": "FM3",
+        "description": "ADX breakout during trade",
+        "mitigation": "Optional ADX-cross exit"
+      },
+      {
+        "code": "FM4",
+        "description": "Capitulation/freefall",
+        "mitigation": "RSI>25 gate"
+      },
+      {
+        "code": "FM5",
+        "description": "Bear market structural",
+        "mitigation": "EMA200 gate"
+      },
+      {
+        "code": "FM6",
+        "description": "Stoploss anchor drift",
+        "mitigation": "Defensive dict init"
+      },
+      {
+        "code": "FM7",
+        "description": "Over-filtering (cycle 54)",
+        "mitigation": "Condition frequency audit"
+      },
+      {
+        "code": "FM8",
+        "description": "Fee drag low-ATR pairs",
+        "mitigation": "ATR\u22650.3% optional"
+      },
+      {
+        "code": "FM9",
+        "description": "sigma_D=0 constant price",
+        "mitigation": "+1e-9 guard"
+      },
+      {
+        "code": "FM10",
+        "description": "VWAP mid-bar reset data gap",
+        "mitigation": "Validate continuity"
+      },
+      {
+        "code": "FM11",
+        "description": "OOS below breakeven",
+        "mitigation": "Live kill-switch 30-trade WR<42%"
+      },
+      {
+        "code": "FM12",
+        "description": "Parameter overfitting >20 cells",
+        "mitigation": "CPCV+DSR"
+      }
+    ],
+    "escape_hatches": [
+      "A IS WR<52% at all cells n\u2265100",
+      "B CVD gate eliminates >80% signals",
+      "C Live 30-trade WR<42%",
+      "D PBO>0.5 on plateau grid"
+    ],
+    "deployment_gates": [
+      "Step 1 Re-backtest cycle 63 rules + CVD n\u2265100 WR\u226555% Sharpe\u22650.70",
+      "Step 2 Condition frequency audit \u226515% per gate",
+      "Step 3 Parameter sensitivity grid\u226420 cells",
+      "Step 4 Fee+slippage stress Sharpe\u22650.35 post-fee",
+      "Step 5 OOS walk-forward 3-month WR\u226548%",
+      "Step 6 Live paper trading 30-trade WR\u226548%"
+    ],
+    "wr_targets_by_tier": {
+      "IS": {
+        "is_target": 0.58,
+        "oos_floor": 0.48
+      },
+      "OOS": {
+        "is_target": null,
+        "oos_floor": 0.48
+      },
+      "Live": {
+        "is_target": 0.5,
+        "oos_floor": 0.42
+      }
+    },
+    "confidence_base": 0.6,
+    "notes": "Sophisticated elevation cycle 74; re-backtest required; cycle 51 naive 67.2% WR n=427 Sharpe -0.85 (fee drag); cycle 54 FAILED 28.6% n=21 (over-filter + stoploss bug); 12 academic anchors (Berkowitz-Logue-Noser 1988 + Almgren-Chriss 2001 + Cont 2014 + Amihud 2002)"
+  },
+  {
+    "name": "agent-behavior-reaction",
+    "axis": 2,
+    "file_path": "freqtrade/prims/sophisticated/agent-behavior-reaction.md",
+    "project": "freqtrade",
+    "tier": "sophisticated",
+    "timeframes": [
+      "1h"
+    ],
+    "pairs": null,
+    "signal_class": "reaction classifier / meta-gate (wraps every other prim)",
+    "activation": {
+      "summary": "Delay-and-classify gate between router and composite. Every firing is held `reaction_delay_bars` (default 2) bars then classified ACCEPTED / REJECTED / UNCLEAR against ATR-normalized follow-through + volume signature.",
+      "required_indicators": [
+        "atr",
+        "volume_sma_20",
+        "close",
+        "volume"
+      ],
+      "required_external_data": null,
+      "tiers": [
+        {
+          "name": "ACCEPTED",
+          "condition_text": "(current - entry) x direction > 0.3 x ATR AND current_volume > 0.8 x volume_sma_20",
+          "direction": "forward original firing unchanged",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "REJECTED",
+          "condition_text": "(current - entry) x direction < -0.1 x ATR OR (|current - entry| < 0.1 x ATR AND current_volume < 0.6 x volume_sma_20)",
+          "direction": "flip original direction (fade traps)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        },
+        {
+          "name": "UNCLEAR_dropped",
+          "condition_text": "after 2x delay_bars still UNCLEAR",
+          "direction": "drop (not traded)",
+          "stoploss": null,
+          "target": null,
+          "rr": null
+        }
+      ],
+      "regime_filters": [
+        "Per-prim delay override via FiringPrim.meta['reaction_delay_bars']",
+        "Default delay 2 bars; high-freq prims may set 1; daily regime signals may set 0 (bypass)"
+      ]
+    },
+    "n_eff_correlations": null,
+    "failure_modes": [
+      {
+        "code": "FM1",
+        "description": "False rejection on noise pullback",
+        "mitigation": "Require weak-volume confirmation for REJECTED"
+      },
+      {
+        "code": "FM2",
+        "description": "Late acceptance after move spent",
+        "mitigation": "Min combined confidence re-evaluated at mature bar"
+      },
+      {
+        "code": "FM3",
+        "description": "Volume-spike noise triggers ACCEPTED",
+        "mitigation": "Handlers set reaction_delay_bars=3 via meta"
+      },
+      {
+        "code": "FM4",
+        "description": "UNCLEAR_dropped absorbs edge",
+        "mitigation": "Monitor drop rate; widen ACCEPT_ATR_MULT if >40%"
+      },
+      {
+        "code": "FM5",
+        "description": "Per-prim delay mis-specification",
+        "mitigation": "Registry reaction_delay_bars per axis"
+      },
+      {
+        "code": "FM6",
+        "description": "Regime-dependent threshold drift",
+        "mitigation": "G4 walk-forward; H4 volatility-conditioned thresholds"
+      },
+      {
+        "code": "FM7",
+        "description": "Composite netting on flipped signals",
+        "mitigation": "Attribution meta flags reaction_flipped_from"
+      },
+      {
+        "code": "FM8",
+        "description": "Cross-pair contamination during HIGH_CORR regimes",
+        "mitigation": "Deferred \u2014 single-pair queues only"
+      },
+      {
+        "code": "FM9",
+        "description": "Backtest vs live timing drift",
+        "mitigation": "Snapshot-only mature; no lookahead by construction"
+      },
+      {
+        "code": "FM10",
+        "description": "Pending queue memory growth",
+        "mitigation": "Force-drop at 2x delay max-age"
+      }
+    ],
+    "escape_hatches": [
+      "AE1 gate fails to add edge (pooled WR <= raw +1pp over 100 trades)",
+      "AE2 REJECTED-flip WR <45% across >=30 trades (disable flip, keep ACCEPTED only)",
+      "AE3 UNCLEAR_dropped rate >60% (relax thresholds)"
+    ],
+    "deployment_gates": [
+      "G1 threshold calibration (prim bank replay)",
+      "G2 H1 Reaction-beats-Pattern (per-prim paired WR)",
+      "G3 H2 Rejection-Flip test (>=30 REJECTED-flip trades)",
+      "G4 walk-forward OOS 2026 held-out"
+    ],
+    "wr_targets_by_tier": {
+      "ACCEPTED": {
+        "is_target": 0.58,
+        "oos_floor": 0.48
+      },
+      "REJECTED": {
+        "is_target": 0.55,
+        "oos_floor": 0.45
+      }
+    },
+    "confidence_base": null,
+    "notes": "Meta-gate, not a firing prim. Does not contribute to N_eff directly; modifies the firing set upstream of composite. Implementation: swarm/reaction_gate.py; thresholds tunable via module constants ACCEPT_ATR_MULT / REJECT_ATR_MULT / ACCEPT_VOL_FLOOR / REJECT_WEAK_VOL. Per-prim delay override via FiringPrim.meta['reaction_delay_bars']; default 2 bars. Cycle 307 first filing."
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "_comment": "Paper-only overlay. Kept for compatibility with the previous docker entrypoint name.",
+  "dry_run": true,
+  "dry_run_wallet": 1000,
+  "stake_currency": "USD",
+  "stake_amount": 50,
+  "max_open_trades": 3
+}

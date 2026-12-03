@@ -1,0 +1,58 @@
+╔══════════════════════════════════════════════╗
+║     TRADEPRACTICE                             ║
+║     Trading Strategy Optimisation Loop        ║
+╚══════════════════════════════════════════════╝
+
+  Freqtrade:   /home/yuji/Desktop/Yuji Project/freqtrade
+    Knowledge: 116 findings accumulated
+  Polymarket:  /home/yuji/Desktop/Yuji Project/polymarket-bot
+    Knowledge: 79 findings accumulated
+
+  Cycles:      3 (alternating freqtrade/polymarket)
+  Analyst:     sonnet (deep research)
+  Implementer: sonnet (code changes)
+  Session:     tradepractice-3
+  Terse mode:  ON (token-saving output)
+
+  Pipeline:    Assess → Research → Implement → Backtest → Record
+  Est. calls:  ~6 claude calls
+
+╔══════════════════════════════════════════════╗
+║  TRADEPRACTICE LAUNCHED                      ║
+╚══════════════════════════════════════════════╝
+
+  View:      tmux attach -t tradepractice-3
+  Stop:      ./stop.sh
+  Knowledge: ls knowledge/freqtrade/ knowledge/polymarket/
+  Logs:      tail -f /home/yuji/Desktop/Yuji Project/ai-core/tradepractice/state/log.jsonl
+
+Running in background. Knowledge accumulates in knowledge/ dir.
+╔══════════════════════════════════════════════╗
+║     TRADEPRACTICE                             ║
+║     Trading Strategy Optimisation Loop        ║
+╚══════════════════════════════════════════════╝
+
+  Freqtrade:   /home/yuji/Desktop/Yuji Project/freqtrade
+    Knowledge: 117 findings accumulated
+  Polymarket:  /home/yuji/Desktop/Yuji Project/polymarket-bot
+    Knowledge: 81 findings accumulated
+
+  Cycles:      3 (alternating freqtrade/polymarket)
+  Analyst:     sonnet (deep research)
+  Implementer: sonnet (code changes)
+  Session:     tradepractice-3
+  Terse mode:  ON (token-saving output)
+
+  Pipeline:    Assess → Research → Implement → Backtest → Record
+  Est. calls:  ~6 claude calls
+
+╔══════════════════════════════════════════════╗
+║  TRADEPRACTICE LAUNCHED                      ║
+╚══════════════════════════════════════════════╝
+
+  View:      tmux attach -t tradepractice-3
+  Stop:      ./stop.sh
+  Knowledge: ls knowledge/freqtrade/ knowledge/polymarket/
+  Logs:      tail -f /home/yuji/Desktop/Yuji Project/ai-core/tradepractice/state/log.jsonl
+
+Running in background. Knowledge accumulates in knowledge/ dir.

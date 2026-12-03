@@ -1,0 +1,6 @@
+.env
+.last-update-id
+.bot.pid
+bot.log
+message-history.json
+deploy-state.json

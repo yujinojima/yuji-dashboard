@@ -1,0 +1,36 @@
+services:
+  freqtrade-champion:
+    image: freqtradeorg/freqtrade:stable
+    container_name: freqtrade-champion
+    restart: "no"
+    entrypoint: ["/bin/sh", "-c"]
+    volumes:
+      - ./user_data:/freqtrade/user_data
+      - ../ai-core/millionaire/state/allocator:/allocator-state
+      - ../ai-core/millionaire/state/learning:/learning-state
+    command:
+      - "pip install -r /freqtrade/user_data/requirements.txt -q && freqtrade trade --logfile /freqtrade/user_data/logs/freqtrade-champion.log --db-url sqlite:////freqtrade/user_data/tradesv3.champion.sqlite --config /freqtrade/user_data/config.json --config /freqtrade/user_data/config-usd-live.json --config /freqtrade/user_data/config-champion.json --strategy YujiSwarmStrategy"
+
+  freqtrade-challenger-a:
+    image: freqtradeorg/freqtrade:stable
+    container_name: freqtrade-challenger-a
+    restart: "no"
+    entrypoint: ["/bin/sh", "-c"]
+    volumes:
+      - ./user_data:/freqtrade/user_data
+      - ../ai-core/millionaire/state/allocator:/allocator-state
+      - ../ai-core/millionaire/state/learning:/learning-state
+    command:
+      - "pip install -r /freqtrade/user_data/requirements.txt -q && freqtrade trade --logfile /freqtrade/user_data/logs/freqtrade-challenger-a.log --db-url sqlite:////freqtrade/user_data/tradesv3.challenger-a.sqlite --config /freqtrade/user_data/config.json --config /freqtrade/user_data/config-usd-live.json --config /freqtrade/user_data/config-challenger-a.json --strategy YujiSmartMoneyStrategy"
+
+  freqtrade-challenger-b:
+    image: freqtradeorg/freqtrade:stable
+    container_name: freqtrade-challenger-b
+    restart: "no"
+    entrypoint: ["/bin/sh", "-c"]
+    volumes:
+      - ./user_data:/freqtrade/user_data
+      - ../ai-core/millionaire/state/allocator:/allocator-state
+      - ../ai-core/millionaire/state/learning:/learning-state
+    command:
+      - "pip install -r /freqtrade/user_data/requirements.txt -q && freqtrade trade --logfile /freqtrade/user_data/logs/freqtrade-challenger-b.log --db-url sqlite:////freqtrade/user_data/tradesv3.challenger-b.sqlite --config /freqtrade/user_data/config.json --config /freqtrade/user_data/config-usd-live.json --config /freqtrade/user_data/config-challenger-b.json --strategy YujiFluidStrategy"

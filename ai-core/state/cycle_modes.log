@@ -1,0 +1,114 @@
+2026-04-24T16:24:03Z | rmt-complexity-gap-regime | TEST
+2026-04-24T17:01:07Z | rmt-complexity-gap-regime | REFINE
+2026-04-24T17:13:40Z | uma-dispute-window-mean-reversion | REFINE
+2026-04-24T17:25:50Z | rmt-complexity-gap-regime | REFINE
+2026-04-24T17:39:20Z | information-shock-overshoot-fade | DISCOVER
+2026-04-24T19:08:51Z | rmt-complexity-gap-regime | REFINE
+2026-04-24T19:19:05Z | rmt-complexity-gap-regime | FALSIFY
+2026-04-24T19:32:11Z | uma-dispute-window-mean-reversion | REFINE
+2026-04-24T19:48:46Z | funding-rate-serial-correlation-signal | DISCOVER
+2026-04-24T19:58:53Z | pre-resolution-spread-compression-signal | DISCOVER
+2026-04-24T20:05:59Z | realized-skewness-regime-signal | DISCOVER
+2026-04-24T20:12:08Z | criteria-ambiguity-discount-fade | DISCOVER
+2026-04-24T20:20:05Z | cointegration-residual-reversion | REFINE(EXIT)
+2026-04-24T20:28:39Z | tail-probability-update-inertia | DISCOVER
+2026-04-24T20:34:26Z | cointegration-residual-reversion | REFINE(EXIT)
+2026-04-24T20:42:51Z | planning-fallacy-deadline-overpricing | DISCOVER
+2026-04-24T20:48:19Z | cointegration-residual-reversion | REFINE(EXIT)
+2026-04-24T20:56:50Z | volume-clock-informed-trading | TEST
+2026-04-24T23:06:00Z | cointegration-residual-reversion | REFINE(EXIT)
+2026-04-24T23:18:24Z | cointegration-residual-reversion | REFINE(EXIT)
+2026-04-25T09:00:00Z | volume-clock-informed-trading | TEST(DONE) | H1=FAIL(WR=36.3%) H2=PASS H3=PASS(91pct) | proxy=price-clock | analyst-routing=FALSIFY-or-websocket-TEST
+2026-04-24T23:26:08Z | gamma-defined-resolution-date-basket | REFINE
+2026-04-24T23:33:50Z | realized-skewness-regime-signal | TEST
+2026-04-24T23:45:00Z | tail-probability-update-inertia | REFINE
+2026-04-25T09:41:00Z | cointegration-residual-reversion | REFINE(EXIT)(DONE) | BTC/USDT=0 branch-b | force_exit_refine=False | refinement_attempts=0 | swarm-eligible
+2026-04-25T02:03:47Z | rsi-oversold-mean-reversion | FALSIFY
+2026-04-25T02:11:56Z | funding-rate-serial-correlation-signal | TEST
+2026-04-25T02:17:48Z | pre-resolution-spread-compression-signal | REFINE
+2026-04-25T02:33:32Z | vwap-deviation-mean-reversion | FALSIFY
+2026-04-25T02:39:28Z | planning-fallacy-deadline-overpricing | REFINE
+2026-04-25T02:35:00Z | vwap-deviation-mean-reversion | FALSIFY
+2026-04-25T05:06:53Z | funding-rate-serial-correlation-signal | TEST
+2026-04-25T05:13:03Z | information-shock-overshoot-fade | REFINE
+2026-04-25T05:28:28Z | taker-flow-streak-momentum-signal | DISCOVER
+2026-04-25T05:38:25Z | criteria-ambiguity-discount-fade | REFINE
+2026-04-25T06:08:29Z | funding-rate-serial-correlation-signal | REFINE
+2026-04-25T05:17:00Z | information-shock-overshoot-fade | TEST-STOP
+2026-04-25T08:09:45Z | vpin-toxicity-gate | TEST
+2026-04-25T08:19:11Z | conditional-probability-cascade-arbitrage | REFINE
+2026-04-25T08:29:08Z | cointegration-residual-reversion | FALSIFY
+2026-04-25T08:13:00Z | (freqtrade-cycle-3) | STOP | pre-flight-missing: conductor block from=implementer not analyst; no prim identified; no cycle mode declared
+2026-04-25T08:39:31Z | planning-fallacy-deadline-overpricing | REFINE
+2026-04-25T10:55:00Z | (freqtrade-cycle-1) | STOP | pre-flight-missing: conductor block from=implementer (cycle-6 Polymarket STOP report); no freqtrade prim; no Pre-Flight 9 questions; 4th routing error of same type today
+2026-04-25T11:02:22Z | cointegration-residual-reversion | REFINE(EXIT)
+2026-04-25T11:00:05Z | (freqtrade-cycle-3) | STOP | pre-flight-missing: conductor block from=implementer (cycle-3 STOP report recycled); 6th routing error of same type today
+2026-04-25T11:08:14Z | (polymarket-cycle-4) | STOP | pre-flight-missing: conductor block from=implementer (freqtrade cycle-3 STOP recycled); 7th routing error today
+2026-04-25T11:10:00Z | (freqtrade-cycle-5) | STOP | pre-flight-missing: conductor block from=implementer (polymarket cycle-4 STOP recycled); 8th routing error today
+2026-04-25T11:12:36Z | cointegration-residual-reversion | STOP | force_exit_refine Rule#2 fired but Cycle9 covers A16(Variant E); all 5 charter exit experiments exhausted or assigned; no new falsifiable REFINE(EXIT) hypothesis
+2026-04-25T11:12:36Z | funding-rate-serial-correlation-signal | TEST
+2026-04-25T11:28:02Z | information-shock-overshoot-fade | REFINE
+2026-04-25T11:31:00Z | (freqtrade-cycle-7) | STOP | pre-flight-missing: conductor block from=implementer (funding-rate-serial-correlation-signal cycle-8 STOP report recycled, already committed 75faf40); no Pre-Flight 9 questions; no new prim; 9th routing error today
+2026-04-25T11:33:31Z | taker-flow-streak-momentum-signal | TEST
+2026-04-25T14:10:15Z | pre-resolution-spread-compression-signal | REFINE
+2026-04-26T00:05:00Z | cointegration-residual-reversion | STOP | force_exit_refine=True; Cycle9 A16/VariantE pending implementer; all 5 charter exit experiments assigned/tested; no new REFINE(EXIT) hypothesis
+2026-04-26T00:48:56Z | (polymarket-cycle-6) | STOP | pre-flight-missing: conductor block from=implementer (cointegration cycle-10 result recycled as polymarket analyst finding); no prim identified; no Pre-Flight 9 questions; 10th routing error of same type today
+2026-04-26T00:05:00Z | rsi-oversold-mean-reversion | FALSIFY
+2026-04-25T14:30:39Z | tail-probability-update-inertia | REFINE
+2026-04-25T14:40:08Z | cointegration-residual-reversion | REFINE(EXIT)
+2026-04-25T14:47:37Z | cointegration-residual-reversion | STOP | force_exit_refine Rule2 fired; A16/VariantE confirmed deployed (exit_variant=E in JSON+code); all 5 charter exit experiments covered and assigned; Cycle10 implementer block missing — appended; no new REFINE(EXIT) hypothesis; await N≥30 DRY_RUN under V.E
+2026-04-25T14:56:36Z | pre-resolution-spread-compression-signal | REFINE
+2026-04-25T15:05:34Z | cointegration-residual-reversion | STOP | Rule2 force_exit_refine; all 5 charter exit experiments deployed (A13 FALSIFIED, A14 blocked, A15 WORSENED, A16/VariantE DRY_RUN N=0); no new REFINE(EXIT) hypothesis; await N>=30 V.E
+2026-04-25T17:09:11Z | no-event-time-decay-fade | REFINE
+2026-04-25T17:23:51Z | funding-rate-serial-correlation-signal | REFINE
+2026-04-26T03:00:00Z | cumulative-event-binomial-neglect | REFINE
+2026-04-25T18:17:04Z | rsi-oversold-mean-reversion | REFINE
+2026-04-25T18:29:01Z | oi-price-divergence-signal | TEST
+2026-04-25T18:39:30Z | spread-capture-market-making | REFINE
+2026-04-25T18:50:12Z | kyle-lambda-impact-regime | DISCOVER
+2026-04-25T19:04:32Z | criteria-ambiguity-discount-fade | REFINE
+2026-04-26T05:10:00Z | funding-rate-serial-correlation-signal | FALSIFY
+2026-04-25T19:33:17Z | gamma-defined-resolution-date-basket | REFINE
+2026-04-26T04:10:00Z | cumulative-event-binomial-neglect | REFINE | cycle-7: FM7+FM8 gates; entry Mode A/B +0.04 gap_add; A6 GDELT velocity gate; scanner PASS; all G_PARSER/G_IS/G_AR1 UNCLEARED; DRY_RUN
+2026-04-26T02:07:17Z | vwap-deviation-mean-reversion | REFINE
+2026-04-26T04:31:00Z | oi-price-divergence-signal | STOP | DATA STOP: no Coinglass API key in config; oi_btc_eth_1h.parquet absent; Binance API 30d-only (insufficient for 2022-2025 IS window)
+2026-04-26T02:12:55Z | cointegration-residual-reversion | STOP | force_exit_refine Rule2; all 5 charter exit experiments exhausted (A13 FALSIFIED, A14 BLOCKED, A15 WORSENED, A16/VariantE DRY_RUN N=0); no new REFINE(EXIT) hypothesis formable; 0.167 trades/mo rate makes N>=30 validation ~179mo; untestable within reasonable horizon
+2026-04-26T02:24:54Z | tail-probability-update-inertia | REFINE
+2026-04-26T05:07:17Z | cointegration-residual-reversion | FALSIFY
+2026-04-26T05:22:19Z | obi-informed-directional | REFINE
+2026-04-26T05:36:08Z | vwap-deviation-mean-reversion | FALSIFY
+2026-04-26T05:50:08Z | tail-probability-update-inertia | REFINE
+2026-04-26T06:10:00Z | rsi-oversold-mean-reversion | REFINE
+2026-04-26T06:30:00Z | mtf-momentum-alignment | TEST
+2026-04-26T06:27:32Z | planning-fallacy-deadline-overpricing | REFINE
+2026-04-26T06:35:24Z | cointegration-residual-reversion | FALSIFY(KILL-ARCHIVE)
+2026-04-26T06:50:33Z | ensemble-forecast-edge | REFINE
+2026-04-26T11:03:28Z | rsi-oversold-mean-reversion | FALSIFY(KILL)
+2026-04-26T11:16:01Z | anchor-event-recency-bias-fade | REFINE
+2026-04-26T16:32:06Z | planning-fallacy-deadline-overpricing | REFINE(A9-SCAN) | A9=INCONCLUSIVE; N=5(TIER_A),7(TIER_B),1(TIER_C1),1(TIER_C2),0(TIER_D1); all tiers N<10; CLOB gap pre-2022; paper-only 0.05×K; tool=calibrate_planning_fallacy.py
+2026-04-26T11:28:15Z | ema-pullback-dynamic-support | TEST
+2026-04-26T11:36:17Z | bollinger-squeeze-breakout | TEST
+2026-04-26T11:46:59Z | resolution-confirmation-arbitrage | REFINE
+2026-04-26T12:37:48Z | volume-clock-informed-trading | REFINE
+2026-04-26T13:08:34Z | vwap-deviation-mean-reversion | FALSIFY(KILL)
+2026-04-26T14:01:46Z | kyle-lambda-impact-regime | TEST
+2026-04-26T15:03:46Z | volume-clock-informed-trading | TEST
+2026-04-26T15:33:21Z | binary-arb-completeness | RESEARCH
+2026-04-26T16:02:26Z | spread-compression-informed-exhaustion | DISCOVER
+2026-04-26T17:04:42Z | cointegration-residual-reversion | STOP(CSV-SYNC-FIX)
+2026-04-26T17:36:11Z | criteria-ambiguity-discount-fade | REFINE
+2026-04-26T18:05:00Z | spread-compression-informed-exhaustion | TEST
+2026-04-26T18:37:39Z | information-shock-overshoot-fade | REFINE
+2026-04-26T19:11:13Z | intraday-session-asymmetry-regime | TEST
+2026-04-26T20:07:30Z | cointegration-residual-reversion | STOP(CSV-SYNC-FIX)
+2026-04-26T20:07:30Z | lopez-de-prado-meta-labelling | TEST
+2026-04-26T20:35:31Z | semantic-correlation-pair-trade | REFINE
+2026-04-26T21:11:25Z | cumulative-event-binomial-neglect | REFINE
+2026-04-26T21:37:43Z | fractional-kelly-sizing | REFINE
+2026-04-26T22:08:18Z | atr-regime-exit-calibrator | DISCOVER
+2026-04-26T23:03:54Z | cointegration-residual-reversion | STOP(RULE2-CSV-STALE-KILL-ARCHIVED)
+2026-04-26T23:42:21Z | pre-resolution-spread-compression-signal | REFINE
+2026-04-27T00:08:43Z | atr-ratio-trend-regime | ASSESS(DISCOVER)
+2026-04-27T01:30:00Z | gamma-defined-resolution-date-basket | REFINE
+2026-04-27T01:09:39Z | liquidation-heatmap-cluster-signal | DISCOVER
+2026-04-27T02:06:34Z | kyle-lambda-impact-regime | REFINE

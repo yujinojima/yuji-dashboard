@@ -1,0 +1,26 @@
+# Transient runtime state — not source of truth
+state/log.jsonl
+state/status.txt
+state/cycle.txt
+state/budget.json
+state/session-summary.md
+state/cost-model.json
+state/millionaire-decisions.jsonl
+
+# Work-in-flight inbox artifacts (but keep directory scaffolds via .gitkeep)
+state/inbox/**/*.lock
+state/inbox/scout/raw/*.json
+state/inbox/scout/done/*.json
+state/inbox/regime-detector/pending/*.json
+state/inbox/conductor/approved/*.json
+state/inbox/conductor/rejected/*.json
+state/inbox/conductor/archived/
+state/inbox/implementer/selection.json
+state/inbox/implementer/archive/
+state/inbox/validator/pending/*.json
+
+# Raw research output archives (regeneratable)
+knowledge/raw-research/
+
+# Don't ignore .gitkeep placeholders
+!state/inbox/**/.gitkeep

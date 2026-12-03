@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1100" role="img" aria-label="Hero scene — hands on a verandah, morning light, jar and teacup">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FAF6EC"/>
+      <stop offset=".45" stop-color="#F4EDE0"/>
+      <stop offset="1" stop-color="#E8DFC8"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D6CDB9"/>
+      <stop offset="1" stop-color="#C9B89A"/>
+    </linearGradient>
+    <pattern id="boards2" width="900" height="60" patternUnits="userSpaceOnUse">
+      <rect width="900" height="60" fill="url(#floor)"/>
+      <line x1="0" y1="59.5" x2="900" y2="59.5" stroke="#8B7A5E" stroke-opacity=".3"/>
+    </pattern>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="8"/>
+      <feOffset dx="4" dy="12" result="off"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".2"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <radialGradient id="sun" cx=".15" cy=".2" r=".4">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".9"/>
+      <stop offset=".5" stop-color="#FAF6EC" stop-opacity=".4"/>
+      <stop offset="1" stop-color="#FAF6EC" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="900" height="1100" fill="url(#sky)"/>
+  <!-- warm morning light -->
+  <rect width="900" height="1100" fill="url(#sun)"/>
+  <!-- verandah post silhouette left -->
+  <rect x="30" y="0" width="40" height="1100" fill="#C9B89A" opacity=".45"/>
+  <!-- eucalyptus leaves top-right -->
+  <g transform="translate(720 60) rotate(25)" opacity=".7">
+    <line x1="0" y1="0" x2="0" y2="260" stroke="#3F5A3F" stroke-width="3"/>
+    <g fill="#5A7A5A">
+      <ellipse cx="-22" cy="40" rx="22" ry="9" transform="rotate(-30 -22 40)"/>
+      <ellipse cx="22" cy="70" rx="22" ry="9" transform="rotate(30 22 70)"/>
+      <ellipse cx="-22" cy="100" rx="22" ry="9" transform="rotate(-30 -22 100)"/>
+      <ellipse cx="22" cy="130" rx="22" ry="9" transform="rotate(30 22 130)"/>
+      <ellipse cx="-22" cy="160" rx="22" ry="9" transform="rotate(-30 -22 160)"/>
+      <ellipse cx="22" cy="190" rx="22" ry="9" transform="rotate(30 22 190)"/>
+    </g>
+  </g>
+  <!-- wooden table -->
+  <rect y="650" width="900" height="450" fill="url(#boards2)"/>
+  <rect y="630" width="900" height="24" fill="#8B7A5E" opacity=".25"/>
+  <!-- linen runner -->
+  <g transform="translate(80 720)" filter="url(#shadow)">
+    <rect width="740" height="310" fill="#FAF6EC"/>
+    <line x1="0" y1="18" x2="740" y2="18" stroke="#D6CDB9" stroke-dasharray="3 6"/>
+    <line x1="0" y1="292" x2="740" y2="292" stroke="#D6CDB9" stroke-dasharray="3 6"/>
+  </g>
+  <!-- teacup and saucer -->
+  <g transform="translate(170 810)" filter="url(#shadow)">
+    <ellipse cx="90" cy="90" rx="110" ry="22" fill="#EDE4CF" stroke="#D6CDB9"/>
+    <ellipse cx="90" cy="86" rx="100" ry="18" fill="#FAF6EC"/>
+    <!-- cup -->
+    <ellipse cx="90" cy="30" rx="56" ry="16" fill="#FAF6EC" stroke="#D6CDB9"/>
+    <path d="M34 30 Q40 110 90 110 Q140 110 146 30 Z" fill="#FAF6EC" stroke="#D6CDB9"/>
+    <ellipse cx="90" cy="30" rx="50" ry="12" fill="#A67B5B"/>
+    <ellipse cx="90" cy="30" rx="40" ry="8" fill="#8B6F4E" opacity=".6"/>
+    <!-- handle -->
+    <path d="M146 50 Q180 60 170 100 Q160 90 140 90" fill="none" stroke="#D6CDB9" stroke-width="5"/>
+    <!-- steam -->
+    <g fill="none" stroke="#5A7A5A" stroke-width="2" opacity=".35" stroke-linecap="round">
+      <path d="M60 -20 Q70 -60 60 -100 Q50 -140 70 -180"/>
+      <path d="M90 -30 Q100 -70 90 -110 Q80 -150 100 -190"/>
+      <path d="M120 -20 Q130 -60 120 -100 Q110 -140 130 -180"/>
+    </g>
+  </g>
+  <!-- marmalade jar with grip -->
+  <g transform="translate(520 740)" filter="url(#shadow)">
+    <rect x="0" y="60" width="180" height="240" rx="14" fill="#5A7A5A"/>
+    <rect x="0" y="60" width="180" height="60" fill="#3F5A3F"/>
+    <rect x="12" y="135" width="156" height="80" fill="#FAF6EC" opacity=".92"/>
+    <text x="90" y="185" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="18" fill="#2A2A28" font-weight="500">marmalade</text>
+    <rect x="-12" y="40" width="204" height="30" rx="6" fill="#2A2A28"/>
+    <!-- hand with grip -->
+    <g fill="#E8C9A5" stroke="#C9A882" stroke-width="2">
+      <ellipse cx="-40" cy="75" rx="28" ry="16" transform="rotate(-15 -40 75)"/>
+      <path d="M-68 70 Q-60 60 -40 60 Q-20 62 -12 75 Q-20 90 -40 92 Q-60 90 -68 80 Z"/>
+    </g>
+    <!-- soft-grip jar opener ring -->
+    <ellipse cx="90" cy="55" rx="110" ry="14" fill="none" stroke="#2A2A28" stroke-width="10" opacity=".9"/>
+  </g>
+  <!-- subtle morning light streak -->
+  <path d="M0 0 L300 1100 L0 1100 Z" fill="#FFFFFF" opacity=".08"/>
+</svg>

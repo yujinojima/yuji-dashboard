@@ -1,0 +1,38 @@
+NEXT TRIGGER — read this first when you wake.
+
+## The one manual step that unblocks everything:
+
+1. Open polymarket.com with VPN on (non-AU exit)
+2. Navigate to ANY market (even a random one)
+3. Click BUY, enter a minimum-size position on either side ($1-5)
+4. Confirm the trade via your MetaMask
+
+This ONE UI-initiated trade causes Polymarket to auto-set the CTF contract allowances (the invisible approval layer). After that, the CLOB API can auto-trade for us. Without this step, every autonomous trade attempt returns "allowance: 0" regardless of balance.
+
+## Why this is the bottleneck
+
+- You have $43.44 USDC at your Polymarket balance (Coinbase onramp)
+- Balance is visible via CLOB API when signed as sig_type=1, funder=your EOA
+- But CTF contract allowances are zero — Polymarket's UI sets these on first click-to-trade
+- Our Python bot can't approve contracts without MATIC for gas, and you have no MATIC at the signer
+
+## After you do the UI click:
+
+The bot will auto-detect cleared allowances on next `signal_scorer` run (hourly) and resume. First autonomous trade should fire within 2 hours of the allowance click if any opportunity in `state/TOP_20.md` meets edge + size gates.
+
+## State snapshot (as of 2026-04-24 ~04:15 UTC):
+
+- Balance: $43.44 USDC (Polymarket-held, pre-allowance)
+- Active cron loops: 6 (all zero-token) — market_snapshotter, scan_fresh_listings, scan_weather_live, rank_opportunities, whale_shadower, signal_scorer, prim_calibrator
+- Paused cron loops: tradepractice/watchdog, millionaire/watchdog (Claude-token-burning, zero decisions produced in 5 weeks)
+- Running processes: polymarket-bot dry-run (weather prim + Refinement 1), 3 freqtrade containers (dry-run)
+- Risk caps: $5/trade, 3 concurrent positions max, $15 daily loss stop
+- Current best opportunity: Seoul 21°C above on April 25, BUY NO @ ~$0.15 (edge 83%)
+
+## Dashboard quick check (2 min):
+
+```bash
+cat /home/yuji/Desktop/Yuji Project/polymarket-bot/state/TOP_20.md
+cat /home/yuji/Desktop/Yuji Project/polymarket-bot/state/HOT.md
+tail -20 /home/yuji/Desktop/Yuji Project/polymarket-bot/state/whale_shadow_signals.jsonl
+```
