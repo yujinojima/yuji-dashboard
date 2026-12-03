@@ -18,3 +18,39 @@ gcal-token.json
 
 # harness: per-machine agent symlinks (ai-core/harness/install.sh linux)
 .claude/agents/
+
+# --- build artifacts and caches ---
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+.playwright-mcp/
+
+# --- runtime logs and state ---
+ai-core/logs/
+ai-core/millionaire/cron.log
+
+# --- sibling project checkouts ---
+# Each of these is its own git repository or large working set, and is not part
+# of this history. Keeping them out is what stops `git status` at the workspace
+# root from offering to commit ~25 GB, including other repos as broken gitlinks.
+/ALLOK8R/
+/YujiElectron/
+/aera-clan/
+/aera-shopify/
+/parallax-studios/
+/parallax-studios-worktrees/
+/ynojima-mk5/
+/yujinojimasite/
+/social-media-manager/
+/polymarket-bot/
+/polymarket-bot.zip
+/project-yula/
+/project-crypto-automation/
+/monash-research/
+/obsidian_trade_journals/
+/content-edits/
+/data/
+
+# freqtrade generated backtest output
+freqtrade/user_data/backtest_results/
