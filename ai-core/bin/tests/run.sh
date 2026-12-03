@@ -364,6 +364,33 @@ test_dispatch_reuses_existing_pane() {
   assert_eq "$n2" "2"
 }
 
+test_dispatch_reuse_delivers_brief_as_bracketed_paste() {
+  local d out cap; dispatch_env; trap 'tmux -L "$SOCK" kill-server 2>/dev/null' EXIT
+  # A pane whose process is genuinely named `claude` and which copies its stdin
+  # to a file, so we can see exactly what the reuse path types into it.
+  # It also enables bracketed-paste mode (DECSET 2004) the way a real TUI does:
+  # tmux only brackets a paste when the receiving app has asked for it.
+  d="$(mktemp -d)"; mkdir -p "$d/bin"; cp /bin/cat "$d/bin/claude"
+  cat > "$d/tui" <<TUI
+#!/usr/bin/env bash
+printf '\033[?2004h'
+exec "$d/bin/claude" > "$d/pane-input"
+TUI
+  chmod +x "$d/tui"
+  tmux -L "$SOCK" split-window -t yuji:floor -d "exec $d/tui" 2>/dev/null
+  tmux -L "$SOCK" set-option -p -t yuji:floor.1 @project alpha 2>/dev/null
+  sleep 1
+  td alpha "ship the billing page" >/dev/null
+  sleep 1
+  cap="$(cat "$d/pane-input" 2>/dev/null)"
+  # The brief is multi-line. Delivered as bare keystrokes, each newline is an
+  # Enter and the TUI submits the brief a line at a time. Bracketed paste
+  # (ESC[200~ … ESC[201~) is what makes the newlines literal text.
+  assert_contains "$cap" "$(printf '\033[200~')"
+  assert_contains "$cap" "**Goal:** ship the billing page"
+  assert_contains "$cap" "**Priority:**"
+}
+
 test_dispatch_refuses_send_to_dead_claude() {
   local out rc=0 cap; dispatch_env; trap 'tmux -L "$SOCK" kill-server 2>/dev/null' EXIT
   # A pane claimed by alpha that is now a bare shell — i.e. claude exited under

@@ -112,7 +112,13 @@ if [ -n "$pane" ] && [ -z "$fresh" ]; then
       exit 1
       ;;
   esac
-  yt send-keys -t "$pane" -l -- "$text"
+  # Bracketed paste, not send-keys: the brief is multi-line, and bare keystrokes
+  # would make every newline an Enter — the TUI would submit the brief one line
+  # at a time. -p wraps it so the newlines stay literal text; -d drops the
+  # buffer afterwards so briefs don't pile up in tmux's paste history.
+  buf="tron-dispatch-$$"
+  printf '%s' "$text" | yt load-buffer -b "$buf" - || exit 1
+  yt paste-buffer -b "$buf" -t "$pane" -p -d || exit 1
   yt send-keys -t "$pane" Enter
 else
   spool_dir="$root/ai-core/logs/dispatch-spool"
