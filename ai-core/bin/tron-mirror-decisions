@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Run the decision mirror against the real claude-mem db and the real vault,
+# then commit and push the vault if anything changed.
+#
+#   tron-mirror-decisions [--since YYYY-MM-DD] [--all]
+#
+# The vault is its own git repo with a GitHub remote, which is how the phone
+# and the Mac see new notes without anyone doing anything.
+HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/lib.sh"
+
+DB="${CLAUDE_MEM_DB:-$HOME/.claude-mem/claude-mem.db}"
+VAULT="${YUJI_VAULT:-$(yuji_root)/obsidian_trade_journals}"
+
+[ -f "$DB" ]    || { echo "tron-mirror-decisions: no claude-mem db at $DB" >&2; exit 1; }
+[ -d "$VAULT" ] || { echo "tron-mirror-decisions: no vault at $VAULT" >&2; exit 1; }
+
+out="$(python3 "$HERE/mirror-decisions.py" --db "$DB" --vault "$VAULT" "$@")" || exit 1
+echo "$out"
+
+case "$out" in
+  "0 written"*) exit 0 ;;   # nothing changed: leave the vault's history alone
+esac
+
+if [ -n "$(git -C "$VAULT" status --porcelain Decisions 2>/dev/null)" ]; then
+  git -C "$VAULT" add Decisions || exit 1
+  git -C "$VAULT" commit -q -m "chore(decisions): mirror from claude-mem ($out)" || exit 1
+  if [ -z "${TRON_MIRROR_NO_PUSH:-}" ]; then
+    git -C "$VAULT" push -q 2>/dev/null \
+      || echo "tron-mirror-decisions: committed locally; push failed (offline?)" >&2
+  fi
+fi

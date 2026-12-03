@@ -535,6 +535,187 @@ test_status_skips_unreadable_worktree_path() {
   assert_contains "$out" "worktree missing"
 }
 
+# ---------- Task 6: decision mirror ----------
+
+# Builds a fixture claude-mem db with the real column set. Rows are given as
+# python literals on stdin: (project, type, title, subtitle, facts, created_at)
+mk_memdb() { # dbpath  <<< rows
+  python3 - "$1" <<'PY'
+import sqlite3, sys
+db = sys.argv[1]
+c = sqlite3.connect(db)
+c.execute("""CREATE TABLE observations (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, memory_session_id TEXT, project TEXT,
+  text TEXT, type TEXT, title TEXT, subtitle TEXT, facts TEXT, narrative TEXT,
+  concepts TEXT, files_read TEXT, files_modified TEXT, prompt_number INTEGER,
+  discovery_tokens INTEGER, created_at TEXT, created_at_epoch INTEGER,
+  content_hash TEXT, generated_by_model TEXT, relevance_count INTEGER)""")
+rows = [
+  ("YujiProject","decision","Chose Option B for panels",
+   "Phone sees tron only","[\"Option B chosen.\",\"Phone: tron only.\"]","2026-12-03T22:21:25.495Z"),
+  ("YujiProject","decision","Payout structure decided",
+   "Flat referral fee","[\"Flat fee over tiers.\"]","2026-12-04T08:32:00.000Z"),
+  ("YujiProject","discovery","Some discovery",
+   "not a decision","[\"irrelevant\"]","2026-12-04T08:33:00.000Z"),
+]
+for p,t,ti,su,fa,ca in rows:
+    c.execute("INSERT INTO observations (project,type,title,subtitle,facts,created_at)"
+              " VALUES (?,?,?,?,?,?)", (p,t,ti,su,fa,ca))
+c.commit(); c.close()
+PY
+}
+
+mirror() { # db vault [args...]
+  local db="$1" vault="$2"; shift 2
+  python3 "$B/mirror-decisions.py" --db "$db" --vault "$vault" "$@" 2>&1
+}
+
+notes_in() { find "$1/Decisions" -name '*.md' ! -name 'Index.md' 2>/dev/null | wc -l | tr -d ' '; }
+
+test_mirror_writes_one_note_per_decision() {
+  local d db v; d="$(mktemp -d)"; db="$d/mem.db"; v="$d/a space/vault"
+  mkdir -p "$v"; mk_memdb "$db"
+  mirror "$db" "$v" --all >/dev/null
+  assert_eq "$(notes_in "$v")" "2"
+}
+
+test_mirror_note_has_mem_id_frontmatter() {
+  local d db v f; d="$(mktemp -d)"; db="$d/mem.db"; v="$d/vault"
+  mkdir -p "$v"; mk_memdb "$db"
+  mirror "$db" "$v" --all >/dev/null
+  f="$(find "$v/Decisions" -name '*.md' ! -name 'Index.md' | head -1)"
+  assert_contains "$(cat "$f")" "mem_id:"
+}
+
+test_mirror_renders_facts_as_list() {
+  local d db v body; d="$(mktemp -d)"; db="$d/mem.db"; v="$d/vault"
+  mkdir -p "$v"; mk_memdb "$db"
+  mirror "$db" "$v" --all >/dev/null
+  body="$(cat "$v/Decisions/YujiProject/"*chose-option-b*.md)"
+  assert_contains "$body" "- Option B chosen."
+  assert_contains "$body" "- Phone: tron only."
+}
+
+test_mirror_is_idempotent() {
+  local d db v out2 sum1 sum2; d="$(mktemp -d)"; db="$d/mem.db"; v="$d/vault"
+  mkdir -p "$v"; mk_memdb "$db"
+  mirror "$db" "$v" --all >/dev/null
+  sum1="$(tree_sum "$v")"
+  out2="$(mirror "$db" "$v" --all)"
+  sum2="$(tree_sum "$v")"
+  assert_contains "$out2" "0"
+  assert_eq "$sum2" "$sum1"
+}
+
+test_mirror_index_is_newest_first() {
+  local d db v first; d="$(mktemp -d)"; db="$d/mem.db"; v="$d/vault"
+  mkdir -p "$v"; mk_memdb "$db"
+  mirror "$db" "$v" --all >/dev/null
+  first="$(grep -n 'payout\|option-b' "$v/Decisions/YujiProject/Index.md" | head -1)"
+  assert_contains "$first" "payout"   # 2026-12-04 row precedes the 2026-12-03 row
+}
+
+test_mirror_slug_collision_gets_suffix() {
+  local d db v n; d="$(mktemp -d)"; db="$d/mem.db"; v="$d/vault"
+  mkdir -p "$v"
+  python3 - "$db" <<'PY'
+import sqlite3, sys
+c = sqlite3.connect(sys.argv[1])
+c.execute("""CREATE TABLE observations (id INTEGER PRIMARY KEY AUTOINCREMENT,
+  project TEXT, type TEXT, title TEXT, subtitle TEXT, facts TEXT, created_at TEXT)""")
+for i in (1,2):
+    c.execute("INSERT INTO observations (project,type,title,subtitle,facts,created_at)"
+              " VALUES ('P','decision','Same Title','s','[\"f\"]','2026-12-04T0%d:00:00Z')" % i)
+c.commit(); c.close()
+PY
+  mirror "$db" "$v" --all >/dev/null
+  n="$(notes_in "$v")"
+  assert_eq "$n" "2"
+  [ -f "$v/Decisions/P/2026-12-04-same-title.md" ]   || { flag; echo "    base slug missing"; }
+  [ -f "$v/Decisions/P/2026-12-04-same-title-2.md" ] || { flag; echo "    -2 suffix missing"; }
+  return 0
+}
+
+test_mirror_slug_strips_path_separators() {
+  local d db v; d="$(mktemp -d)"; db="$d/mem.db"; v="$d/vault"
+  mkdir -p "$v"
+  python3 - "$db" <<'PY'
+import sqlite3, sys
+c = sqlite3.connect(sys.argv[1])
+c.execute("""CREATE TABLE observations (id INTEGER PRIMARY KEY AUTOINCREMENT,
+  project TEXT, type TEXT, title TEXT, subtitle TEXT, facts TEXT, created_at TEXT)""")
+c.execute("INSERT INTO observations (project,type,title,subtitle,facts,created_at)"
+          " VALUES ('P','decision','a/b: c','s','[\"f\"]','2026-12-04T01:00:00Z')")
+c.commit(); c.close()
+PY
+  mirror "$db" "$v" --all >/dev/null
+  assert_eq "$(notes_in "$v")" "1"
+  [ -d "$v/Decisions/P/a" ] && { flag; echo "    slug created a subdirectory"; }
+  return 0
+}
+
+test_mirror_slug_handles_unicode() {
+  local d db v f; d="$(mktemp -d)"; db="$d/mem.db"; v="$d/vault"
+  mkdir -p "$v"
+  python3 - "$db" <<'PY'
+import sqlite3, sys
+c = sqlite3.connect(sys.argv[1])
+c.execute("""CREATE TABLE observations (id INTEGER PRIMARY KEY AUTOINCREMENT,
+  project TEXT, type TEXT, title TEXT, subtitle TEXT, facts TEXT, created_at TEXT)""")
+c.execute("INSERT INTO observations (project,type,title,subtitle,facts,created_at)"
+          " VALUES ('P','decision','決定 jiyu','s','[\"f\"]','2026-12-04T01:00:00Z')")
+c.commit(); c.close()
+PY
+  mirror "$db" "$v" --all >/dev/null
+  f="$(find "$v/Decisions" -name '*.md' ! -name 'Index.md' | head -1)"
+  assert_eq "$(basename "$f" | LC_ALL=C grep -c '^[a-zA-Z0-9.-]*$')" "1"
+  assert_contains "$(cat "$f")" "jiyu"
+}
+
+test_mirror_opens_db_readonly() {
+  local d db v rc=0; d="$(mktemp -d)"; db="$d/mem.db"; v="$d/vault"
+  mkdir -p "$v"; mk_memdb "$db"; chmod 444 "$db"
+  mirror "$db" "$v" --all >/dev/null || rc=$?
+  assert_eq "$rc" 0
+  assert_eq "$(notes_in "$v")" "2"
+}
+
+test_mirror_tolerates_wal_writer() {
+  local d db v out rc=0; d="$(mktemp -d)"; db="$d/mem.db"; v="$d/vault"
+  mkdir -p "$v"; mk_memdb "$db"
+  # Hold an open write transaction in WAL mode for the duration of the run.
+  python3 - "$db" <<'PY' &
+import sqlite3, sys, time
+c = sqlite3.connect(sys.argv[1], isolation_level=None)
+c.execute("PRAGMA journal_mode=WAL")
+c.execute("BEGIN IMMEDIATE")
+c.execute("INSERT INTO observations (project,type,title,created_at)"
+          " VALUES ('P','decision','held','2026-12-04T02:00:00Z')")
+time.sleep(3)
+c.execute("ROLLBACK"); c.close()
+PY
+  sleep 1
+  out="$(mirror "$db" "$v" --all)" || rc=$?
+  wait
+  assert_eq "$rc" 0
+  assert_not_contains "$out" "database is locked"
+}
+
+test_decide_writes_manual_tagged_note() {
+  local d v out f; d="$(mktemp -d)"; v="$d/vault"; mkdir -p "$v"
+  out="$(YUJI_VAULT="$v" "$B/tron-decide" "Went with grouped sessions" "zoom is window-level" --project P 2>&1)"
+  f="$(find "$v/Decisions" -name '*.md' ! -name 'Index.md' | head -1)"
+  assert_contains "$(cat "$f" 2>/dev/null)" "manual"
+}
+
+test_mirror_since_filters_by_date() {
+  local d db v out; d="$(mktemp -d)"; db="$d/mem.db"; v="$d/vault"
+  mkdir -p "$v"; mk_memdb "$db"
+  out="$(mirror "$db" "$v" --since 2099-01-01)"
+  assert_eq "$(notes_in "$v")" "0"
+  assert_contains "$out" "0"
+}
+
 # ---------- run ----------
 
 for t in $(declare -F | awk '{print $3}' | grep '^test_'); do run_test "$t"; done

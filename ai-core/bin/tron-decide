@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Record a decision the mirror wouldn't have caught, in the same note shape.
+#
+#   tron-decide "<title>" "<the reasoning>" [--project <name>]
+#
+# claude-mem captures decisions automatically; this is the manual escape hatch
+# for something worth keeping that it missed. Notes are tagged `manual` so the
+# two sources stay distinguishable in the vault.
+HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/lib.sh"
+
+title=""; body=""; project="YujiProject"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --project) project="$2"; shift 2 ;;
+    -*) echo "tron-decide: unknown option '$1'" >&2; exit 2 ;;
+    *)  if   [ -z "$title" ]; then title="$1"
+        elif [ -z "$body" ];  then body="$1"
+        else echo "tron-decide: unexpected argument '$1'" >&2; exit 2
+        fi
+        shift ;;
+  esac
+done
+
+if [ -z "$title" ]; then
+  echo 'usage: tron-decide "<title>" "<reasoning>" [--project <name>]' >&2
+  exit 2
+fi
+
+vault="${YUJI_VAULT:-$(yuji_root)/obsidian_trade_journals}"
+[ -d "$vault" ] || { echo "tron-decide: no vault at $vault" >&2; exit 1; }
+
+# Reuses mirror-decisions.py's slug, collision and write rules so a manual note
+# is shaped identically to a mirrored one.
+python3 - "$HERE" "$vault" "$project" "$title" "$body" <<'PY'
+import datetime, importlib.util, os, sys
+
+here, vault, project, title, body = sys.argv[1:6]
+
+spec = importlib.util.spec_from_file_location(
+    "mirror", os.path.join(here, "mirror-decisions.py"))
+mirror = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mirror)
+
+date = datetime.date.today().isoformat()
+safe_project = "".join(
+    c if (c.isalnum() or c in " ._-") else "-" for c in project
+).strip() or "unknown"
+folder = os.path.join(vault, "Decisions", safe_project)
+os.makedirs(folder, exist_ok=True)
+
+slug = mirror.slugify(title)
+mem_id = "manual-%s-%s" % (date, slug)
+path = mirror.target_path(folder, date, slug, mem_id)
+
+content = mirror.FRONTMATTER.format(
+    project=project, date=date, mem_id=mem_id, extra_tags=", manual")
+content += "\n# %s\n" % title
+if body:
+    content += "\n%s\n" % body
+content += "\n[[Index|All %s decisions]]\n" % project
+
+print("written" if mirror.write_if_changed(path, content) else "unchanged")
+print(path)
+PY
