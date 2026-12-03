@@ -13,9 +13,16 @@ import {
   parseCommand,
   handleCommand,
   setTaskRunner,
+  setParallaxFeatureRunner,
+  setProductionPushRunner,
   setLastError,
 } from './telegram-commands.mjs';
-import { runClaude } from './telegram-runner.mjs';
+import {
+  pushParallaxProduction,
+  routeParallaxFeatureLead,
+  runClaude,
+  runParallaxRalphPrdLeadIn,
+} from './telegram-runner.mjs';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -90,14 +97,27 @@ async function poll() {
         // Command handling
         const parsed = parseCommand(msg.text);
         if (parsed) {
-          const reply = await handleCommand(parsed);
+          const reply = await handleCommand(parsed, {
+            sendUpdate: (text) => client.sendMessage(msg.chat.id, text),
+          });
           await client.sendMessage(msg.chat.id, reply);
           console.log(`[telegram] → reply: ${reply.slice(0, 80)}`);
         } else if (msg.text) {
-          // Plain text → route through Claude as a Tron request
-          await client.sendMessage(msg.chat.id, '⏳ Thinking…');
+          // Plain text → route through Claude as a Tron request, with Parallax
+          // feature/update requests captured as PRD leads first.
+          const isParallax = isParallaxFeatureRequest(msg.text);
+          await client.sendMessage(
+            msg.chat.id,
+            isParallax
+              ? '✅ Parallax request received. I am starting the feature workflow now.'
+              : '⏳ Thinking…'
+          );
           try {
-            const reply = await runClaude(msg.text);
+            const reply = isParallax
+              ? await routeParallaxFeatureLead(msg.text, {
+                  onProgress: (text) => client.sendMessage(msg.chat.id, text),
+                })
+              : await runClaude(msg.text);
             await client.sendMessage(msg.chat.id, reply);
             console.log(`[telegram] → claude reply: ${reply.slice(0, 80)}`);
           } catch (err) {
@@ -129,6 +149,8 @@ async function start() {
 
   // Connect /run to Claude
   setTaskRunner(runClaude);
+  setParallaxFeatureRunner(routeParallaxFeatureLead);
+  setProductionPushRunner(pushParallaxProduction);
 
   // Startup notification (may fail if user hasn't messaged the bot yet)
   try {
@@ -149,7 +171,10 @@ async function start() {
 function shutdown() {
   console.log('[telegram] Shutting down…');
   running = false;
-  notify('Tron is going offline 🔴').catch(() => {});
+  Promise.race([
+    notify('Tron is going offline 🔴').catch(() => {}),
+    sleep(3000),
+  ]).finally(() => process.exit(0));
 }
 
 process.on('SIGINT', shutdown);
@@ -174,6 +199,15 @@ function saveLastUpdateId(id) {
 
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
+}
+
+function isParallaxFeatureRequest(text) {
+  if (!text) return false;
+  const normalized = text.toLowerCase();
+  return (
+    /\bparallax\b/.test(normalized) &&
+    /\b(feature|update|change|add|build|improve|prd|story|request)\b/.test(normalized)
+  );
 }
 
 // ── Hourly Paper Trade Checkpoints ──────────────────────
@@ -229,3 +263,40 @@ function startCheckpoints() {
 // ── Run ─────────────────────────────────────────────────
 start();
 startCheckpoints();
+
+// ── Parallax Ralph PRD Lead-In ──────────────────────────
+
+const RALPH_LEAD_IN_INTERVAL_MS = 2 * 60 * 60 * 1000; // 2 hours
+const RALPH_LEAD_IN_PAUSE_FLAG = join(__dirname, '.ralph-prd-leadin-paused');
+
+async function runRalphPrdLeadIn() {
+  if (existsSync(RALPH_LEAD_IN_PAUSE_FLAG)) {
+    console.log('[telegram] ⏸️  Ralph PRD lead-in skipped — paused (.ralph-prd-leadin-paused present)');
+    return;
+  }
+
+  console.log('[telegram] ⏰ Running Parallax Ralph PRD lead-in…');
+  try {
+    const reply = await runParallaxRalphPrdLeadIn();
+    await notify(`⏰ Parallax Ralph PRD Lead-In\n\n${reply}`);
+    console.log('[telegram] ✅ Ralph PRD lead-in sent');
+  } catch (err) {
+    console.error(`[telegram] ❌ Ralph PRD lead-in failed: ${err.message}`);
+    try {
+      await notify(`⏰ Ralph PRD lead-in failed: ${err.message}`);
+    } catch {}
+  }
+}
+
+function startRalphPrdLeadIns() {
+  // First lead-in 23 minutes after startup, then every two hours.
+  const delayMs = 23 * 60 * 1000;
+  console.log('[telegram] ⏰ First Parallax Ralph PRD lead-in in 23 min');
+
+  setTimeout(() => {
+    runRalphPrdLeadIn();
+    setInterval(runRalphPrdLeadIn, RALPH_LEAD_IN_INTERVAL_MS);
+  }, delayMs);
+}
+
+startRalphPrdLeadIns();

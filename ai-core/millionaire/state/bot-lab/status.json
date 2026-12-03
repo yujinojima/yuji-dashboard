@@ -82,11 +82,11 @@
         "Boundary: read-only git inspection; no prune, gc, deletion, or push.",
         "",
         "\u2705 Git work tree detected",
-        "HEAD: `33f4c89e`",
+        "HEAD: `8a0d1c91`",
         "",
         "\u2705 No .git/gc.log blocker found",
         "",
-        "Loose object count estimate: `19993`",
+        "Loose object count estimate: `71`",
         "",
         "Verdict: PASS."
       ],
@@ -157,8 +157,8 @@
     ],
     "stale": true
   },
-  "generated_at_utc": "2026-06-14T15:58:23Z",
-  "git_head": "33f4c89e",
+  "generated_at_utc": "2026-06-14T16:36:44Z",
+  "git_head": "8a0d1c91",
   "next_action": "Run refresh approval preflight; if Yuji approves, refresh Binance 4h BTC/ETH/SOL and run post-refresh pipeline.",
   "repo_root": "/home/yuji/Desktop/YujiProject",
   "safety_boundary": {
