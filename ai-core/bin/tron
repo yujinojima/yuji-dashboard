@@ -22,12 +22,21 @@ cd "$ROOT" || exit 1
 MM="$(command -v mac-mount 2>/dev/null)"
 if [ -z "$MM" ] && [ -x "$HERE/mac-mount" ]; then MM="$HERE/mac-mount"; fi
 
+# Resolve claude explicitly: systemd user services get a minimal PATH that does
+# not include ~/.local/bin, and a bare `claude` there fails to launch.
+CLAUDE="$(command -v claude 2>/dev/null)"
+if [ -z "$CLAUDE" ] && [ -x "$HOME/.local/bin/claude" ]; then CLAUDE="$HOME/.local/bin/claude"; fi
+if [ -z "$CLAUDE" ]; then
+  echo "tron: claude not found on PATH or in ~/.local/bin" >&2
+  exit 127
+fi
+
 # --add-dir is variadic, so it has to come last.
 if [ -n "$MM" ] && "$MM"; then
-  set -- claude --append-system-prompt-file "$PROMPT" "$@" --add-dir "$MAC_MOUNT"
+  set -- "$CLAUDE" --append-system-prompt-file "$PROMPT" "$@" --add-dir "$MAC_MOUNT"
 else
   echo "tron: starting without MacBook access" >&2
-  set -- claude --append-system-prompt-file "$PROMPT" "$@"
+  set -- "$CLAUDE" --append-system-prompt-file "$PROMPT" "$@"
 fi
 
 if [ -n "${TRON_DRY_RUN:-}" ]; then

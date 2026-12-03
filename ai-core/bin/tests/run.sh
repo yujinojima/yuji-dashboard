@@ -197,6 +197,21 @@ test_session_ensure_creates_tron_and_floor() {
   assert_eq "$out" "tron,floor,"
 }
 
+test_session_ensure_survives_tron_exiting() {
+  local s d out; s="$(new_sock)"; d="$(mktemp -d)"
+  trap 'tmux -L "$s" kill-server 2>/dev/null' EXIT
+  # A claude that exits at once — what systemd's minimal PATH produced in
+  # practice. The tron window must still be there, at index 0: if the window's
+  # command IS the launcher, tmux closes the window and the front door is gone.
+  printf '#!/usr/bin/env bash\nexit 1\n' > "$d/claude"
+  printf '#!/usr/bin/env bash\nexit 1\n' > "$d/mac-mount"
+  chmod +x "$d/claude" "$d/mac-mount"
+  YUJI_TMUX_SOCKET="$s" PATH="$d:$PATH" "$B/yuji-session" ensure >/dev/null 2>&1
+  sleep 1
+  out="$(tmux -L "$s" list-windows -t yuji -F '#{window_index}:#{window_name}' 2>/dev/null | tr '\n' ',')"
+  assert_eq "$out" "0:tron,1:floor,"
+}
+
 test_session_ensure_is_idempotent() {
   local s d id1 id2 n; s="$(new_sock)"; d="$(mk_stubs)"
   trap 'tmux -L "$s" kill-server 2>/dev/null' EXIT
@@ -714,6 +729,69 @@ test_mirror_since_filters_by_date() {
   out="$(mirror "$db" "$v" --since 2099-01-01)"
   assert_eq "$(notes_in "$v")" "0"
   assert_contains "$out" "0"
+}
+
+# ---------- Task 7: installer ----------
+
+inst() { "$B/install.sh" --prefix "$1" --systemd-dir "$2" 2>&1; }
+
+test_install_symlinks_all_executables() {
+  local d n; d="$(mktemp -d)"; mkdir -p "$d/bin" "$d/systemd"
+  inst "$d/bin" "$d/systemd" >/dev/null
+  n="$(find "$d/bin" -type l | wc -l | tr -d ' ')"
+  assert_eq "$n" "10"
+  # every link must point into ai-core/bin
+  assert_eq "$(find "$d/bin" -type l -exec readlink {} \; | grep -vc "/ai-core/bin/")" "0"
+}
+
+test_install_links_tron_up_alias() {
+  local d; d="$(mktemp -d)"; mkdir -p "$d/bin" "$d/systemd"
+  inst "$d/bin" "$d/systemd" >/dev/null
+  assert_eq "$(basename "$(readlink "$d/bin/tron-up")")" "yuji-up"
+}
+
+test_install_is_idempotent() {
+  local d s1 s2; d="$(mktemp -d)"; mkdir -p "$d/bin" "$d/systemd"
+  inst "$d/bin" "$d/systemd" >/dev/null
+  # guard against a vacuous pass: an install that did nothing is also "stable"
+  assert_eq "$(find "$d/bin" -type l | wc -l | tr -d ' ')" "10"
+  s1="$(tree_sum "$d")"
+  inst "$d/bin" "$d/systemd" >/dev/null
+  s2="$(tree_sum "$d")"
+  assert_eq "$s2" "$s1"
+}
+
+test_install_writes_tmux_unit() {
+  local d u; d="$(mktemp -d)"; mkdir -p "$d/bin" "$d/systemd"
+  inst "$d/bin" "$d/systemd" >/dev/null
+  u="$(cat "$d/systemd/yuji-tmux.service" 2>/dev/null)"
+  assert_contains "$u" "yuji-session ensure"
+  assert_contains "$u" "Type=forking"
+}
+
+test_install_writes_mirror_timer() {
+  local d t; d="$(mktemp -d)"; mkdir -p "$d/bin" "$d/systemd"
+  inst "$d/bin" "$d/systemd" >/dev/null
+  t="$(cat "$d/systemd/yuji-mirror.timer" 2>/dev/null)"
+  assert_contains "$t" "OnCalendar=hourly"
+  assert_contains "$t" "Persistent=true"
+  assert_contains "$(cat "$d/systemd/yuji-mirror.service" 2>/dev/null)" "tron-mirror-decisions"
+}
+
+test_install_prefix_with_space() {
+  local d n; d="$(mktemp -d)"; mkdir -p "$d/a space/bin" "$d/systemd"
+  inst "$d/a space/bin" "$d/systemd" >/dev/null
+  n="$(find "$d/a space/bin" -type l | wc -l | tr -d ' ')"
+  assert_eq "$n" "10"
+}
+
+test_install_does_not_clobber_foreign_file() {
+  local d out rc=0; d="$(mktemp -d)"; mkdir -p "$d/bin" "$d/systemd"
+  printf 'do not eat me\n' > "$d/bin/tron-status"
+  out="$(inst "$d/bin" "$d/systemd")" || rc=$?
+  assert_ne "$rc" 0
+  assert_contains "$out" "not a symlink"   # the refusal, not just any failure
+  assert_eq "$(cat "$d/bin/tron-status")" "do not eat me"
 }
 
 # ---------- run ----------

@@ -17,7 +17,14 @@ CONF="$(yuji_root)/ai-core/configs/tmux/yuji.conf"
 case "${1:-ensure}" in
   ensure)
     if yt has-session -t "$SESSION" 2>/dev/null; then exit 0; fi
-    yt new-session -d -s "$SESSION" -n tron "$HERE/tron" || exit 1
+    # The window runs a shell which then runs tron, rather than running tron as
+    # the window's command. If the launcher were the command, tmux would close
+    # the window the moment claude exited — and the front door would vanish
+    # from a session that is supposed to be durable. This way the pane falls
+    # back to a prompt and `tron` restarts it.
+    yt new-session -d -s "$SESSION" -n tron || exit 1
+    yt send-keys -t "$SESSION:tron" -l -- "$(printf '%q' "$HERE/tron")"
+    yt send-keys -t "$SESSION:tron" Enter
     yt new-window -t "$SESSION:" -n floor || exit 1
     yt select-window -t "$SESSION:tron"
     [ -f "$CONF" ] && yt source-file "$CONF"
