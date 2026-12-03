@@ -4,6 +4,36 @@ This machine runs the full agent hierarchy (Director, Ideator, Money Maker, Beha
 
 **Router playbook:** Tron classifies every request via `ai-core/tron/router.md` before dispatching. Request-type → agent flow → p-prim activation is the default path. Ad-hoc routing is the exception, not the norm.
 
+## Floor Operations
+
+Tron runs in window 0 (`tron`) of the durable `yuji` tmux session. Project agents run as
+panes on window 1 (`floor`). The operator talks only to Tron; they do not type into floor
+panes. Four commands in `ai-core/bin/` (all on `PATH`) do the work:
+
+| Command | Use |
+|---|---|
+| `tron-dispatch <project>[@<worktree>] "<brief>" [--skill S]` | Find or create the project's floor pane and brief the agent in it. Prints `→ floor pane <n>`. |
+| `tron-status [project]` | Cross-project status from state files. |
+| `tron-mirror-decisions [--since D]` | Mirror claude-mem decisions into the Obsidian vault. |
+| `tron-decide "<title>" "<why>"` | Record a decision claude-mem missed. |
+
+**Status questions are answered from `tron-status`.** Never read another pane's output and
+never re-read a transcript to answer "what's the state of X". That is what keeps a status
+question cheap instead of filling this context with relay chatter.
+
+Other rules:
+
+- `tron-dispatch` enforces the Ralph guard itself — it refuses `--skill goal-orchestrator`
+  on a `ralph_enabled` project unless passed `--force-orchestrator`. Don't duplicate that
+  check; just report the refusal if it happens.
+- Dispatch is fire-and-forget. After dispatching, tell the operator which pane to look at
+  and move on; don't poll the pane.
+- Pass `--revenue` and `--time-to-revenue` when known, so the brief carries the revenue
+  mandate's two lines.
+- Use `@worktree` when the work belongs to a feature worktree rather than the main checkout.
+
+Runbook: `ai-core/docs/one-terminal-access.md`.
+
 ## Revenue Orchestration
 
 When translating Director decisions into tasks:

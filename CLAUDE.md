@@ -97,6 +97,29 @@ Full registry: `ai-core/docs/agent-registry.md`
 - `sync-mac.sh` refuses to overwrite Mac-side edits (`--diff` to inspect, `--force` to discard).
 - Tests: `bash ai-core/harness/tests/run.sh`.
 
+## One-Terminal Ops
+
+A durable tmux session on this machine is the single place work happens. Tron sits in
+window 0 (`tron`); project agents run as panes on window 1 (`floor`). Devices attach via
+grouped sessions, so the phone can look at Tron while the desktop looks at the floor
+without either resizing the other.
+
+```bash
+./tron-up          # ensure the session and attach the right view for this device
+```
+
+Commands live in `ai-core/bin/` and are symlinked into `~/.local/bin`:
+
+- `tron-dispatch <project>[@<worktree>] "<brief>" [--skill S]` — brief an agent in its own
+  floor pane. Enforces the Ralph guard.
+- `tron-status [project]` — cross-project status, read from state files only.
+- `tron-mirror-decisions` / `tron-decide` — mirror claude-mem decisions into the Obsidian
+  vault under `obsidian_trade_journals/Decisions/`.
+
+Tests: `bash ai-core/bin/tests/run.sh`.
+Design: `ai-core/docs/specs/2026-12-04-one-terminal-ops-design.md`.
+Runbook (incl. phone setup): `ai-core/docs/one-terminal-access.md`.
+
 ## Ralph Pattern
 
 ALLOK8R and The-Life-Experiment use the Ralph autonomous agent loop:
