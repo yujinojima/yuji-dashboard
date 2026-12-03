@@ -41,6 +41,8 @@ Five failure modes the spec implies but doesn't spell out. Each gets a test in t
 | `ai-core/bin/tron` | Tron launcher, extracted from the `.bashrc` function |
 | `ai-core/bin/yuji-session` | Create/ensure the `yuji` session and its two windows |
 | `ai-core/bin/yuji-attach` | Attach a device's grouped session (`desk` / `phone`) |
+| `ai-core/bin/yuji-up` | The one command: ensure the session, pick the view by terminal width, attach |
+| `tron-up` (root) | Thin delegator to `yuji-up`, matching `start.sh`'s pattern |
 | `ai-core/bin/tron-dispatch` | Find-or-create a floor pane, brief the agent in it, log the dispatch |
 | `ai-core/bin/tron-status` | Render cross-project status from state files |
 | `ai-core/bin/tron-mirror-decisions` | Wrapper: run the mirror, commit and push the vault |
@@ -178,6 +180,8 @@ git commit -m "refactor(tron): extract launcher from bashrc into ai-core/bin/tro
 **Files:**
 - Create: `ai-core/bin/yuji-session`
 - Create: `ai-core/bin/yuji-attach`
+- Create: `ai-core/bin/yuji-up`
+- Create: `tron-up` (workspace root)
 - Create: `ai-core/configs/tmux/yuji.conf`
 - Modify: `ai-core/bin/tests/run.sh`
 
@@ -187,6 +191,8 @@ git commit -m "refactor(tron): extract launcher from bashrc into ai-core/bin/tro
   - `yuji-session ensure` — idempotent; creates session `yuji` with window 0 `tron` (running `ai-core/bin/tron`) and window 1 `floor` (a shell), sources `yuji.conf`, exits 0 if already present
   - `yuji-session kill` — kills the session (test and recovery use)
   - `yuji-attach <desk|phone>` — `tmux new-session -A -t yuji -s <name>`, selecting window `floor` for `desk` and `tron` for `phone`
+  - `yuji-up [desk|phone]` — the one command: `yuji-session ensure`, then pick the view (explicit argument wins; otherwise `tput cols` under 100 → `phone`, else `desk`) and attach. Inside tmux it uses `switch-client` instead of attaching, since attaching a session within itself is an error. With `YUJI_UP_DRY_RUN=1` it prints `ensure <view>` and exits 0.
+  - `tron-up` at the workspace root — a thin `exec "$DIR/ai-core/bin/yuji-up" "$@"` delegator, matching the existing `start.sh` pattern
 
 `yuji.conf` sets `window-size latest`, `aggressive-resize on`, `pane-border-status top`, and `pane-border-format " #{pane_title} "` so floor panes are labelled.
 
@@ -202,27 +208,42 @@ test_attach_desk_selects_floor()                 # grouped session "desk" curren
 test_attach_phone_selects_tron()                 # grouped session "phone" current window == tron
 test_grouped_sessions_keep_independent_windows() # desk on floor AND phone on tron simultaneously  [the design's load-bearing claim]
 test_session_ensure_errors_clearly_without_server() # YUJI_TMUX_SOCKET pointing at a killed server still succeeds by starting one
+test_up_narrow_terminal_picks_phone()            # COLUMNS=50, dry run -> "ensure phone"
+test_up_wide_terminal_picks_desk()               # COLUMNS=200, dry run -> "ensure desk"
+test_up_explicit_arg_overrides_width()           # COLUMNS=200 with arg phone -> "ensure phone"
+test_up_inside_tmux_uses_switch_client()         # TMUX set, dry run -> output contains "switch-client", not "attach"
+test_up_creates_session_if_absent()              # no session -> after run, has-session succeeds
+test_root_tron_up_delegates()                    # root tron-up dry run output == yuji-up dry run output
 ```
 
 - [ ] **Step 2: Run to verify they fail**
 
-Run: `bash ai-core/bin/tests/run.sh session`
-Expected: FAIL — `yuji-session` does not exist.
+Run: `bash ai-core/bin/tests/run.sh session; bash ai-core/bin/tests/run.sh _up_`
+Expected: FAIL — `yuji-session` and `yuji-up` do not exist.
 
 - [ ] **Step 3: Implement `yuji-session`, `yuji-attach`, and `yuji.conf`**
 
 Create the session detached with `new-session -d -s yuji -n tron`, then `new-window -n floor`. Guard `ensure` with `has-session -t yuji`. For the grouped sessions use `new-session -A -t yuji -s "$1"` followed by `select-window`; `-A` makes create and attach the same command on first connect and every reconnect.
 
-- [ ] **Step 4: Run to verify they pass**
+- [ ] **Step 4: Implement `yuji-up` and the root `tron-up` delegator**
 
-Run: `bash ai-core/bin/tests/run.sh session`
-Expected: 7 PASS. Then `tmux ls` on the default socket to confirm the operator's sessions were untouched.
+Width comes from `${COLUMNS:-$(tput cols 2>/dev/null || echo 80)}`. Detect nesting with `[ -n "$TMUX" ]`. Root `tron-up` is three lines, copying `start.sh`'s shape: resolve `DIR`, then `exec`. `chmod +x` both.
 
-- [ ] **Step 5: Commit**
+- [ ] **Step 5: Run to verify they pass**
+
+Run: `bash ai-core/bin/tests/run.sh session; bash ai-core/bin/tests/run.sh _up_`
+Expected: 7 PASS and 6 PASS. Then `tmux ls` on the default socket to confirm the operator's sessions were untouched.
+
+- [ ] **Step 6: Verify the real entry point**
+
+Run: `./tron-up` from the workspace root in a wide terminal.
+Expected: lands on the tiled `floor` window of a live `yuji` session. `prefix+0` reaches Tron. Detach with `prefix+d` and re-run `./tron-up` — same session, no duplicate.
+
+- [ ] **Step 7: Commit**
 
 ```bash
-git add ai-core/bin/yuji-session ai-core/bin/yuji-attach ai-core/configs/tmux/yuji.conf ai-core/bin/tests/run.sh
-git commit -m "feat(bin): tmux session bootstrap with tron and floor windows"
+git add ai-core/bin/yuji-session ai-core/bin/yuji-attach ai-core/bin/yuji-up tron-up ai-core/configs/tmux/yuji.conf ai-core/bin/tests/run.sh
+git commit -m "feat(bin): tmux session bootstrap and tron-up entry point"
 ```
 
 ---
@@ -425,14 +446,15 @@ The vault is a separate repo; `tron-mirror-decisions` commits and pushes it itse
 
 **Interfaces:**
 - Consumes: every executable from Tasks 1-6
-- Produces: `install.sh [--prefix <dir>] [--systemd-dir <dir>]` — symlinks `tron`, `tron-dispatch`, `tron-status`, `tron-mirror-decisions`, `tron-decide`, `yuji-session`, `yuji-attach` into the prefix (default `~/.local/bin`); writes `yuji-tmux.service` and `yuji-mirror.{service,timer}` into the systemd dir (default `~/.config/systemd/user`); idempotent
+- Produces: `install.sh [--prefix <dir>] [--systemd-dir <dir>]` — symlinks `tron`, `tron-dispatch`, `tron-status`, `tron-mirror-decisions`, `tron-decide`, `yuji-session`, `yuji-attach`, `yuji-up`, plus `yuji-up` again as `tron-up`, into the prefix (default `~/.local/bin`); writes `yuji-tmux.service` and `yuji-mirror.{service,timer}` into the systemd dir (default `~/.config/systemd/user`); idempotent
 
 `yuji-tmux.service` is `Type=forking`, `ExecStart=<root>/ai-core/bin/yuji-session ensure`, `RemainAfterExit=yes`, `WantedBy=default.target`. `yuji-mirror.timer` is `OnCalendar=hourly`, `Persistent=true`.
 
 - [ ] **Step 1: Write the failing tests**
 
 ```bash
-test_install_symlinks_all_executables()   # 7 symlinks in the fake prefix, each pointing into ai-core/bin
+test_install_symlinks_all_executables()   # 9 symlinks in the fake prefix, each pointing into ai-core/bin
+test_install_links_tron_up_alias()        # prefix/tron-up resolves to ai-core/bin/yuji-up
 test_install_is_idempotent()              # second run -> same tree checksum (reuse tree_sum from the harness runner)
 test_install_writes_tmux_unit()           # unit contains "yuji-session ensure" and "Type=forking"
 test_install_writes_mirror_timer()        # timer contains "OnCalendar=hourly" and "Persistent=true"
@@ -452,7 +474,7 @@ Generate unit files from heredocs with the resolved root interpolated. Refuse to
 - [ ] **Step 4: Run to verify they pass**
 
 Run: `bash ai-core/bin/tests/run.sh install`
-Expected: 6 PASS.
+Expected: 7 PASS.
 
 - [ ] **Step 5: Install for real and enable**
 
@@ -500,19 +522,19 @@ Expected: a shell, authenticated by tailnet identity.
 Termius host command:
 
 ```bash
-ssh yuji-linux -t '$HOME/.local/bin/yuji-attach phone'
+ssh yuji-linux -t '$HOME/.local/bin/tron-up'
 ```
 
-Expected: the Tron pane, unsplit, full phone width. Detach, reconnect, and confirm the same session returns.
+Expected: the Tron pane, unsplit, full phone width — `tron-up` picks `phone` on its own because Termius reports a narrow terminal. Detach, reconnect, and confirm the same session returns.
 
 - [ ] **Step 4: Verify the two clients don't fight**
 
-With the phone attached, attach from the Linux desktop: `yuji-attach desk`.
+With the phone attached, run `./tron-up` from the Linux desktop.
 Expected: desktop shows `floor` tiled; the phone still shows `tron` at its own width; neither resizes the other.
 
 - [ ] **Step 5: Write `ai-core/docs/one-terminal-access.md`**
 
-The Termius host config, both attach commands, the `prefix+0`/`prefix+1` toggle, how to open a second desktop client for a side-by-side view, and the recovery path (`yuji-session ensure`, `systemctl --user restart yuji-tmux`).
+The Termius host config, `tron-up` and its explicit `desk`/`phone` forms, the `prefix+0`/`prefix+1` toggle, how to open a second desktop client for a side-by-side view, and the recovery path (`yuji-session ensure`, `systemctl --user restart yuji-tmux`).
 
 - [ ] **Step 6: Commit**
 
@@ -634,7 +656,7 @@ git commit -m "feat(calendar): icloud caldav helper and calendar agent pane"
 ## Done when
 
 - `tmux ls` shows `yuji` after a reboot with nobody attached.
-- One tap in Termius lands on the Tron pane at full phone width, while the desktop keeps the tiled floor.
+- `./tron-up` from the workspace root, or one tap in Termius, lands on the right view for the device — floor on the desktop, Tron at full width on the phone — without either disturbing the other.
 - Saying "push aera to M1" to Tron results in a briefed agent in a labelled floor pane, and `tron-status` reports it.
 - `Decisions/` in the vault holds the backlog, updates hourly, and re-running the mirror writes nothing.
 - `bash ai-core/bin/tests/run.sh` and `bash ai-core/harness/tests/run.sh` both pass.

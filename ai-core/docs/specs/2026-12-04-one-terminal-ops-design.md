@@ -215,17 +215,36 @@ Desktop, on `yuji:1`:
 └─────────────────────────┘
 ```
 
-### 3. Attach — one tap
+### 3. Attach — one command
 
-Saved as a Termius host (and a shell alias on the Mac):
+A single root entry point brings the whole thing up:
 
 ```
-ssh yuji-linux -t 'tmux new-session -A -t yuji -s phone'
+./tron-up            # from the workspace root
+tron-up              # from anywhere (symlinked into ~/.local/bin)
+tron-up phone        # force the phone view
 ```
 
-`new-session -A -t` attaches if the grouped session exists and creates it if not, so the
-same command is correct on first connect and every reconnect. No branching, no "is it
-already running" check.
+Following the existing `start.sh` convention, root `tron-up` is a thin delegator to
+`ai-core/bin/yuji-up`, which:
+
+1. runs `yuji-session ensure` (idempotent — creates the session only if absent),
+2. picks the view: an explicit argument wins; otherwise a terminal narrower than 100
+   columns gets `phone` and anything wider gets `desk`, so Termius lands on Tron with no
+   argument and the desktop lands on the floor,
+3. attaches via `yuji-attach`, or `switch-client` when already inside tmux — attaching a
+   session inside itself is an error, and this is the common case when running it from a
+   pane.
+
+The underlying attach is `tmux new-session -A -t yuji -s <desk|phone>`. `-A` attaches if
+the grouped session exists and creates it if not, so one command is correct on first
+connect and every reconnect — no branching, no "is it already running" check.
+
+Termius stores it as the host's startup command:
+
+```
+ssh yuji-linux -t '$HOME/.local/bin/tron-up'
+```
 
 ### 4. Survivability — systemd user service
 
