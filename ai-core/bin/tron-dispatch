@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+# Brief a project agent in its own pane on the floor.
+#
+#   tron-dispatch <project>[@<worktree>] "<brief>" [options]
+#
+#   --skill conductor|goal-orchestrator   invoke a process skill
+#   --fresh                               force a new pane even if one exists
+#   --force-orchestrator                  override the Ralph guard
+#   --revenue DIRECT|INDIRECT|NEUTRAL     revenue tag for the brief
+#   --time-to-revenue <30d|30-90d|90d+    time-to-revenue for the brief
+#   --priority high|medium|low
+#
+# Prints "→ floor pane <index>" so Tron can say where to look.
+#
+# The brief never passes through shell quoting: it is written to a spool file
+# and the pane runs `claude "$(cat <spool>)"`. A brief full of shell
+# metacharacters is therefore just text. On the reuse path the brief is typed
+# in with `send-keys -l`, which is literal — but only after confirming the pane
+# is still running Claude, because typing into a pane that has fallen back to a
+# shell would execute the brief as commands.
+HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/lib.sh"
+
+SESSION=yuji
+FLOOR="$SESSION:floor"
+
+spec=""; brief=""; skill=""; fresh=""; force=""
+revenue="UNTAGGED"; ttr="unset"; priority="medium"
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --skill)              skill="$2"; shift 2 ;;
+    --fresh)              fresh=1; shift ;;
+    --force-orchestrator) force=1; shift ;;
+    --revenue)            revenue="$2"; shift 2 ;;
+    --time-to-revenue)    ttr="$2"; shift 2 ;;
+    --priority)           priority="$2"; shift 2 ;;
+    -h|--help)            sed -n '2,19p' "$0" >&2; exit 0 ;;
+    -*)                   echo "tron-dispatch: unknown option '$1'" >&2; exit 2 ;;
+    *)  if   [ -z "$spec" ];  then spec="$1"
+        elif [ -z "$brief" ]; then brief="$1"
+        else echo "tron-dispatch: unexpected argument '$1'" >&2; exit 2
+        fi
+        shift ;;
+  esac
+done
+
+if [ -z "$spec" ] || [ -z "$brief" ]; then
+  echo "usage: tron-dispatch <project>[@<worktree>] \"<brief>\" [--skill S] [--fresh]" >&2
+  exit 2
+fi
+
+case "$spec" in
+  *@*) name="${spec%@*}"; wt="${spec##*@}" ;;
+  *)   name="$spec"; wt="" ;;
+esac
+
+# 1. Resolve the project. resolve_project prints its own diagnostics.
+path="$(resolve_project "$spec")" || exit 1
+
+# 2. Ralph guard. Enforced here rather than trusted to the caller: starting
+#    goal-orchestrator on a Ralph project forks its prd.json/progress.txt state.
+if [ "$skill" = "goal-orchestrator" ] && is_ralph "$name" && [ -z "$force" ]; then
+  echo "tron-dispatch: '$name' is ralph_enabled — goal-orchestrator would fork its" >&2
+  echo "  prd.json/progress.txt state. Use the Ralph flow, or pass" >&2
+  echo "  --force-orchestrator if you really mean it." >&2
+  exit 1
+fi
+
+# 3. The session has to exist; this command does not create it.
+if ! yt has-session -t "$SESSION" 2>/dev/null; then
+  echo "tron-dispatch: no '$SESSION' session — run 'yuji-session ensure' first" >&2
+  exit 1
+fi
+
+title="$spec"
+root="$(yuji_root)"
+hash="$(printf '%s' "$brief" | shasum -a 256 | cut -d' ' -f1)"
+
+# The brief, in Tron's handoff format (ai-core/tron/core.md) plus the Linux
+# profile's two revenue lines.
+text=""
+[ -n "$skill" ] && text="/$skill $brief
+"
+text="$text## Task Brief
+**Goal:** $brief
+**Project:** $name ($path)
+**Revenue tag:** $revenue
+**Time to revenue:** $ttr
+**Constraints:** read this project's CLAUDE.md before changing anything; prefer
+additive changes; do not touch other projects.
+**Success criteria:** the goal above, verified. Report blocked rather than guessing.
+**Priority:** $priority"
+
+# Find an existing pane for this target. The lookup key is the pane-scoped
+# @project option, not the pane title: applications can rewrite their pane
+# title via escape sequences, but they cannot touch a tmux user option.
+pane=""
+while IFS=' ' read -r pid ptarget; do
+  [ "$ptarget" = "$title" ] && pane="$pid"
+done <<EOF
+$(yt list-panes -t "$FLOOR" -F '#{pane_id} #{@project}' 2>/dev/null)
+EOF
+
+if [ -n "$pane" ] && [ -z "$fresh" ]; then
+  cmd="$(yt display-message -p -t "$pane" '#{pane_current_command}' 2>/dev/null)"
+  case "$cmd" in
+    claude|node) ;;
+    *)
+      echo "tron-dispatch: pane for '$title' is not running claude (found '$cmd')." >&2
+      echo "  Refusing to type a brief into it — use --fresh to start a new pane." >&2
+      exit 1
+      ;;
+  esac
+  yt send-keys -t "$pane" -l -- "$text"
+  yt send-keys -t "$pane" Enter
+else
+  spool_dir="$root/ai-core/logs/dispatch-spool"
+  mkdir -p "$spool_dir" || exit 1
+  spool="$spool_dir/$(date +%Y%m%dT%H%M%S)-$$-${hash:0:12}.txt"
+  printf '%s\n' "$text" > "$spool" || exit 1
+  # %q so a workspace path containing spaces survives sh -c intact.
+  qspool="$(printf '%q' "$spool")"
+  pane="$(yt split-window -t "$FLOOR" -c "$path" -P -F '#{pane_id}' \
+            "exec claude \"\$(cat $qspool)\"" 2>/dev/null)" || {
+    echo "tron-dispatch: could not create a pane on the floor" >&2
+    exit 1
+  }
+  yt set-option -p -t "$pane" @project "$title" 2>/dev/null
+  yt select-pane -t "$pane" -T "$title" 2>/dev/null
+  yt select-layout -t "$FLOOR" tiled >/dev/null 2>&1
+fi
+
+idx="$(yt display-message -p -t "$pane" '#{pane_index}' 2>/dev/null)"
+
+log="$root/ai-core/logs/dispatches.jsonl"
+mkdir -p "$(dirname "$log")"
+jq -nc \
+  --arg ts "$(date -Iseconds)" \
+  --arg project "$name" \
+  --arg worktree "$wt" \
+  --arg pane "$idx" \
+  --arg skill "$skill" \
+  --arg revenue_tag "$revenue" \
+  --arg brief_hash "$hash" \
+  '{ts:$ts,project:$project,worktree:$worktree,pane:$pane,skill:$skill,revenue_tag:$revenue_tag,brief_hash:$brief_hash}' \
+  >> "$log"
+
+echo "→ floor pane $idx"

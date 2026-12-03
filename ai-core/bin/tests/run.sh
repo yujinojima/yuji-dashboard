@@ -294,6 +294,148 @@ test_root_tron_up_delegates() {
   assert_eq "$b" "$a"
 }
 
+# ---------- Task 4: tron-dispatch ----------
+
+# A `claude` stub that records its argv and then becomes a process genuinely
+# named "claude" — measured fact: tmux's pane_current_command reports the
+# executable's name, so a plain shell script named `claude` reports "bash" and
+# would not exercise the real liveness check.
+mk_claude_stub() { # -> dir
+  local d; d="$(mktemp -d)"; mkdir -p "$d/bin"
+  cp /bin/sleep "$d/bin/claude"
+  cat > "$d/claude" <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "$@" >> "$0.argv"
+exec "$(dirname "$0")/bin/claude" 300
+STUB
+  printf '#!/usr/bin/env bash\nexit 1\n' > "$d/mac-mount"
+  chmod +x "$d/claude" "$d/mac-mount"
+  printf '%s' "$d"
+}
+
+# Sets ROOT / SOCK / STUB and ensures a session. Call from inside a test.
+dispatch_env() {
+  ROOT="$(new_root)"; mk_registry "$ROOT"
+  SOCK="$(new_sock)"; STUB="$(mk_claude_stub)"
+  YUJI_WORKSPACE="$ROOT" YUJI_TMUX_SOCKET="$SOCK" PATH="$STUB:$PATH" \
+    "$B/yuji-session" ensure >/dev/null 2>&1
+}
+td() { YUJI_WORKSPACE="$ROOT" YUJI_TMUX_SOCKET="$SOCK" PATH="$STUB:$PATH" "$B/tron-dispatch" "$@" 2>&1; }
+floor_panes() { tmux -L "$SOCK" list-panes -t yuji:floor -F "$1" 2>/dev/null; }
+
+test_dispatch_creates_titled_floor_pane() {
+  local n; dispatch_env; trap 'tmux -L "$SOCK" kill-server 2>/dev/null' EXIT
+  td alpha "do the thing" >/dev/null
+  sleep 1
+  n="$(floor_panes '#{pane_index}' | wc -l | tr -d ' ')"
+  assert_eq "$n" "2"
+  assert_contains "$(floor_panes '#{pane_title}' | tr '\n' ',')" "alpha"
+}
+
+test_dispatch_passes_brief_as_argv() {
+  dispatch_env; trap 'tmux -L "$SOCK" kill-server 2>/dev/null' EXIT
+  td alpha "ship the billing page" >/dev/null
+  sleep 1
+  assert_contains "$(cat "$STUB/claude.argv" 2>/dev/null)" "ship the billing page"
+}
+
+test_dispatch_reuses_existing_pane() {
+  local n1 n2; dispatch_env; trap 'tmux -L "$SOCK" kill-server 2>/dev/null' EXIT
+  td alpha "first" >/dev/null; sleep 1
+  n1="$(floor_panes '#{pane_index}' | wc -l | tr -d ' ')"
+  td alpha "second" >/dev/null; sleep 1
+  n2="$(floor_panes '#{pane_index}' | wc -l | tr -d ' ')"
+  assert_eq "$n1" "2"
+  assert_eq "$n2" "2"
+}
+
+test_dispatch_refuses_send_to_dead_claude() {
+  local out rc=0 cap; dispatch_env; trap 'tmux -L "$SOCK" kill-server 2>/dev/null' EXIT
+  # A pane claimed by alpha that is now a bare shell — i.e. claude exited under
+  # it. Carries @project, exactly as a dispatch-created pane would, so the
+  # lookup finds it and the liveness guard is the thing under test.
+  # send-keys here would run the brief as shell commands.
+  tmux -L "$SOCK" split-window -t yuji:floor -d 2>/dev/null
+  tmux -L "$SOCK" set-option -p -t yuji:floor.1 @project alpha 2>/dev/null
+  tmux -L "$SOCK" select-pane -t yuji:floor.1 -T alpha 2>/dev/null
+  out="$(td alpha "echo pwned")" || rc=$?
+  assert_ne "$rc" 0
+  assert_contains "$out" "not running claude"
+  cap="$(tmux -L "$SOCK" capture-pane -p -t yuji:floor.1 2>/dev/null)"
+  assert_not_contains "$cap" "echo pwned"
+}
+
+test_dispatch_brief_with_shell_metachars() {
+  local brief; dispatch_env; trap 'tmux -L "$SOCK" kill-server 2>/dev/null' EXIT
+  # Canary touches stand in for the plan's `rm -rf /`: a test whose failure mode
+  # is deleting the filesystem is not acceptable. Same injection, safe blast radius.
+  brief=";touch $ROOT/CANARY;\`touch $ROOT/CANARY2\`"
+  td alpha "$brief" >/dev/null
+  sleep 1
+  assert_contains "$(cat "$STUB/claude.argv" 2>/dev/null)" "touch $ROOT/CANARY"
+  [ -e "$ROOT/CANARY" ]  && { flag; echo "    CANARY created — brief was evaluated by a shell"; }
+  [ -e "$ROOT/CANARY2" ] && { flag; echo "    CANARY2 created — backticks were evaluated"; }
+  return 0
+}
+
+test_dispatch_project_path_with_space() {
+  local p; dispatch_env; trap 'tmux -L "$SOCK" kill-server 2>/dev/null' EXIT
+  td spacey "work here" >/dev/null
+  sleep 1
+  p="$(tmux -L "$SOCK" list-panes -t yuji:floor -F '#{pane_title} #{pane_current_path}' 2>/dev/null | grep '^spacey ' | sed 's/^spacey //')"
+  assert_eq "$p" "$ROOT/a space/beta"
+}
+
+test_dispatch_unknown_project_exits_nonzero() {
+  local out rc=0; dispatch_env; trap 'tmux -L "$SOCK" kill-server 2>/dev/null' EXIT
+  out="$(td nope "x")" || rc=$?
+  assert_ne "$rc" 0
+  assert_contains "$out" "alpha"
+}
+
+test_dispatch_ralph_guard_blocks_orchestrator() {
+  local out rc=0; dispatch_env; trap 'tmux -L "$SOCK" kill-server 2>/dev/null' EXIT
+  out="$(td spacey "x" --skill goal-orchestrator)" || rc=$?
+  assert_ne "$rc" 0
+  assert_contains "$out" "--force-orchestrator"
+}
+
+test_dispatch_force_overrides_ralph_guard() {
+  local rc=0; dispatch_env; trap 'tmux -L "$SOCK" kill-server 2>/dev/null' EXIT
+  td spacey "x" --skill goal-orchestrator --force-orchestrator >/dev/null || rc=$?
+  assert_eq "$rc" 0
+}
+
+test_dispatch_ralph_guard_allows_conductor() {
+  local rc=0; dispatch_env; trap 'tmux -L "$SOCK" kill-server 2>/dev/null' EXIT
+  td spacey "x" --skill conductor >/dev/null || rc=$?
+  assert_eq "$rc" 0
+}
+
+test_dispatch_skill_prefixes_brief() {
+  dispatch_env; trap 'tmux -L "$SOCK" kill-server 2>/dev/null' EXIT
+  td alpha "plan the roadmap" --skill conductor >/dev/null
+  sleep 1
+  assert_contains "$(cat "$STUB/claude.argv" 2>/dev/null)" "/conductor plan the roadmap"
+}
+
+test_dispatch_appends_jsonl_line() {
+  local line; dispatch_env; trap 'tmux -L "$SOCK" kill-server 2>/dev/null' EXIT
+  td alpha "log me" >/dev/null; sleep 1
+  line="$(tail -1 "$ROOT/ai-core/logs/dispatches.jsonl" 2>/dev/null)"
+  assert_eq "$(printf '%s' "$line" | jq -r '.project' 2>/dev/null)" "alpha"
+  assert_ne "$(printf '%s' "$line" | jq -r '.brief_hash' 2>/dev/null)" ""
+}
+
+test_dispatch_without_session_exits_clearly() {
+  local out rc=0
+  ROOT="$(new_root)"; mk_registry "$ROOT"; SOCK="$(new_sock)"; STUB="$(mk_claude_stub)"
+  trap 'tmux -L "$SOCK" kill-server 2>/dev/null' EXIT
+  out="$(td alpha "x")" || rc=$?
+  assert_ne "$rc" 0
+  assert_contains "$out" "yuji-session ensure"
+}
+
 # ---------- run ----------
 
 for t in $(declare -F | awk '{print $3}' | grep '^test_'); do run_test "$t"; done
