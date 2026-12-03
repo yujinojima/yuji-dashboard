@@ -28,7 +28,7 @@ node_modules/
 
 # --- runtime logs and state ---
 ai-core/logs/
-ai-core/millionaire/cron.log
+**/cron.log
 
 # --- sibling project checkouts ---
 # Each of these is its own git repository or large working set, and is not part
@@ -54,3 +54,11 @@ ai-core/millionaire/cron.log
 
 # freqtrade generated backtest output
 freqtrade/user_data/backtest_results/
+
+# freqtrade data, research output and live trade databases — large, regenerated,
+# and in the case of the CSVs far over GitHub's 100 MB per-file limit
+freqtrade/user_data/data/
+freqtrade/user_data/research/
+freqtrade/user_data/*.sqlite
+freqtrade/user_data/*.sqlite-shm
+freqtrade/user_data/*.sqlite-wal
