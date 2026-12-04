@@ -6,7 +6,9 @@
 #
 # The vault is its own git repo with a GitHub remote, which is how the phone
 # and the Mac see new notes without anyone doing anything.
-HERE="$(cd "$(dirname "$0")" && pwd)"
+# Resolve through the symlink: these run from ~/.local/bin, where lib.sh does
+# not exist. "$0" is the link; readlink -f gives the real file.
+HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 . "$HERE/lib.sh"
 
 DB="${CLAUDE_MEM_DB:-$HOME/.claude-mem/claude-mem.db}"

@@ -6,7 +6,9 @@
 # Idempotent: safe to re-run after every change. Refuses to replace anything in
 # the prefix that is not already a symlink into ai-core/bin, so a real file
 # sharing one of our names is never silently eaten.
-HERE="$(cd "$(dirname "$0")" && pwd)"
+# Resolve through the symlink: these run from ~/.local/bin, where lib.sh does
+# not exist. "$0" is the link; readlink -f gives the real file.
+HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 . "$HERE/lib.sh"
 
 ROOT="$(yuji_root)"

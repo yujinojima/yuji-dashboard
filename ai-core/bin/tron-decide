@@ -6,7 +6,9 @@
 # claude-mem captures decisions automatically; this is the manual escape hatch
 # for something worth keeping that it missed. Notes are tagged `manual` so the
 # two sources stay distinguishable in the vault.
-HERE="$(cd "$(dirname "$0")" && pwd)"
+# Resolve through the symlink: these run from ~/.local/bin, where lib.sh does
+# not exist. "$0" is the link; readlink -f gives the real file.
+HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 . "$HERE/lib.sh"
 
 title=""; body=""; project="YujiProject"

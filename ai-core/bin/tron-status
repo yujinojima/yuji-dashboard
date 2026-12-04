@@ -12,7 +12,9 @@
 # Every file read is optional. A missing or malformed file degrades its own
 # cell, never the whole report — a stale worktree path in someone's
 # conductor.json must not take the report down.
-HERE="$(cd "$(dirname "$0")" && pwd)"
+# Resolve through the symlink: these run from ~/.local/bin, where lib.sh does
+# not exist. "$0" is the link; readlink -f gives the real file.
+HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 . "$HERE/lib.sh"
 
 SESSION=yuji

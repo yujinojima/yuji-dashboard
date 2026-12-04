@@ -8,7 +8,9 @@
 # view. Window 1 `floor` holds one pane per project agent — that is the
 # desktop's view. A pane only renders in its own window, so Tron cannot share
 # a window with the agents and still be viewable alone on a phone.
-HERE="$(cd "$(dirname "$0")" && pwd)"
+# Resolve through the symlink: these run from ~/.local/bin, where lib.sh does
+# not exist. "$0" is the link; readlink -f gives the real file.
+HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 . "$HERE/lib.sh"
 
 SESSION=yuji

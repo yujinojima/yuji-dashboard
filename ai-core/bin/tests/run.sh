@@ -873,6 +873,42 @@ test_cal_never_prints_password() {
   assert_not_contains "$out" "abcd-efgh-ijkl-mnop"   # ...and said nothing about the secret
 }
 
+# ---------- installed-path invocation (via symlink) ----------
+
+# install.sh symlinks these into ~/.local/bin, which is how they are actually
+# run. lib.sh is deliberately NOT linked (it is sourced, never executed), so a
+# script that resolves its own directory from "$0" instead of from the resolved
+# symlink target looks for lib.sh next to the LINK and fails. Every command is
+# affected, and no in-repo test notices.
+test_installed_symlink_resolves_lib() {
+  local d out stub pair f
+  d="$(mktemp -d)/a space/bin"; mkdir -p "$d"
+  stub="$(mk_stubs)"
+  # name:target, mirroring install.sh — tron-up is an alias for yuji-up.
+  for pair in tron-up:yuji-up tron-status:tron-status tron-dispatch:tron-dispatch \
+              tron-decide:tron-decide yuji-session:yuji-session \
+              yuji-attach:yuji-attach tron:tron; do
+    ln -sfn "$B/${pair##*:}" "$d/${pair%%:*}"
+  done
+  # Invocations are side-effect-free (dry runs, or args that exit on usage) and
+  # each is wrapped in `timeout` with stdout/stderr to a file: a tmux call on a
+  # fresh socket can leave a daemon holding the captured pipe open, which hangs
+  # a command substitution forever.
+  for pair in tron-up: tron-status: tron-dispatch: tron-decide: \
+              yuji-session:--probe yuji-attach:--probe tron:; do
+    f="${pair%%:*}"
+    : > "$stub/out"
+    YUJI_UP_DRY_RUN=1 TRON_DRY_RUN=1 COLUMNS=200 \
+      YUJI_TMUX_SOCKET="$(new_sock)" PATH="$stub:$PATH" \
+      timeout 10 "$d/$f" ${pair##*:} > "$stub/out" 2>&1
+    out="$(cat "$stub/out")"
+    assert_not_contains "$out" "lib.sh: No such file or directory"
+    assert_not_contains "$out" "yt: command not found"
+    assert_not_contains "$out" "yuji_root: command not found"
+    assert_not_contains "$out" "project_names: command not found"
+  done
+}
+
 # ---------- run ----------
 
 for t in $(declare -F | awk '{print $3}' | grep '^test_'); do run_test "$t"; done

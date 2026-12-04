@@ -8,7 +8,9 @@
 #
 # This is the single launcher: the ~/.bashrc `tron` function, systemd, and
 # tron-dispatch all go through this file.
-HERE="$(cd "$(dirname "$0")" && pwd)"
+# Resolve through the symlink: these are run from ~/.local/bin, where lib.sh
+# does not exist. "$0" is the link; readlink -f gives the real file.
+HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 . "$HERE/lib.sh"
 
 ROOT="$(yuji_root)"

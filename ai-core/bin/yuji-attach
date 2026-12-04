@@ -9,7 +9,9 @@
 # windows without resizing each other.
 #
 # YUJI_ATTACH_DRY_RUN=1 does everything except the final blocking attach.
-HERE="$(cd "$(dirname "$0")" && pwd)"
+# Resolve through the symlink: these run from ~/.local/bin, where lib.sh does
+# not exist. "$0" is the link; readlink -f gives the real file.
+HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 . "$HERE/lib.sh"
 
 SESSION=yuji

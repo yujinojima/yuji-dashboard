@@ -18,7 +18,9 @@
 # in with `send-keys -l`, which is literal — but only after confirming the pane
 # is still running Claude, because typing into a pane that has fallen back to a
 # shell would execute the brief as commands.
-HERE="$(cd "$(dirname "$0")" && pwd)"
+# Resolve through the symlink: these run from ~/.local/bin, where lib.sh does
+# not exist. "$0" is the link; readlink -f gives the real file.
+HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 . "$HERE/lib.sh"
 
 SESSION=yuji
